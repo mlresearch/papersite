@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Expand Psych YAML date anchors (&N / *N) in volume _config.yml on gh-pages.
+#
+# Usage:
+#   bin/fix_config_date_anchors --dry-run [--from 280 --to 351]
+#   bin/fix_config_date_anchors --apply  [--from 280 --to 351]
+#   bin/fix_config_date_anchors --apply --repo v329
+#
+# Default is --dry-run. --apply commits to gh-pages via the GitHub Contents API.
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+APPLY=0
+FROM=1
+TO=400
+REPOS=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --apply) APPLY=1; shift ;;
+    --dry-run) APPLY=0; shift ;;
+    --from) FROM="$2"; shift 2 ;;
+    --to) TO="$2"; shift 2 ;;
+    --repo) REPOS+=("$2"); shift 2 ;;
+    -h|--help)
+      sed -n '2,12p' "$0"
+      exit 0
+      ;;
+    *)
+      echo "Unknown arg: $1" >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [[ ${#REPOS[@]} -eq 0 ]]; then
+  for i in $(seq "$FROM" "$TO"); do
+    REPOS+=("v$i")
+  done
+  # Also scan a few recent r* workshop-style ids if present
+  for i in $(seq 1 50); do
+    REPOS+=("r$i")
+  done
+fi
+
+RUBY_LIB="$ROOT/lib"
+MSG='Expand YAML date anchors in _config.yml (start/conference.dates).'
+
+need=0
+fixed=0
+skipped=0
+missing=0
+failed=0
+
+for repo in "${REPOS[@]}"; do
+  meta=$(gh api "repos/mlresearch/${repo}/contents/_config.yml?ref=gh-pages" 2>/dev/null || true)
+  if [[ -z "$meta" ]]; then
+    missing=$((missing + 1))
+    continue
+  fi
+
+  parsed=$(printf '%s' "$meta" | python3 -c '
+import json, sys, base64
+try:
+    data = json.load(sys.stdin)
+except Exception:
+    sys.exit(2)
+if not isinstance(data, dict) or "sha" not in data or "content" not in data:
+    sys.exit(3)
+print(data["sha"])
+print(base64.b64decode(data["content"]).decode(), end="")
+' 2>/dev/null) || { missing=$((missing + 1)); continue; }
+
+  sha=$(printf '%s' "$parsed" | head -n 1)
+  content=$(printf '%s' "$parsed" | tail -n +2)
+
+  if ! printf '%s' "$content" | ruby -I "$RUBY_LIB" -ryaml_date_anchors -e 'exit YamlDateAnchors.needs_expand?(STDIN.read) ? 0 : 1'; then
+    skipped=$((skipped + 1))
+    continue
+  fi
+
+  need=$((need + 1))
+  if ! new_content=$(printf '%s' "$content" | ruby -I "$RUBY_LIB" -ryaml_date_anchors -e 'print YamlDateAnchors.expand_text(STDIN.read)'); then
+    echo "FAIL expand $repo" >&2
+    failed=$((failed + 1))
+    continue
+  fi
+
+  if [[ "$APPLY" -eq 0 ]]; then
+    echo "WOULD FIX mlresearch/${repo} (_config.yml on gh-pages)"
+    continue
+  fi
+
+  b64=$(printf '%s' "$new_content" | base64 | tr -d '\n')
+  if gh api --method PUT "repos/mlresearch/${repo}/contents/_config.yml" \
+      -f message="$MSG" \
+      -f content="$b64" \
+      -f sha="$sha" \
+      -f branch=gh-pages >/dev/null; then
+    echo "FIXED mlresearch/${repo}"
+    fixed=$((fixed + 1))
+    sleep 0.4
+  else
+    echo "FAIL push $repo" >&2
+    failed=$((failed + 1))
+  fi
+done
+
+echo
+echo "needed=$need fixed=$fixed skipped_clean=$skipped missing_or_inaccessible=$missing failed=$failed apply=$APPLY"
+if [[ "$APPLY" -eq 0 && "$need" -gt 0 ]]; then
+  echo "Re-run with --apply to commit fixes to gh-pages."
+fi
+[[ "$failed" -eq 0 ]]

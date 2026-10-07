@@ -21,6 +21,7 @@ require "active_support/inflector"
 require 'fileutils'
 require 'pandoc-ruby'
 require_relative 'bibtex_keys'
+require_relative 'yaml_date_anchors'
 
 
 PandocRuby.pandoc_path = '/usr/local/bin/pandoc'
@@ -666,11 +667,8 @@ module MLResearch
     address = detex(ha['address'])
     # For cross-year volumes (e.g. combined workshops), store endpoints only —
     # enumerating every day would invent a continuous multi-month conference.
-    conference_dates = if ha['start'].year == ha['end'].year
-                         ha['start'].upto(ha['end']).to_a
-                       else
-                         [ha['start'], ha['end']]
-                       end
+    # Dup dates so Psych does not emit YAML &N/*N anchors (shared Date objects).
+    conference_dates = YamlDateAnchors.conference_dates(ha['start'], ha['end'])
     ha['conference'] = {'name' => ha['name'], 'url' => ha['conference_url'], 'location' => address, 'dates'=>conference_dates}
     ha.tap { |hs| hs.delete('address') }
     ha.tap { |hs| hs.delete('conference_url') }

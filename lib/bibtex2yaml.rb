@@ -244,7 +244,7 @@ else
   ha['volume'] = volume.to_i
   ha['email'] = email
   address = ha['address']
-  ha['conference'] = {'name' => ha['name'], 'url' => ha['conference_url'], 'location' => address, 'dates'=>ha['start'].upto(ha['end']).collect{ |i| i}}
+  ha['conference'] = {'name' => ha['name'], 'url' => ha['conference_url'], 'location' => address, 'dates'=>YamlDateAnchors.conference_dates(ha['start'], ha['end'])}
   ha.tap { |hs| hs.delete('address') }
   ha.tap { |hs| hs.delete('conference_url') }
   ha.tap { |hs| hs.delete('name') }
