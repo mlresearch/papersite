@@ -16,13 +16,15 @@
 # WHAT THIS SCRIPT DOES:
 #   1. Commits all generated files (Jekyll + assets) to main branch
 #   2. Creates/updates gh-pages branch with Jekyll files (removes assets)
-#   3. Cleans main branch to keep only assets and README.md
+#   3. Cleans main branch to keep assets, README.md, and the Paper Edit PR template
 #   4. Pushes both branches to GitHub
 #
 # WHY TWO BRANCHES?
 #   - GitHub Pages (gh-pages) serves the website without large PDF files
 #   - Main branch serves PDFs via raw.githubusercontent.com URLs
 #   - Keeps repository sizes manageable and hosting efficient
+#   - At publish time the intake PR template is replaced by the Paper Edit
+#     template on both branches (see papersite/pull_request_template.md)
 #
 # REQUIREMENTS:
 #   - Must be run from a volume directory (e.g., v278/)
@@ -103,6 +105,10 @@ fi
 echo ""
 echo "Deploying volume $VOLUME_NUMBER..."
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PAPERSITE_ROOT="${PAPERSITE_ROOT:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
+EDIT_PR_TEMPLATE="${PAPERSITE_ROOT}/pull_request_template.md"
+
 # ============================================================================
 # Phase 1: Commit Everything to Main Branch
 # ============================================================================
@@ -112,10 +118,10 @@ echo "Step 1: Staging generated files on main branch..."
 git add _posts/ Gemfile *.bib _config.yml README.md index.html
 git add assets/ 2>/dev/null || true
 
-# Step 2: Add PR template for GitHub workflow
-echo "Step 2: Adding pull request template..."
+# Step 2: Switch to Paper Edit PR template (publish cutover from intake)
+echo "Step 2: Adding Paper Edit pull request template..."
 mkdir -p .github
-cp ../papersite/pull_request_template.md .github/pull_request_template.md
+cp "$EDIT_PR_TEMPLATE" .github/pull_request_template.md
 
 # Step 3: Commit everything to main
 echo "Step 3: Committing all files to main..."
@@ -144,8 +150,6 @@ git rm -r assets/ 2>/dev/null || true
 # Step 5b: CIP-000A — posts lint workflow on gh-pages (where _posts live)
 # Source of truth: papersite .github/workflows/pmlint-posts-volume-example.yml
 echo "Step 5b: Installing pmlint posts workflow on gh-pages..."
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PAPERSITE_ROOT="${PAPERSITE_ROOT:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
 if [[ -x "${PAPERSITE_ROOT}/bin/install_volume_workflows.sh" ]] || \
    [[ -f "${PAPERSITE_ROOT}/bin/install_volume_workflows.sh" ]]; then
     bash "${PAPERSITE_ROOT}/bin/install_volume_workflows.sh" posts .
@@ -153,6 +157,10 @@ if [[ -x "${PAPERSITE_ROOT}/bin/install_volume_workflows.sh" ]] || \
 else
     echo "  → Warning: install_volume_workflows.sh missing; skip posts workflow"
 fi
+# Keep Paper Edit template on gh-pages (intake → edit cutover at publish)
+mkdir -p .github
+cp "$EDIT_PR_TEMPLATE" .github/pull_request_template.md
+git add .github/pull_request_template.md
 
 # Step 6: Commit and push gh-pages
 echo "Step 6: Pushing gh-pages to GitHub..."
@@ -175,22 +183,25 @@ else
 fi
 
 # ============================================================================
-# Phase 3: Clean Main Branch (Assets + README Only)
+# Phase 3: Clean Main Branch (Assets + README + Paper Edit PR template)
 # ============================================================================
 
 # Step 7: Return to main branch
 echo "Step 7: Returning to main branch..."
 git checkout main
 
-# Step 8: Remove Jekyll files from main (keep only assets and README)
+# Step 8: Remove Jekyll files from main (keep assets, README, Paper Edit template)
 echo "Step 8: Cleaning main branch..."
-echo "  → Removing Jekyll files (keeping assets and README)"
+echo "  → Removing Jekyll files (keeping assets, README, and Paper Edit PR template)"
 git rm -r _posts/ Gemfile *.bib _config.yml index.html 2>/dev/null || true
 git rm -r .github/ 2>/dev/null || true
+mkdir -p .github
+cp "$EDIT_PR_TEMPLATE" .github/pull_request_template.md
+git add .github/pull_request_template.md
 
 # Step 9: Commit and push cleaned main branch
 echo "Step 9: Pushing cleaned main to GitHub..."
-git commit -a -m "Clean main branch - keep only assets and README for volume $VOLUME_NUMBER"
+git commit -a -m "Clean main branch - keep assets, README, and Paper Edit PR template for volume $VOLUME_NUMBER"
 git push origin main
 
 # ============================================================================
@@ -204,7 +215,7 @@ echo "=========================================="
 echo "Volume: $VOLUME_NUMBER"
 echo ""
 echo "Branch Structure:"
-echo "  • main branch: Assets (PDFs) + README.md"
+echo "  • main branch: Assets (PDFs) + README.md + Paper Edit PR template"
 echo "  • gh-pages branch: Jekyll site files (bib files removed, preserved in git history)"
 echo ""
 echo "GitHub Pages will be available at:"

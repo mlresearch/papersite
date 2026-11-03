@@ -1,5 +1,7 @@
 # Paper Edit Request
 
+> **For published volumes only.** Unpublished volumes (and `proceedings-template`) use the Initial Submission template (`pull_request_template_intake.md`). `bin/update_pr_template.sh` selects by whether `gh-pages` exists; `deploy_volume.sh` switches to this template at publish.
+
 ## Your Role
 <!-- Please mark the appropriate option with an "x" -->
 - [ ] I am an author of this paper

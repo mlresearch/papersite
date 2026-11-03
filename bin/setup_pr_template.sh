@@ -1,65 +1,48 @@
 #!/bin/bash
+# Install the Paper Edit PR template on a *published* volume (main + gh-pages).
+# For unpublished volumes, use: bin/update_pr_template.sh VOLUME
+#
+# Usage (from anywhere):
+#   bin/setup_pr_template.sh vNNN
+#
+# Requires the volume clone under the sibling mlresearch directory and a
+# gh-pages branch. Does not install the intake/initial-submission template.
 
-# Check if a volume name is provided
-if [ $# -eq 0 ]; then
-    echo "Please provide a volume name as an argument."
-    exit 1
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PAPERSITE_ROOT="${PAPERSITE_ROOT:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
+
+if [[ $# -eq 0 ]]; then
+  echo "Usage: $0 <volume_name>"
+  echo "Example: $0 v278"
+  echo ""
+  echo "For unpublished volumes (no gh-pages), run:"
+  echo "  $SCRIPT_DIR/update_pr_template.sh <volume_name>"
+  exit 1
 fi
 
 volume_name=$1
+CLONES_DIR="$(cd "${PAPERSITE_ROOT}/.." && pwd)"
+dir="${CLONES_DIR}/${volume_name}"
 
-# Check if we're in a git repository
-if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    echo "Error: Not in a git repository"
-    exit 1
+if [[ ! -d "${dir}/.git" ]]; then
+  echo "Error: no clone at $dir"
+  exit 1
 fi
 
-# Check if the remote repository matches the expected one
-expected_remote="git@github.com:mlresearch/$volume_name.git"
-actual_remote=$(git remote get-url origin 2>/dev/null)
-
-if [ "$actual_remote" != "$expected_remote" ]; then
-    echo "Error: Current repository remote ($actual_remote) does not match expected remote ($expected_remote)"
-    echo "Please make sure you're in the correct repository."
-    exit 1
+expected_remote="git@github.com:mlresearch/${volume_name}.git"
+actual_remote="$(git -C "$dir" remote get-url origin 2>/dev/null || true)"
+if [[ "$actual_remote" != "$expected_remote" ]]; then
+  echo "Error: origin is '$actual_remote' (expected $expected_remote)"
+  exit 1
 fi
 
-# Check if main branch exists
-if ! git show-ref --verify --quiet refs/heads/main; then
-    echo "Error: main branch does not exist"
-    exit 1
+if ! git -C "$dir" show-ref --verify --quiet refs/heads/gh-pages \
+  && ! git -C "$dir" show-ref --verify --quiet refs/remotes/origin/gh-pages; then
+  echo "Error: $volume_name has no gh-pages branch (unpublished)."
+  echo "Use: $SCRIPT_DIR/update_pr_template.sh $volume_name"
+  exit 1
 fi
 
-# Check if gh-pages branch exists
-if ! git show-ref --verify --quiet refs/heads/gh-pages; then
-    echo "Error: gh-pages branch does not exist"
-    exit 1
-fi
-
-# Create .github directory if it doesn't exist
-mkdir -p ../$volume_name/.github
-
-# Copy the template from papersite to the volume's .github directory
-cp ../papersite/pull_request_template.md ../$volume_name/.github/
-
-# Add and commit the template to main branch
-cd ../$volume_name
-git checkout main
-git add .github/pull_request_template.md
-git commit -m "Update pull request template for paper edits"
-git push origin main
-
-# Copy the template from papersite to the volume's .github directory
-cp ../papersite/pull_request_template.md ../$volume_name/.github/
-
-# Also add to gh-pages branch
-git checkout gh-pages
-git add .github/pull_request_template.md
-git commit -m "Update pull request template for paper edits"
-git push origin gh-pages
-
-# Switch back to main branch
-git checkout main
-
-echo "Pull request template has been updated in both main and gh-pages branches of $volume_name."
-echo "Please review the changes and push when ready." 
+exec "$SCRIPT_DIR/update_pr_template.sh" "$volume_name"
