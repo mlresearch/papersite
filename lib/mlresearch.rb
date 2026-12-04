@@ -513,9 +513,10 @@ module MLResearch
       else
         ha['extras'] = []
         Dir.glob('assets/' + filestub + '/' + filestub +'-supp.*') do |supp_file|
-          # TK This is the new approach of storing papers raw rather than gh-pages old approach below
-          #ha['extras'] += [{'label' => 'Supplementary ' + File.extname(supp_file)[1..-1].upcase, 'link' => 'https://proceedings.mlr.press' + '/' + volume_info['volume_dir'] + '/assets/' + supp_file}]
-          ha['extras'] += [{'label' => 'Supplementary ' + File.extname(supp_file)[1..-1].upcase, 'link' => 'https://raw.githubusercontent.com/mlresearch/' + volume_info['volume_dir'] + '/main/assets/' + supp_file}]
+          # Dir.glob returns paths like assets/<id>/<id>-supp.pdf; do not prepend
+          # another "assets/" or the URL becomes .../main/assets/assets/...
+          #ha['extras'] += [{'label' => 'Supplementary ' + File.extname(supp_file)[1..-1].upcase, 'link' => 'https://proceedings.mlr.press' + '/' + volume_info['volume_dir'] + '/' + supp_file}]
+          ha['extras'] += [{'label' => 'Supplementary ' + File.extname(supp_file)[1..-1].upcase, 'link' => 'https://raw.githubusercontent.com/mlresearch/' + volume_info['volume_dir'] + '/main/' + supp_file}]
           
         end
         # Add supp link if it is available.
