@@ -574,10 +574,12 @@ module MLResearch
     puts "[VERBOSE] Published date: #{ha['published']}" if verbose && !quiet
     puts "[VERBOSE] Reference date: #{Date.parse('2021-07-02')}" if verbose && !quiet
     ha['title'] = "Proceedings of Machine Learning Research"
-    booktitle = ha['booktitle']
+    # Display fields should not keep BibTeX protection braces (e.g. {AI}, {ICML}).
+    booktitle = detex(ha['booktitle'])
+    ha['booktitle'] = booktitle
     ha['description'] = booktitle
     if ha.has_key?('address')
-      ha['description'] += "\n  Held in " + ha['address'] 
+      ha['description'] += "\n  Held in " + detex(ha['address'])
     end
     if ha.has_key?('start') and ha.has_key?('end')
       ha['description'] += " on "
