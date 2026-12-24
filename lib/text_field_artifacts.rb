@@ -144,8 +144,11 @@ module TextFieldArtifacts
     out
   end
 
+  # \\ is a row break inside these environments, not an artifact.
+  ROW_BREAK_ENV_RE = /\\begin\{(array|matrix|[pbvBV]matrix|smallmatrix|cases|aligned|gathered|split|subarray)\}.*?\\end\{\1\}/m
+
   def double_backslash_issues(text, field)
-    return [] unless text.include?('\\\\')
+    return [] unless text.gsub(ROW_BREAK_ENV_RE, '').include?('\\\\')
 
     ["#{field}: double backslash \\\\ found — usually a conversion artifact"]
   end
