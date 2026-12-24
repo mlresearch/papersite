@@ -46,6 +46,9 @@ tests/
     │   ├── proceedings.bib
     │   ├── *.pdf
     │   └── supplementary_material/*-supp.*
+    ├── name_control_sequences/     # Synthetic: unbraced \lo / \ssens in author names
+    │   ├── proceedings.bib
+    │   └── *.pdf
     └── clean_volume/               # Synthetic: all checks must pass
         ├── proceedings.bib
         ├── *.pdf
@@ -93,6 +96,21 @@ without triggering false positives on supplementary files.
 Same bib as above, but PDFs are correctly in the root while supplementary
 files are in `supplementary_material/`. Must trigger the supplementary-in-
 subdirectory error without triggering the PDF check.
+
+### `name_control_sequences/` — Synthetic unbraced name commands
+
+Models the v358 `plonska26a` author list (`P\lo\'nska`), where an unbraced
+special-letter command runs into the following letters and leaks onto the
+site as `P\lońska`. A second entry runs `\ss` into the rest of a surname. The
+`good26a` entry holds valid forms drawn from published volumes (`{\l}`,
+`W\"unsch`, `{\dh}`, `O\textquotesingle Bray`, `C$\hat{a}$mara`) and must
+not be flagged.
+
+**Known errors this fixture must trigger:**
+
+| Check | Expected error |
+|---|---|
+| Name control sequences | `[plonska26a]` `\lo` (suggests `{\l}o`), `[paessens26a]` `\ssens` (suggests `{\ss}ens`) |
 
 ### `clean_volume/` — Synthetic passing fixture
 
