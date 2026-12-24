@@ -63,3 +63,13 @@ Mojibake (`Ã©`, `ı̈`) on about 120 lines in 35 volumes is not yet checked.
 ### 2026-12-24
 
 Task created from the fleet scan; review tooling in PR #14.
+
+Carriage returns: 26 volumes pushed with `tidy_posts --only cr` (r15, v105,
+v118, v129, v138, v160, v172, v184, v203, v204, v223, v245, v260, v294, v295,
+v307, v42, v58, v60, v73, v77, v83, v87, v95, v96, v98). Two needed
+corrections: r15 northcutt17a (`$\rho$0`, an undoubled TeX backslash) and v73
+halloran17a, whose abstract was stored as `!binary` because of the CRs. No
+other `!binary` field in the fleet contains a CR.
+
+Ligatures: 15 volumes pushed with `tidy_posts --only lig` (v119, v129, v130,
+v157, v180, v193, v242, v245, v32, v46, v5, v51, v66, v86, v97).
