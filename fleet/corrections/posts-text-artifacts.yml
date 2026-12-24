@@ -204,3 +204,591 @@
       hidden- tate dynamics
   new: heterogeneous hidden state dynamics
   reason: PDF reads "hidden state dynamics"
+- volume: v115
+  post: 2020-08-06-taraviya20a.md
+  old: "\\\\{We}"
+  new: " We"
+  reason: Over-escaped backslash in abstract
+- volume: v119
+  post: 2020-11-21-schaefer20a.md
+  old: |
+    abstract: The success of GANs is usually attributed to properties of the divergence
+      obtained by an optimal discriminator. In this work we show that this approach has
+      a fundamental flaw:\\{If} we do not impose regularity of the discriminator, it can
+      exploit visually imperceptible errors of the generator to always achieve the maximal
+      generator loss. In practice, gradient penalties are used to regularize the discriminator.
+      However, this needs a metric on the space of images that captures visual similarity.
+      Such a metric is not known, which explains the limited success of gradient penalties
+      in stabilizing GANs.\\{Instead}, we argue that the implicit competitive regularization
+      (ICR) arising from the simultaneous optimization of generator and discriminator
+      enables GANs performance. We show that opponent-aware modelling of generator and
+      discriminator, as present in competitive gradient descent (CGD), can significantly
+      strengthen ICR and thus stabilize GAN training without explicit regularization.
+      In our experiments, we use an existing implementation of WGAN-GP and show that by
+      training it with CGD without any explicit regularization, we can improve the inception
+      score (IS) on CIFAR10, without any hyperparameter tuning.
+  new: 'abstract: ''The success of GANs is usually attributed to properties of the
+    divergence obtained by an optimal discriminator. In this work we show that this
+    approach has a fundamental flaw: If we do not impose regularity of the discriminator,
+    it can exploit visually imperceptible errors of the generator to always achieve
+    the maximal generator loss. In practice, gradient penalties are used to regularize
+    the discriminator. However, this needs a metric on the space of images that captures
+    visual similarity. Such a metric is not known, which explains the limited success
+    of gradient penalties in stabilizing GANs. Instead, we argue that the implicit
+    competitive regularization (ICR) arising from the simultaneous optimization of
+    generator and discriminator enables GANs performance. We show that opponent-aware
+    modelling of generator and discriminator, as present in competitive gradient descent
+    (CGD), can significantly strengthen ICR and thus stabilize GAN training without
+    explicit regularization. In our experiments, we use an existing implementation
+    of WGAN-GP and show that by training it with CGD without any explicit regularization,
+    we can improve the inception score (IS) on CIFAR10, without any hyperparameter
+    tuning.''
+
+    '
+  reason: Over-escaped backslashes in abstract; rewritten as a single-quoted scalar
+    so the repaired text parses
+- volume: v132
+  post: 2021-03-01-acharya21a.md
+  old: " \\\\{We}"
+  new: " We"
+  reason: Over-escaped backslash in abstract
+- volume: v134
+  post: 2021-07-21-kairouz21a.md
+  old: "\\\\\\\\{via}"
+  new: " via"
+  reason: Over-escaped backslash in tex_title
+- volume: v180
+  post: 2022-08-17-you22a.md
+  old: " \\\\{learning}"
+  new: " learning"
+  reason: Over-escaped backslash in tex_title
+- volume: v217
+  post: 2023-07-05-wang23a.md
+  old: " length.  \\\\"
+  new: " length."
+  reason: Over-escaped backslash in abstract
+- volume: v235
+  post: 2024-07-08-archer24a.md
+  old: "$k \\in \\\\{2, 4, 8, 16, 32, 64\\\\}$"
+  new: "$k \\in \\{2, 4, 8, 16, 32, 64\\}$"
+  reason: Over-escaped backslash in abstract
+- volume: v235
+  post: 2024-07-08-gao24d.md
+  old: "$\\\\|x\\\\|$"
+  new: "$\\|x\\|$"
+  reason: Over-escaped backslash in abstract
+- volume: v258
+  post: 2025-04-23-ghosh25a.md
+  old: |-
+    $\\hat I_{\mathcal{V}}(X
+      \rightarrow Y) - \hat I_{\mathcal{V}}(X’ \rightarrow Y’)$
+  new: "$\\hat I_{\\mathcal{V}}(X \\rightarrow Y) - \\hat I_{\\mathcal{V}}(X’ \\rightarrow
+    Y’)$"
+  reason: Over-escaped backslash in abstract
+- volume: v258
+  post: 2025-04-23-henzinger25a.md
+  old: "$\\chi = \\\\{0,1\\\\}$"
+  new: "$\\chi = \\{0,1\\}$"
+  reason: Over-escaped backslash in abstract
+- volume: v258
+  post: 2025-04-23-henzinger25a.md
+  old: "$\\chi = \\\\{-1, 0,1\\\\}$"
+  new: "$\\chi = \\{-1, 0,1\\}$"
+  reason: Over-escaped backslash in abstract
+- volume: v258
+  post: 2025-04-23-henzinger25a.md
+  old: "$\\chi=\\\\{0,1\\\\}$"
+  new: "$\\chi=\\{0,1\\}$"
+  reason: Over-escaped backslash in abstract
+- volume: v258
+  post: 2025-04-23-li25f.md
+  old: |-
+    $\\|{W} \circ
+      (U V^\top - A) \\|_F^2$
+  new: "$\\|{W} \\circ (U V^\\top - A) \\|_F^2$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-broadrick25a.md
+  old: |-
+    $\\mathsf{FP}
+      \\neq \#\\mathsf{P}$
+  new: "$\\mathsf{FP} \\neq \\#\\mathsf{P}$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-broadrick25a.md
+  old: "$\\\\mathsf{P} \\\\neq \\\\mathsf{NP}$"
+  new: "$\\mathsf{P} \\neq \\mathsf{NP}$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-deng25f.md
+  old: "$x \\in \\\\{-1, 1\\\\}^n$"
+  new: "$x \\in \\{-1, 1\\}^n$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-deng25f.md
+  old: "$\\mathrm{disc}(A, x) := \\\\|{A} x \\\\|_{\\infty}$"
+  new: "$\\mathrm{disc}(A, x) := \\|{A} x \\|_{\\infty}$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-hu25r.md
+  old: |2-
+     from target distribution
+      $\\boldsymbol{\\mu}$
+  new: " from target distribution $\\boldsymbol{\\mu}$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-hu25r.md
+  old: "$\\\\boldsymbol{\\\\pi}[\\\\mathbf{x}]$"
+  new: "$\\boldsymbol{\\pi}[\\mathbf{x}]$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-hu25r.md
+  old: |2-
+     target
+      $\\boldsymbol{\\mu}$
+  new: " target $\\boldsymbol{\\mu}$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-hu25r.md
+  old: "$\\\\mathbf{x}$"
+  new: "$\\mathbf{x}$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-hu25r.md
+  old: " with target distribution $\\\\boldsymbol{\\\\mu}$"
+  new: " with target distribution $\\boldsymbol{\\mu}$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-meyer25a.md
+  old: |-
+    $\mathrm{x}_i
+      \in \\{\pm1\\}^n$
+  new: "$\\mathrm{x}_i \\in \\{\\pm1\\}^n$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-nishikawa25a.md
+  old: "$y=\\sigma_*(⟨\\\\boldsymbol{x},\\\\boldsymbol{\\beta}⟩)$"
+  new: "$y=\\sigma_*(⟨\\boldsymbol{x},\\boldsymbol{\\beta}⟩)$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-nishikawa25a.md
+  old: "$\\\\boldsymbol\\beta$"
+  new: "$\\boldsymbol\\beta$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-nishikawa25a.md
+  old: "$\\\\boldsymbol{\\beta}$"
+  new: "$\\boldsymbol{\\beta}$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-nishikawa25a.md
+  old: "$\\\\boldsymbol {\\beta}$"
+  new: "$\\boldsymbol {\\beta}$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-shin25b.md
+  old: "$\\max\\\\{d_x,d_y,2\\\\}$"
+  new: "$\\max\\{d_x,d_y,2\\}$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-wang25eo.md
+  old: |-
+    $\Omega(\max\\{ N^2,
+      K \\} \log T / \Delta)$
+  new: "$\\Omega(\\max\\{ N^2, K \\} \\log T / \\Delta)$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-xue25a.md
+  old: "$i \\in \\\\{1, 2, \\ldots, m\\\\}$"
+  new: "$i \\in \\{1, 2, \\ldots, m\\}$"
+  reason: Over-escaped backslash in abstract
+- volume: v267
+  post: 2025-10-06-zhang25bi.md
+  old: "$6\\\\sim45\\%$"
+  new: "$6\\sim45\\%$"
+  reason: Over-escaped backslash in abstract
+- volume: v278
+  post: 2025-10-27-li25m.md
+  old: "\\\\{Object}"
+  new: " Object"
+  reason: Over-escaped backslash in tex_title
+- volume: v286
+  post: 2025-07-11-makhija25a.md
+  old: "$\\\\{0,1\\\\}$"
+  new: "$\\{0,1\\}$"
+  reason: Over-escaped backslash in abstract
+- volume: v298
+  post: 2025-10-07-tyagin25a.md
+  old: "\\\\{Reproducibility}"
+  new: " Reproducibility"
+  reason: Over-escaped backslash in abstract
+- volume: v304
+  post: 2026-04-06-hu26a.md
+  old: |-
+    \{\\em dual-Channel Transformers and Multi-scale attention Prompt learning
+      (CTMP)\}
+  new: "<em>dual-Channel Transformers and Multi-scale attention Prompt learning (CTMP)</em>"
+  reason: Over-escaped backslash in abstract
+- volume: v304
+  post: 2026-04-06-jha26a.md
+  old: "$4\\\\times$"
+  new: "$4\\times$"
+  reason: Over-escaped backslash in abstract
+- volume: v304
+  post: 2026-04-06-wu26a.md
+  old: "\\\\textit\\{Sequence-Level Preference Optimization\\}"
+  new: "<em>Sequence-Level Preference Optimization</em>"
+  reason: Over-escaped backslash in abstract
+- volume: v304
+  post: 2026-04-06-wu26a.md
+  old: "\\\\textit\\{SPO-VLM\\}"
+  new: "<em>SPO-VLM</em>"
+  reason: Over-escaped backslash in abstract
+- volume: v304
+  post: 2026-04-06-wu26a.md
+  old: "\\\\textit\\{Stage I\\}"
+  new: "<em>Stage I</em>"
+  reason: Over-escaped backslash in abstract
+- volume: v304
+  post: 2026-04-06-wu26a.md
+  old: |-
+    \\textit\{Stage
+      II\}
+  new: "<em>Stage II</em>"
+  reason: Over-escaped backslash in abstract
+- volume: v304
+  post: 2026-04-06-wu26a.md
+  old: |-
+    \\textcolor\{red\}\{Warning: This paper may contain examples
+      of offensive or harmful text and images.\}
+  new: 'Warning: This paper may contain examples of offensive or harmful text and
+    images.'
+  reason: Over-escaped backslash in abstract
+- volume: v304
+  post: 2026-04-06-xu26b.md
+  old: "$\\\\alpha$"
+  new: "$\\alpha$"
+  reason: Over-escaped backslash in abstract
+- volume: v75
+  post: 2018-07-03-holden18a.md
+  old: " \\\\{and}"
+  new: " and"
+  reason: Over-escaped backslash in tex_title
+- volume: v130
+  post: 2021-03-18-ajanthan21a.md
+  old: "- given: Richad"
+  new: "- given: Richard"
+  reason: PDF author line reads "Richard Hartley"; typo in author[]
+- volume: v130
+  post: 2021-03-18-arnold21a.md
+  old: |-
+    - given: Sébastien
+      family: Arnold
+  new: |-
+    - given: Sébastien M. R.
+      family: Arnold
+  reason: PDF author line reads "Sébastien M. R. Arnold"; author[] dropped the initials
+- volume: v130
+  post: 2021-03-18-assaad21a.md
+  old: Carin Duke, Lawrence
+  new: Carin, Lawrence
+  reason: Affiliation (Duke) leaked into the bibtex surname
+- volume: v130
+  post: 2021-03-18-mehta21a.md
+  old: |-
+    Carin Duke,
+      Lawrence
+  new: |-
+    Carin,
+      Lawrence
+  reason: Affiliation (Duke) leaked into the bibtex surname
+- volume: v130
+  post: 2021-03-18-diakonikolas21a.md
+  old: Jordan, Michael
+  new: Jordan, Michael I.
+  reason: PDF author line reads "Michael I. Jordan"
+- volume: v130
+  post: 2021-03-18-lin21a.md
+  old: |-
+    Jordan,
+      Michael
+  new: |-
+    Jordan,
+      Michael I.
+  reason: PDF author line reads "Michael I. Jordan"
+- volume: v133
+  post: 2021-08-07-wang21a.md
+  old: Craig Barton, Eedi
+  new: Barton, Craig
+  reason: Employer (Eedi) was entered as the bibtex given name
+- volume: v134
+  post: 2021-10-09-belkin21a.md
+  old: Kpotufe, Samory,
+  new: Kpotufe, Samory
+  reason: Trailing comma in bibtex_author
+- volume: v134
+  post: 2021-10-09-belkin21a.md
+  old: |-
+    - given: Kpotufe
+      family: Samory
+  new: |-
+    - given: Samory
+      family: Kpotufe
+  reason: PDF author line reads "Samory Kpotufe"; given and family were swapped
+- volume: v138
+  post: 2020-02-02-ducamp20b.md
+  old: "- given: Anthony pages = 173-184"
+  new: "- given: Anthony"
+  reason: BibTeX pages field leaked into the given name
+- volume: v138
+  post: 2020-02-02-tehrani20a.md
+  old: '  family: "= 485-496"'
+  new: "  family: Masouleh"
+  reason: PDF author line reads "Sepehr Masouleh"; pages field leaked into the family
+    name
+- volume: v138
+  post: 2020-02-02-mielke20a.md
+  old: |-
+    - given: J
+      family: Huijbregts
+  new: |-
+    - given: Mark A. J.
+      family: Huijbregts
+  reason: PDF author line reads "Mark A.J. Huijbregts"
+- volume: v139
+  post: 2021-07-01-finzi21a.md
+  old: Wilson, Andrew Gordon Gordon
+  new: Wilson, Andrew Gordon
+  reason: Duplicated middle name in bibtex_author
+- volume: v162
+  post: 2022-06-28-doan22a.md
+  old: |-
+    Ranasinghe C.,
+      Damith
+  new: |-
+    Ranasinghe,
+      Damith C.
+  reason: PDF author line reads "Damith C. Ranasinghe"; initial was attached to the
+    surname
+- volume: v216
+  post: 2023-07-02-ma23a.md
+  old: Lui, Yanwei
+  new: Liu, Yanwei
+  reason: PDF author line reads "Yanwei Liu"
+- volume: v216
+  post: 2023-07-02-ventola23a.md
+  old: Zhongjie, Yu
+  new: Yu, Zhongjie
+  reason: PDF author line reads "Zhongjie Yu"; bibtex had given and family swapped
+- volume: v221
+  post: 2023-09-27-papillon23a.md
+  old: Myers, Audun and and Jenne, Helen
+  new: Myers, Audun and Jenne, Helen
+  reason: Doubled "and" in bibtex_author
+- volume: v99
+  post: 2019-06-25-beimel19a.md
+  old: Beimel, Amos and and Moran, Shay
+  new: Beimel, Amos and Moran, Shay
+  reason: Doubled "and" in bibtex_author
+- volume: v226
+  post: 2024-04-24-karargyris24a.md
+  old: |-
+    - given: Anthony Ryan
+      family: Belen
+  new: |-
+    - given: Ryan Anthony
+      family: Belen
+  reason: PDF author line reads "Ryan Anthony de Belen"
+- volume: v226
+  post: 2024-04-24-karargyris24a.md
+  old: Shi, Bertram Emil
+  new: Shi, Bert
+  reason: PDF author line reads "Bert Shi"
+- volume: v257
+  post: 2024-08-09-kumar24.md
+  old: Andrew S., Lan
+  new: Lan, Andrew S.
+  reason: bibtex had given and family swapped (Andrew S. Lan)
+- volume: v319
+  post: 2026-06-22-akande26a.md
+  old: Misra, Amit
+  new: Mishra, Amit
+  reason: PDF author line reads "Amit Mishra"
+- volume: v356
+  post: 2026-12-04-satoh26a.md
+  old: Satoh, Ken and May Myo Zin and
+  new: Satoh, Ken and {May Myo Zin} and
+  reason: Burmese single name; braces stop BibTeX splitting it into given/family
+- volume: v356
+  post: 2026-12-04-su-myat-noe26a.md
+  old: 'bibtex_author: Su Myat Noe and Nguyen, Ha Thanh and May Myo Zin and Satoh,
+    Ken
+
+    '
+  new: 'bibtex_author: ''{Su Myat Noe} and Nguyen, Ha Thanh and {May Myo Zin} and
+    Satoh, Ken''
+
+    '
+  reason: Burmese single names; braces stop BibTeX splitting them into given/family
+- volume: v70
+  post: 2017-07-17-grave17a.md
+  old: "\"{\\\\'E}douard Grave and"
+  new: "\"Grave, {\\\\'E}douard and"
+  reason: BibTeX read the braced accent as a von particle; use Last, First
+- volume: v70
+  post: 2017-07-17-grave17a.md
+  old: |-
+    - given: ''
+      family: Grave
+  new: |-
+    - given: Édouard
+      family: Grave
+  reason: PDF author line reads "Edouard Grave"; given name was empty
+- volume: v80
+  post: 2018-07-03-aghazadeh18a.md
+  old: " and richard baraniuk"
+  new: " and Baraniuk, Richard"
+  reason: Lower-case "richard baraniuk" parsed as one surname
+- volume: v80
+  post: 2018-07-03-aghazadeh18a.md
+  old: |-
+    - given: ''
+      family: baraniuk
+  new: |-
+    - given: Richard
+      family: Baraniuk
+  reason: author[] lost the given name of Richard Baraniuk
+- volume: v80
+  post: 2018-07-03-balestriero18b.md
+  old: " and richard baraniuk"
+  new: " and Baraniuk, Richard"
+  reason: Lower-case "richard baraniuk" parsed as one surname
+- volume: v80
+  post: 2018-07-03-balestriero18b.md
+  old: |-
+    - given: ''
+      family: baraniuk
+  new: |-
+    - given: Richard
+      family: Baraniuk
+  reason: author[] lost the given name of Richard Baraniuk
+- volume: v80
+  post: 2018-07-03-huo18a.md
+  old: " and qian Yang"
+  new: " and Yang, Qian"
+  reason: Lower-case "qian Yang" parsed as one surname
+- volume: v80
+  post: 2018-07-03-huo18a.md
+  old: |-
+    - given: ''
+      family: Yang
+  new: |-
+    - given: Qian
+      family: Yang
+  reason: author[] lost the given name of Qian Yang
+- volume: v80
+  post: 2018-07-03-qiu18a.md
+  old: " and robert Calderbank"
+  new: " and Calderbank, Robert"
+  reason: Lower-case "robert Calderbank" parsed as one surname
+- volume: v80
+  post: 2018-07-03-qiu18a.md
+  old: |-
+    - given: ''
+      family: Calderbank
+  new: |-
+    - given: Robert
+      family: Calderbank
+  reason: author[] lost the given name of Robert Calderbank
+- volume: v80
+  post: 2018-07-03-sun18d.md
+  old: " and stephen boyd"
+  new: " and Boyd, Stephen"
+  reason: Lower-case "stephen boyd" parsed as one surname
+- volume: v80
+  post: 2018-07-03-sun18d.md
+  old: |-
+    - given: ''
+      family: boyd
+  new: |-
+    - given: Stephen
+      family: Boyd
+  reason: author[] lost the given name of Stephen Boyd
+- volume: v80
+  post: 2018-07-03-tong18a.md
+  old: " and yevgeniy vorobeychik"
+  new: " and Vorobeychik, Yevgeniy"
+  reason: Lower-case "yevgeniy vorobeychik" parsed as one surname
+- volume: v80
+  post: 2018-07-03-tong18a.md
+  old: |-
+    - given: ''
+      family: vorobeychik
+  new: |-
+    - given: Yevgeniy
+      family: Vorobeychik
+  reason: author[] lost the given name of Yevgeniy Vorobeychik
+- volume: v80
+  post: 2018-07-03-zhang18o.md
+  old: " and rong jin"
+  new: " and Jin, Rong"
+  reason: Lower-case "rong jin" parsed as one surname
+- volume: v80
+  post: 2018-07-03-zhang18o.md
+  old: |-
+    - given: ''
+      family: jin
+  new: |-
+    - given: Rong
+      family: Jin
+  reason: author[] lost the given name of Rong Jin
+- volume: v80
+  post: 2018-07-03-mazhar18a.md
+  old: |-
+    and edit Mohammad
+      Reza Hesamzadeh
+  new: |-
+    and Hesamzadeh, Mohammad
+      Reza
+  reason: Stray "edit" and first-last order in bibtex_author
+- volume: v80
+  post: 2018-07-03-mazhar18a.md
+  old: |-
+    - given: ''
+      family: Mohammad Reza Hesamzadeh
+  new: |-
+    - given: Mohammad Reza
+      family: Hesamzadeh
+  reason: author[] lost the split of Mohammad Reza Hesamzadeh
+- volume: v80
+  post: 2018-07-03-doikov18a.md
+  old: Richtarik, Peter and of Edinburgh, University
+  new: Richtarik, Peter
+  reason: PDF lists two authors; University of Edinburgh is an affiliation
+- volume: v80
+  post: 2018-07-03-doikov18a.md
+  old: |2
+      family: Richtarik
+    - given: University
+      family: Edinburgh
+  new: "  family: Richtarik\n"
+  reason: PDF lists two authors; University of Edinburgh is an affiliation
+- volume: v80
+  post: 2018-07-03-lu18c.md
+  old: Lawrence, Neil
+  new: Lawrence, Neil D.
+  reason: PDF author line reads "Neil D. Lawrence"
+- volume: v97
+  post: 2019-05-24-ahmed19a.md
+  old: |-
+    - given: Nicolas Le
+      family: Roux
+  new: |-
+    - given: Nicolas
+      family: Le Roux
+  reason: PDF author line reads "Nicolas Le Roux"; Le is part of the surname
+- volume: v97
+  post: 2019-05-24-lange19a.md
+  old: Lange, Kenneth and Won, Joong-Ho and Xu, Jason
+  new: Won, Joong-Ho and Xu, Jason and Lange, Kenneth
+  reason: PDF author line reads Won, Xu, Lange; bibtex order was rotated
