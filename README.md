@@ -216,7 +216,7 @@ If present, it must be `published = {YYYY-MM-DD}`. Empty `published = {}` is an 
 Commands such as `{\color{blue}{...}}` or `\textcolor` in abstracts cause BibTeX parse failures due to unbalanced braces. Strip all LaTeX colour/formatting commands from abstracts before submission — they are not rendered in the proceedings HTML anyway.
 
 **Unicode characters in abstracts and titles**
-Characters such as `É`, `–`, `'` (left single quote, U+2018) in abstracts or titles are replaced by their LaTeX equivalents during processing via `unicode_replacements.yml`. If `create_volume.rb` errors with "No substitution found for Unicode character X", add an entry to `lib/unicode_replacements.yml`:
+Characters such as `É`, `–`, `'` (left single quote, U+2018) in abstracts or titles are replaced by their LaTeX equivalents during processing via `unicode_replacements.yml`. If `create_volume.rb` errors with "No substitution found for Unicode character X", add an entry to `unicode_replacements.yml` (papersite root):
 
 ```yaml
 X:
