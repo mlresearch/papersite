@@ -19,6 +19,8 @@
 #   fixtures/pdf_ligatures/   — Synthetic: Unicode ﬁ/ﬂ/ﬃ from PDF extraction
 #   fixtures/pdf_wrap_hyphens/— Synthetic: ASCII "knowl- edge" PDF line-wrap hyphens
 #   fixtures/textbackslash/   — Synthetic: \textbackslash{}log over-escaping
+#   fixtures/name_control_sequences/ — Synthetic: unbraced \lo / \ssens in author
+#                               names (v358 Płoński); valid braced commands pass
 #   fixtures/pdfs_in_subdir/  — Synthetic: PDFs in pdfs/ not root
 #   fixtures/supps_in_subdir/ — Synthetic: supps in supplementary_material/
 #   fixtures/proper_names_ok/ — Synthetic: braced Bayesian/Markov stems; passes
@@ -331,6 +333,20 @@ OUT=$(run_checker 991 "$FIXTURES/sections_ok")
 assert_no_error "sections-ok: no mismatch" "$OUT" "does not match declared sections"
 assert_no_error "sections-ok: no empty Full Papers" "$OUT" 'Declared section "Full Papers" has no papers'
 assert_exit_pass "sections-ok exits zero" "$FIXTURES/sections_ok" 991
+
+# ---------------------------------------------------------------------------
+section "name_control_sequences — unbraced special-character commands in names"
+# ---------------------------------------------------------------------------
+OUT=$(run_checker 894 "$FIXTURES/name_control_sequences")
+
+assert_error "name-cs: flags \\lo in plonska26a" "$OUT" "[plonska26a] author: unrecognised LaTeX control sequence '\\lo'"
+assert_error "name-cs: suggests {\\l}o" "$OUT" "{\\l}o"
+assert_error "name-cs: flags \\ssens in paessens26a" "$OUT" "[paessens26a] author: unrecognised LaTeX control sequence '\\ssens'"
+assert_error "name-cs: suggests {\\ss}ens" "$OUT" "{\\ss}ens"
+assert_no_error "name-cs: abstract text not flagged" "$OUT" "[plonska26a] abstract"
+assert_no_error "name-cs: valid braced/accent commands pass" "$OUT" "[good26a] author: unrecognised"
+assert_no_error "name-cs: proceedings editor not flagged" "$OUT" "[NameControlSequences2026]"
+assert_exit_fail "name-cs exits non-zero" "$FIXTURES/name_control_sequences" 894
 
 # ---------------------------------------------------------------------------
 section "sections_mismatch — v350-style Full paper vs Full Papers"
