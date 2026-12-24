@@ -140,6 +140,7 @@ intake."
 - `backlog/bugs/2026-12-24_unbraced-name-commands-published.md`
 - `backlog/features/2026-12-24_fill-bibtex-author-fleet.md`
 - `backlog/bugs/2026-12-24_posts-text-artifacts-in-sectioned-volumes.md`
+- `backlog/bugs/2026-12-24_fleet-pmlint-posts-failures.md`
 - `lib/check_volume.rb`, `tests/test_check_volume.sh`, `tests/README.md`
 - CIP-0006 (intake rejection of non-printable characters): same "reject at intake, human fixes" design
 - `mlresearch/v358` commits `6d22228` (bib as submitted), `c7e6c19` (name fix), `70aa54f` and `a06682e` (slug rename)
