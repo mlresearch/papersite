@@ -421,6 +421,10 @@ class PostsChecker
       y_fam = surname(a)
       b_fam = surname(parsed[i])
       b_given = name_part(parsed[i], 'given')
+      # BibTeX "Matsen, IV, Frederick A." keeps IV as a suffix; YAML has no
+      # suffix field, so posts carry it in family ("Matsen IV").
+      b_suffix = name_part(parsed[i], 'suffix')
+      b_fam += b_suffix if !b_suffix.empty? && y_fam == b_fam + b_suffix
 
       # Warn-first mononym policy: given-only YAML vs family-only BibTeX (or
       # the reverse) already warns on author[]; treat the non-empty tokens as
@@ -572,7 +576,13 @@ class PostsChecker
 
         %w[given family].each do |part|
           v = a[part]
-          next unless v.is_a?(String) && v.match?(/[\\{}]/)
+          next unless v.is_a?(String)
+
+          TextFieldArtifacts.mojibake_issues(v, "author ##{i + 1} #{part}").each do |msg|
+            error "  #{msg}"
+            found = true
+          end
+          next unless v.match?(/[\\{}]/)
 
           error "  author ##{i + 1} #{part} #{v.inspect}: raw LaTeX in author name — use the Unicode letter"
           found = true

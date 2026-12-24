@@ -10,6 +10,7 @@
 #   - PDF wrap hyphens (same-line and cross-line YAML folds)
 #   - PDF extraction ligatures (U+FB00–FB06 → ASCII)
 #   - Over-escaped \textbackslash{} → \
+#   - Dotless i plus a combining accent ("ı́" from TeX \'{\i}) → "í"
 #   - Carriage-return escapes (\r) in double-quoted values, left by CRLF
 #     .bib files; written only if re-parsing shows no other change
 #
@@ -20,6 +21,7 @@
 #   ruby tidy_posts.rb -d VOLUME_DIR
 #   ruby tidy_posts.rb -d VOLUME_DIR file1.md file2.md
 #   ruby tidy_posts.rb -d VOLUME_DIR --changed [--base REF]
+#   ruby tidy_posts.rb -d VOLUME_DIR --only cr      (one repair kind per commit)
 #
 # Exit: 0 if no fatal errors (including when nothing needed fixing).
 
@@ -50,7 +52,7 @@ class PostsTidy
       return 1
     end
 
-    totals = { files: 0, wrap: 0, lig: 0, tbs: 0, cr: 0 }
+    totals = { files: 0, wrap: 0, lig: 0, tbs: 0, dotless: 0, cr: 0 }
     @cr_refused = 0
     files.each do |path|
       stats = tidy_file(path)
@@ -60,21 +62,42 @@ class PostsTidy
       totals.each_key { |k| totals[k] += stats[k] unless k == :files }
       unless @quiet
         rel = path.sub(%r{\A#{Regexp.escape(@vol_dir)}/?}, '')
-        puts "  fixed #{rel} (wrap=#{stats[:wrap]} lig=#{stats[:lig]} tbs=#{stats[:tbs]} cr=#{stats[:cr]})"
+        puts "  fixed #{rel} (wrap=#{stats[:wrap]} lig=#{stats[:lig]} tbs=#{stats[:tbs]} dotless=#{stats[:dotless]} cr=#{stats[:cr]})"
       end
     end
 
     unless @quiet
       puts "tidy_posts: files=#{totals[:files]} wrap=#{totals[:wrap]} " \
-           "lig=#{totals[:lig]} tbs=#{totals[:tbs]} cr=#{totals[:cr]}"
+           "lig=#{totals[:lig]} tbs=#{totals[:tbs]} dotless=#{totals[:dotless]} cr=#{totals[:cr]}"
     end
     @cr_refused.zero? ? 0 : 1
   end
 
-  # An unescaped \r (an even number of backslashes before it) not starting a
-  # TeX command such as \rho or \r{u}.
-  CR_ESCAPE_RE = /(?<!\\)((?:\\\\)*)\\r(?![A-Za-z{\\])/
+  # An unescaped \r (an even number of backslashes before it) other than \r{u}.
+  # A CR that ran straight into the next word ("HiggsML\rChallenge",
+  # "great\rclinical") stood for a line break, so it becomes a space; when r
+  # plus the following letters is a TeX command whose backslash was never
+  # doubled ("$\rho$"), or the letters are not a word, it is left for a
+  # corrections entry.
+  CR_ESCAPE_RE = /(?<!\\)((?:\\\\)*)\\r(?![{\\])/
+  TEX_R_COMMANDS = %w[
+    rho right rangle rceil rfloor rbrace rbrack rvert rVert rm rmfamily rule
+    ref relax raisebox rightarrow rightharpoonup rightleftharpoons rq rbrace
+    renewcommand rparen
+  ].freeze
   FRONTMATTER_RE = /\A---\s*\n(.*?\n)---\s*(?:\n|\z)/m
+
+  def self.cr_replacement(match)
+    rest = match.post_match
+    return match[1] if rest.match?(/\A(?:[\s"]|\z)/)
+
+    word = rest[/\A[a-z]+/]
+    return "#{match[1]} " if word.nil?
+    return nil if TEX_R_COMMANDS.include?("r#{rest[/\A[A-Za-z]+/]}")
+    return nil unless PdfWrapHyphens.dictionary_word?(word)
+
+    "#{match[1]} "
+  end
 
   def self.load_frontmatter(text)
     m = FRONTMATTER_RE.match(text)
@@ -85,9 +108,11 @@ class PostsTidy
     nil
   end
 
+  # Expected parse after the repair, with whitespace runs collapsed: removing a
+  # CR can let YAML fold trailing spaces it previously kept.
   def self.strip_cr(node)
     case node
-    when String then node.delete("\r")
+    when String then node.gsub(/\r(?=\S)/, ' ').delete("\r").gsub(/\s+/, ' ')
     when Array then node.map { |v| strip_cr(v) }
     when Hash then node.transform_values { |v| strip_cr(v) }
     else node
@@ -95,18 +120,26 @@ class PostsTidy
   end
 
   # Returns [text, count]. Leaves text unchanged (count nil) when removing the
-  # escapes would change anything other than the carriage returns themselves.
+  # escapes would change anything other than the carriage returns and the
+  # spacing around them.
   def self.remove_cr_escapes(text)
     return [text, 0] unless text.match?(CR_ESCAPE_RE)
 
     before = load_frontmatter(text)
     n = 0
     fixed = text.gsub(CR_ESCAPE_RE) do
+      m = Regexp.last_match
+      replacement = cr_replacement(m)
+      next m[0] if replacement.nil?
+
       n += 1
-      Regexp.last_match(1)
+      replacement
     end
+    return [text, 0] if n.zero?
+
     after = load_frontmatter(fixed)
-    return [text, nil] if before.nil? || after != strip_cr(before) || after == before
+    return [text, nil] if before.nil? || after == before ||
+                          strip_cr(after) != strip_cr(before)
 
     [fixed, n]
   end
@@ -139,40 +172,50 @@ class PostsTidy
     end
   end
 
+  def repair?(kind)
+    @options[:only].nil? || @options[:only].include?(kind)
+  end
+
   def tidy_file(path)
     return nil unless File.file?(path)
 
     raw = File.read(path, encoding: 'UTF-8')
-    fixed, wrap_n = PdfWrapHyphens.fix(raw)
+    fixed = raw
+    wrap_n = lig_n = tbs_n = dotless_n = cr_n = 0
+    fixed, wrap_n = PdfWrapHyphens.fix(fixed) if repair?(:wrap)
 
-    lig_n = 0
-    fixed = fixed.chars.map do |c|
-      info = TextFieldArtifacts::PDF_EXTRACTION_LIGATURES[c.ord]
-      if info
-        lig_n += 1
-        info[1]
-      else
-        c
-      end
-    end.join
-
-    tbs_n = 0
-    fixed = fixed.gsub(TextFieldArtifacts::TEXTBACKSLASH_RE) do
-      tbs_n += 1
-      '\\'
+    if repair?(:lig)
+      fixed = fixed.chars.map do |c|
+        info = TextFieldArtifacts::PDF_EXTRACTION_LIGATURES[c.ord]
+        if info
+          lig_n += 1
+          info[1]
+        else
+          c
+        end
+      end.join
     end
 
-    fixed, cr_n = self.class.remove_cr_escapes(fixed)
+    if repair?(:tbs)
+      fixed = fixed.gsub(TextFieldArtifacts::TEXTBACKSLASH_RE) do
+        tbs_n += 1
+        '\\'
+      end
+    end
+
+    fixed, dotless_n = TextFieldArtifacts.fix_dotless_i(fixed) if repair?(:dotless)
+
+    fixed, cr_n = self.class.remove_cr_escapes(fixed) if repair?(:cr)
     if cr_n.nil?
       @cr_refused += 1
       warn "WARN: #{path}: \\r escapes not removed; re-parse showed other changes"
       cr_n = 0
     end
 
-    return nil if wrap_n.zero? && lig_n.zero? && tbs_n.zero? && cr_n.zero?
+    return nil if [wrap_n, lig_n, tbs_n, dotless_n, cr_n].all?(&:zero?)
 
     File.write(path, fixed)
-    { wrap: wrap_n, lig: lig_n, tbs: tbs_n, cr: cr_n }
+    { wrap: wrap_n, lig: lig_n, tbs: tbs_n, dotless: dotless_n, cr: cr_n }
   end
 end
 
@@ -181,11 +224,19 @@ options = {
   changed: false,
   base: nil,
   quiet: false,
+  only: nil,
   explicit_files: []
 }
 
+REPAIR_KINDS = %i[wrap lig tbs dotless cr].freeze
+
 parser = OptionParser.new do |opts|
-  opts.banner = 'Usage: tidy_posts.rb -d DIRECTORY [--changed] [--base REF] [--quiet] [FILES...]'
+  opts.banner = 'Usage: tidy_posts.rb -d DIRECTORY [--changed] [--base REF] [--only KINDS] [--quiet] [FILES...]'
+  opts.on('--only KINDS', 'Comma-separated subset of wrap,lig,tbs,dotless,cr (default all)') do |k|
+    options[:only] = k.split(',').map { |s| s.strip.to_sym }
+    bad = options[:only] - REPAIR_KINDS
+    abort "ERROR: unknown --only kind(s): #{bad.join(', ')}" unless bad.empty?
+  end
   opts.on('-d', '--directory DIR', 'Volume directory (contains _posts/)') { |d| options[:directory] = d }
   opts.on('--changed', 'Only posts changed vs --base / PMLINT_DIFF_BASE / HEAD^') { options[:changed] = true }
   opts.on('--base REF', 'Git ref for --changed') { |b| options[:base] = b }

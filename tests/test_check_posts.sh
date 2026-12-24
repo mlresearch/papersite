@@ -74,7 +74,7 @@ fi
 rm -rf "$TMP"
 
 # --- soak-learned pass fixtures (LaTeX fold, placeholders, legacy URLs, mononym, special letters, currency \$, von particles) ---
-for fix in posts_title_fold posts_software_placeholder posts_mononym_ok posts_special_letters posts_currency_dollars posts_von_particle; do
+for fix in posts_title_fold posts_software_placeholder posts_mononym_ok posts_special_letters posts_currency_dollars posts_von_particle posts_mojibake_ok; do
   TMP=$(mktemp -d)
   cp -R "$FIXTURES/$fix" "$TMP/vol"
   set +e
@@ -117,7 +117,10 @@ for pair in \
   "posts_textbackslash:textbackslash" \
   "posts_sections_mismatch:does not match declared sections" \
   "posts_name_commands:unrecognised LaTeX control sequence" \
-  "posts_name_commands:raw LaTeX in author"
+  "posts_name_commands:raw LaTeX in author" \
+  "posts_mojibake:UTF-8 read as Latin-1" \
+  "posts_mojibake:U+FFFD replacement character" \
+  "posts_mojibake:author #1 family: dotless i with combining accent"
 do
   fix="${pair%%:*}"
   needle="${pair#*:}"
@@ -240,7 +243,8 @@ rc=$?
 set -e
 assert_eq "pmlint posts --fix carriage return exits 0" "$rc" "0"
 if grep -q '^title: "Carriage Return Fixture Paper"$' "$CR_POST" \
-  && grep -qF '$\\rho$ for J{\\r{u}}rgen'"'"'s data. It works.' "$CR_POST"; then
+  && grep -qF '$\\rho$ for J{\\r{u}}rgen'"'"'s data. It works on the' "$CR_POST" \
+  && grep -qF '  HiggsML Challenge and clinical data."' "$CR_POST"; then
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: \\r escapes removed, TeX \\\\r kept"; fi
 else
@@ -248,6 +252,34 @@ else
   ERRORS+=("FAIL [carriage return escapes not removed cleanly]")
   echo "  ✗ FAIL: carriage return escapes not removed cleanly"
   if [[ -n "$VERBOSE" ]]; then cat "$CR_POST"; fi
+fi
+# --only cr leaves other repairs (a wrap hyphen) for their own commit.
+cp "$FIXTURES/posts_carriage_return/_posts/2026-04-06-crlf26a.md" "$CR_POST"
+ruby -e 'p = ARGV[0]; t = File.read(p); t.sub!("It works on", "It is a projec- tion on"); File.write(p, t)' "$CR_POST"
+ruby "$ROOT/lib/tidy_posts.rb" -d "$TMP/v993" --only cr --quiet
+if ! grep -qF 'Return\r' "$CR_POST" && grep -qF 'projec- tion' "$CR_POST"; then
+  PASS=$((PASS + 1))
+  if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: --only cr removes CRs and keeps the wrap"; fi
+else
+  FAIL=$((FAIL + 1))
+  ERRORS+=("FAIL [--only cr did not isolate the CR repair]")
+  echo "  ✗ FAIL: --only cr did not isolate the CR repair"
+fi
+# --only dotless composes "ı́" into "í" and leaves Latin-1 / U+FFFD text for
+# corrections entries.
+MOJI_TMP=$(mktemp -d)
+cp -R "$FIXTURES/posts_mojibake" "$MOJI_TMP/v994"
+MOJI_POST="$MOJI_TMP/v994/_posts/2026-04-06-moji26a.md"
+ruby "$ROOT/lib/tidy_posts.rb" -d "$MOJI_TMP/v994" --only dotless --quiet
+if grep -q '^- given: Jiří$' "$MOJI_POST" && grep -q '^  family: Martínek$' "$MOJI_POST" \
+  && ! grep -q 'ı' "$MOJI_POST" && grep -q 'trackÂ' "$MOJI_POST"; then
+  PASS=$((PASS + 1))
+  if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: --only dotless composes accents, leaves Latin-1 text"; fi
+else
+  FAIL=$((FAIL + 1))
+  ERRORS+=("FAIL [--only dotless did not compose the accented names]")
+  echo "  ✗ FAIL: --only dotless did not compose the accented names"
+  if [[ -n "$VERBOSE" ]]; then cat "$MOJI_POST"; fi
 fi
 # A literal "\r " in a plain scalar is text, not a CR: tidy must refuse.
 ruby -e 'p = ARGV[0]; t = File.read(p); t.sub!(/^abstract: .*$/, "abstract: Plain text with \\r inside."); File.write(p, t)' "$CR_POST"
@@ -315,6 +347,31 @@ set +e
 rc=$?
 set -e
 assert_eq "intake still skips published" "$rc" "0"
+rm -rf "$TMP"
+
+# --- fleet scan --details categorises issues per post (read-only) ---
+TMP=$(mktemp -d)
+mkdir -p "$TMP/clones/v997/_posts"
+cp "$FIXTURES/posts_wrap_hyphens/_posts/"*.md "$FIXTURES/posts_carriage_return/_posts/"*.md "$TMP/clones/v997/_posts/"
+(
+  cd "$TMP/clones/v997"
+  git init -q -b gh-pages
+  git config user.email "test@example.com"
+  git config user.name "Test"
+  git add _posts
+  git commit -qm "site"
+)
+set +e
+"$ROOT/bin/scan_posts_fleet.sh" --ref gh-pages --clones-dir "$TMP/clones" --details "$TMP/details.tsv" v997 \
+  >"$TMP/scan.tsv" 2>/dev/null
+set -e
+assert_eq "scan reports v997 failing" "$(awk -F'\t' '$1=="v997"{print $5}' "$TMP/scan.tsv")" "fail"
+assert_eq "details lists carriage returns for crlf26a" \
+  "$(awk -F'\t' '$2=="2026-04-06-crlf26a.md" && $3=="carriage_return"' "$TMP/details.tsv" | wc -l | tr -d ' ')" "3"
+assert_eq "details lists wrap hyphens for wrap26a" \
+  "$(awk -F'\t' '$2=="2026-04-06-wrap26a.md" && $3=="wrap_hyphen"' "$TMP/details.tsv" | wc -l | tr -d ' ' | sed 's/^0$/none/')" \
+  "$(awk -F'\t' '$2=="2026-04-06-wrap26a.md"' "$TMP/details.tsv" | wc -l | tr -d ' ')"
+assert_eq "scan leaves clone clean" "$(git -C "$TMP/clones/v997" status --short)" ""
 rm -rf "$TMP"
 
 echo

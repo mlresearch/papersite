@@ -86,6 +86,17 @@ class TestApplyPostCorrections < Test::Unit::TestCase
     end
   end
 
+  def test_correction_that_breaks_yaml_writes_nothing
+    bad = [{ 'volume' => 'v29', 'post' => '2013-10-21-shen13.md',
+             'old' => '14 real- word', 'new' => '14 real: word', 'reason' => 'colon in a plain scalar' }]
+    with_volume(bad) do |dir, path, corrections|
+      out, status = apply(dir, corrections, '--fix')
+      assert_equal 2, status.exitstatus, out
+      assert_include out, 'does not parse'
+      assert_equal POST, File.read(path, encoding: 'UTF-8')
+    end
+  end
+
   def test_volume_without_entries_passes
     with_volume do |dir, _path, corrections|
       out, status = apply(dir, corrections, '--volume', 'v31')

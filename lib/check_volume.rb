@@ -121,6 +121,7 @@ class VolumeChecker
     check_dq_fields_with_latex_umlauts(content)
     check_double_braced_pages(content)
     check_non_printable_characters(content)
+    check_mojibake(content)
     check_pdf_extraction_ligatures(content)
     check_pdf_wrap_hyphens(content)
     check_proper_name_bracing(content)
@@ -621,6 +622,29 @@ class VolumeChecker
     end
   end
 
+  def check_mojibake(content)
+    section "Mojibake (Latin-1 misreads, dotless i accents, U+FFFD)"
+
+    issues = []
+    current_key = nil
+    entry_re = /(@\w+)\s*\{\s*([\w-]+)\s*,/i
+
+    content.each_line.with_index(1) do |line, lineno|
+      if (m = line.match(entry_re))
+        current_key = m[2]
+      end
+      TextFieldArtifacts.mojibake_issues(line, "line #{lineno}").each do |msg|
+        issues << "  [#{current_key || '?'}] #{msg}"
+      end
+    end
+
+    if issues.empty?
+      ok "  No mojibake found"
+    else
+      issues.uniq.each { |i| error i }
+    end
+  end
+
   def check_non_ascii_keys(content)
     section "BibTeX key characters"
 
@@ -783,6 +807,7 @@ class VolumeChecker
       action = case detail[:action]
                when :keep_hyphen then "keep hyphen (#{detail[:reason]})"
                when :drop_hyphen then "drop hyphen, keep space (#{detail[:reason]})"
+               when :leave then "left by --fix for a corrections entry (#{detail[:reason]})"
                else "join (#{detail[:reason]})"
                end
       issues << "  [#{key}] line #{lineno}: PDF wrap hyphen \"#{left}- #{right}\" — #{action}; fix with tidy_bibtex --fix-wrap-hyphens\n    Context: #{preview}"
