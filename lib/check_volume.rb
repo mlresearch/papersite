@@ -444,32 +444,13 @@ class VolumeChecker
     end
   end
 
-  # LaTeX control words that are valid in person names: special letters and
-  # accent commands. Anything else (e.g. \lo, \ssens) is a special-character
-  # command run into the following letters because it was not braced.
-  # Special-letter commands take no argument, so they need braces ({\l}o).
-  NAME_LETTER_COMMANDS = %w[
-    ss SS aa AA ae AE oe OE l L o O i j
-    dh DH th TH ng NG dj DJ
-  ].freeze
-  NAME_CONTROL_WORDS = (
-    NAME_LETTER_COMMANDS +
-    %w[c v H u k r b d t] +                       # accent commands
-    %w[textquotesingle textquoteright textquoteleft] # apostrophes (O'Bray)
-  ).to_set
-
   def check_name_control_sequences(content)
     section "Name control sequences (author/editor)"
 
     issues = []
     each_name_field(content) do |key, field, value|
-      # Math spans ($\hat{a}$) are valid LaTeX and are not name commands.
-      text = value.gsub(/(?<!\\)\$[^$]*\$/, '')
-      text.scan(/(?<!\\)\\([A-Za-z]+)/).flatten.uniq.each do |word|
-        next if NAME_CONTROL_WORDS.include?(word)
-
-        prefix = NAME_LETTER_COMMANDS.select { |c| word.start_with?(c) }.max_by(&:length)
-        hint = prefix ? " — brace the command: '{\\#{prefix}}#{word[prefix.length..]}'" : ''
+      TextFieldArtifacts.unrecognised_name_control_words(value).each do |word, suggestion|
+        hint = suggestion ? " — brace the command: '#{suggestion}'" : ''
         issues << "  [#{key}] #{field}: unrecognised LaTeX control sequence '\\#{word}'#{hint}"
       end
     end

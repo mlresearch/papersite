@@ -130,7 +130,9 @@ intake."
 - [x] v358 post fixed and slug renamed to `plonska26a`
 - [x] Seven other published volumes corrected on `gh-pages`
 - [x] README checks table row and `bibtex_author` bracing note (compression)
-- [ ] Follow-up, not blocking closure: re-lint published `_posts` fleet-wide for the same class (not covered by the bib scan)
+- [x] Fleet `_posts` re-lint (327 volumes, 37,192 posts): nine further volumes found and corrected (see backlog task)
+- [x] `pmlint posts` rejects raw LaTeX in display names and unrecognised control words in `bibtex_author`; allow-list shared with intake in `lib/text_field_artifacts.rb`
+- [x] `pmlint posts` folding handles `\dh \dj \th \ng` so correct names pass author/`bibtex_author` consistency
 
 ## References
 
