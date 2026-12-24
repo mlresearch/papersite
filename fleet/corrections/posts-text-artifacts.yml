@@ -842,3 +842,23 @@
   old: "Dror et\u00C2\u00A0al."
   new: "Dror et al."
   reason: "UTF-8 no-break space (TeX ~) read as Latin-1 \"\u00C2\u00A0\"; PDF reads \"Dror et al.\""
+- volume: v134
+  post: 2021-07-21-kairouz21a.md
+  old: "Rates\\\\{via Publicly"
+  new: "Rates via Publicly"
+  reason: "Over-escaped brace in title, missed with tex_title; PDF reads \"AdaGrad Rates via Publicly Estimated Subspaces\""
+- volume: v278
+  post: 2025-10-27-li25m.md
+  old: "News\\{Object-Entity"
+  new: "News Object-Entity"
+  reason: "Over-escaped brace in title, missed with tex_title; PDF reads \"Multimodal News Object-Entity Relation Extraction\""
+- volume: v139
+  post: 2021-07-01-fan21d.md
+  old: "Fan, Jiaojiao, Taghvaei, Amirhossein"
+  new: "Fan, Jiaojiao and Taghvaei, Amirhossein"
+  reason: "Missing \"and\" in bibtex_author, so BibTeX parsed no authors"
+- volume: v246
+  post: 2024-09-05-bjoru24a.md
+  old: "Bj\\{o}ru"
+  new: "Bj{\\o}ru"
+  reason: "Mistyped TeX for \u00f8 in bibtex_author; author[] and the paper give Bj\u00f8ru"
