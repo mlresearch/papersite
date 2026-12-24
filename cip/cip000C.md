@@ -4,7 +4,7 @@ created: "2026-12-24"
 id: "000C"
 last_updated: "2026-12-24"
 status: "Closed"
-compressed: false
+compressed: true
 related_requirements: []
 related_cips: ["0006", "0008", "0009"]
 tags:
@@ -129,7 +129,7 @@ intake."
 - [x] False-positive scan over historical bibs; allow-list extended
 - [x] v358 post fixed and slug renamed to `plonska26a`
 - [x] Seven other published volumes corrected on `gh-pages`
-- [ ] Follow-up, not blocking closure: README "Lint a volume" checks table row (deferred: README had unrelated uncommitted edits)
+- [x] README checks table row and `bibtex_author` bracing note (compression)
 - [ ] Follow-up, not blocking closure: re-lint published `_posts` fleet-wide for the same class (not covered by the bib scan)
 
 ## References
