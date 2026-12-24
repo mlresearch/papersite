@@ -373,7 +373,8 @@ module MLResearch
     
     
     file = File.open(bib_file, "rb")
-    contents = file.read
+    # CRLF bibs otherwise leave a carriage return in every wrapped field.
+    contents = file.read.gsub(/\r\n?/, "\n")
 
     BibTeXKeys.assert_valid_keys!(contents)
 
@@ -560,7 +561,7 @@ module MLResearch
   def self.bibextractconfig(bibfile, volume_no, volume_type, volume_prefix, verbose=false, quiet=false)
     # Extract information about the volume from the bib file, place in _config.yml
     file = File.open(bibfile, "rb")
-    contents = file.read
+    contents = file.read.gsub(/\r\n?/, "\n")
     reponame = volume_type[0].downcase + volume_no.to_s
     bib = BibTeX.parse(contents)
     obj = bib['@proceedings'][0]
