@@ -196,6 +196,45 @@
 ę:
   replacement: "\\k{e}"
   name: LATIN SMALL LETTER E WITH OGONEK
+ú:
+  replacement: "\\'{u}"
+  name: LATIN SMALL LETTER U WITH ACUTE
+ê:
+  replacement: "\\^{e}"
+  name: LATIN SMALL LETTER E WITH CIRCUMFLEX
+Ü:
+  replacement: "\\\"{U}"
+  name: LATIN CAPITAL LETTER U WITH DIAERESIS
+ă:
+  replacement: "\\u{a}"
+  name: LATIN SMALL LETTER A WITH BREVE
+Č:
+  replacement: "\\v{C}"
+  name: LATIN CAPITAL LETTER C WITH CARON
+İ:
+  replacement: "\\.{I}"
+  name: LATIN CAPITAL LETTER I WITH DOT ABOVE
+ř:
+  replacement: "\\v{r}"
+  name: LATIN SMALL LETTER R WITH CARON
+Ş:
+  replacement: "\\c{S}"
+  name: LATIN CAPITAL LETTER S WITH CEDILLA
+Š:
+  replacement: "\\v{S}"
+  name: LATIN CAPITAL LETTER S WITH CARON
+ů:
+  replacement: "\\r{u}"
+  name: LATIN SMALL LETTER U WITH RING ABOVE
+ź:
+  replacement: "\\'{z}"
+  name: LATIN SMALL LETTER Z WITH ACUTE
+Ž:
+  replacement: "\\v{Z}"
+  name: LATIN CAPITAL LETTER Z WITH CARON
+ž:
+  replacement: "\\v{z}"
+  name: LATIN SMALL LETTER Z WITH CARON
 "\u00A0":
   replacement: "~"
   name: NO-BREAK SPACE

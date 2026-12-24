@@ -415,7 +415,11 @@ class PostsChecker
       end
       next if y_fam.empty? && y_given.empty?
 
-      b_fam = name_part(parsed[i], 'family')
+      # Compare whole surnames (von part + last): legacy posts keep the
+      # particle in family ("van der Maaten"), newer ones in prefix, and
+      # bibtex-ruby also reads a leading braced accent ({\'A}vila) as von.
+      y_fam = surname(a)
+      b_fam = surname(parsed[i])
       b_given = name_part(parsed[i], 'given')
 
       # Warn-first mononym policy: given-only YAML vs family-only BibTeX (or
@@ -462,6 +466,10 @@ class PostsChecker
 
   def name_part(h, key)
     normalize_token(h[key].to_s)
+  end
+
+  def surname(h)
+    normalize_token([h['prefix'], h['family']].map(&:to_s).reject(&:empty?).join(' '))
   end
 
   # Non-empty token when exactly one of given/family is set (BibTeX Name,, or inverted).
