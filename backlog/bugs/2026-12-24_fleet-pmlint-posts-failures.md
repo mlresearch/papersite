@@ -1,7 +1,7 @@
 ---
 id: "2026-12-24_fleet-pmlint-posts-failures"
 title: "146 published volumes fail pmlint posts"
-status: "In Progress"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-24"
 last_updated: "2026-12-24"
@@ -36,13 +36,13 @@ Mojibake (`Ã©`, `ı̈`) on about 120 lines in 35 volumes is not yet checked.
 
 ## Acceptance Criteria
 
-- [ ] `pmlint posts --check` passes on every published volume, or the
+- [x] `pmlint posts --check` passes on every published volume, or the
   remaining failures are listed here with a reason
-- [ ] Every fix is a repeatable step: `pmlint posts --fix`,
+- [x] Every fix is a repeatable step: `pmlint posts --fix`,
   `restore_name_prefixes.rb`, or an entry in `fleet/corrections/`
-- [ ] Doubtful wrap-hyphen decisions and name corrections are checked against
+- [x] Doubtful wrap-hyphen decisions and name corrections are checked against
   the PDF and approved by a person before pushing
-- [ ] Mojibake is detected by `pmlint posts` and intake, and corrected
+- [x] Mojibake is detected by `pmlint posts` and intake, and corrected
 
 ## Implementation Notes
 
@@ -93,3 +93,19 @@ leaked pages/affiliations, swapped given/family, lower-case bib names, the
 v97 lange19a order, braces on v356 Burmese single names). `check_posts` now
 accepts a BibTeX suffix carried in the YAML family (Matsen IV). 0 name
 mismatches remain in those volumes.
+
+Mojibake: no `Ã©`-style misreads remained. The new check found 134 lines with
+a dotless i plus a combining accent (`ı́`, from TeX `\'{\i}`), mostly in
+author names. These are composed by `tidy_posts --only dotless` (36 volumes),
+and the diff is checked to change nothing else. Ten PDF-checked corrections
+cover U+FFFD in v121 and v179 (seven lost `’`/`–`) and Latin-1 no-break
+spaces in v18.
+
+Closeout: `bin/scan_posts_fleet.sh --fetch` showed that a bare
+`fetch origin gh-pages` leaves `origin/gh-pages` stale in single-branch
+clones; the scan now fetches with an explicit refspec. That scan found five
+last volumes. In v134 and v278 the titles kept the `\{` that the
+`tex_title` correction removed. In v139 and v246 the `bibtex_author` did not
+parse (a missing "and", and `Bj\{o}ru`). The v73 wrap hyphens had been
+hidden behind its CRs. All five are fixed, and 329/329 volumes now pass. Live
+pages were spot-checked for v105, v80, v130, v304, v121, v134 and v18.

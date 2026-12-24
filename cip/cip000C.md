@@ -134,6 +134,7 @@ intake."
 - [x] `pmlint posts` rejects raw LaTeX in display names and unrecognised control words in `bibtex_author`; allow-list shared with intake in `lib/text_field_artifacts.rb`
 - [x] `pmlint posts` folding handles `\dh \dj \th \ng` so correct names pass author/`bibtex_author` consistency
 - [x] Fleet follow-ups ([PR #11](https://github.com/mlresearch/papersite/pull/11)): `bibtex_author` filled in the 78 volumes lacking it, and the 19 sectioned volumes cleared of text artifacts; corrections recorded in `fleet/corrections/` and applied by `lib/apply_post_corrections.rb` (see the two backlog tasks below)
+- [x] Fleet `pmlint posts` to zero ([PR #14](https://github.com/mlresearch/papersite/pull/14)): all 329 published volumes pass. Carriage returns, ligatures, wrap hyphens and dotless-i accents are repaired by `tidy_posts --only KIND`. Escapes, names and mojibake are repaired by PDF-checked entries in `fleet/corrections/posts-text-artifacts.yml`. A new mojibake check (Latin-1 misreads, dotless i with a combining accent, U+FFFD) covers both `pmlint posts` and intake (see `backlog/bugs/2026-12-24_fleet-pmlint-posts-failures.md`)
 
 ## References
 
