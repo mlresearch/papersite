@@ -23,6 +23,12 @@
   new: "- given: Béatrice\n"
   reason: "Mojibake (UTF-8 read as Latin-1); Béatrice Laurent"
 
+- volume: v37
+  post: 2015-06-01-changb15.md
+  old: "bibtex_author: Chang, Kai-Wei and Krishnamurthy, Akshay and Daum\\'e, III, Hal and Langford, John\n"
+  new: "bibtex_author: Chang, Kai-Wei and Krishnamurthy, Akshay and Agarwal, Alekh and Daum\\'e, III, Hal and Langford, John\n"
+  reason: "Existing bibtex_author omits the third author; PDF title page lists Alekh Agarwal"
+
 - volume: v74
   post: 2017-10-11-bellinger17a.md
   old: "  family: Zaı̈ane\n"
