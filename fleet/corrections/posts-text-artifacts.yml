@@ -1,0 +1,47 @@
+# Hand-verified _posts corrections for backlog task
+# 2026-12-24_posts-text-artifacts-in-sectioned-volumes (CIP-000C).
+#
+# Applied with lib/apply_post_corrections.rb before pmlint posts --fix.
+# Each entry was checked against the paper's PDF.
+
+- volume: v10
+  post: 2010-05-26-chawla10a.md
+  old: "data sciences- statistics, machine learning"
+  new: "data sciences—statistics, machine learning"
+  reason: "Typed dash introducing a list (PDF: 'data sciences- statistics, ...'); not a wrap"
+
+- volume: v29
+  post: 2013-10-21-Shen13.md
+  old: "14 real- word large-scale"
+  new: "14 real-world large-scale"
+  reason: "PDF reads 'real- word', a typo for real-world (used elsewhere in the paper)"
+
+- volume: v29
+  post: 2013-10-21-Moustafa13.md
+  old: "- given: Karim Abou-\n  family: Moustafa\n"
+  new: "- given: Karim\n  family: Abou-Moustafa\n"
+  reason: "Family name split at its hyphen; PDF title page: Karim T. Abou-Moustafa"
+
+- volume: v45
+  post: 2016-02-25-Kotlowski15.md
+  old: '$F_\\beta$-measure'
+  new: '$F_\beta$-measure'
+  reason: "Doubled backslash in math; renders as a line break instead of beta"
+
+- volume: v45
+  post: 2016-02-25-Kotlowski15.md
+  old: 'a threshold $\\hat{\\theta}$ is tuned'
+  new: 'a threshold $\hat{\theta}$ is tuned'
+  reason: "Doubled backslashes in math; MathJax cannot render \\\\hat"
+
+- volume: v45
+  post: 2016-02-25-Kotlowski15.md
+  old: 'on $\\hat{\\theta}$  measured'
+  new: 'on $\hat{\theta}$  measured'
+  reason: "Doubled backslashes in math; MathJax cannot render \\\\hat"
+
+- volume: v294
+  post: 2025-07-09-eduardo-sanchez-karhunen25a.md
+  old: "bibtex_author: Eduardo Sanchez-Karhunen, Jose F. Quesada-Moreno, Miguel A. Guti\\'errez-Naranjo\n"
+  new: "bibtex_author: Sanchez-Karhunen, Eduardo and Quesada-Moreno, Jose F. and Guti{\\'e}rrez-Naranjo, Miguel A.\n"
+  reason: "Comma-separated names parse as one author; PDF title page lists three authors"
