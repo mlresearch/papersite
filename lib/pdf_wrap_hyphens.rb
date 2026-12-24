@@ -41,7 +41,16 @@ module PdfWrapHyphens
   # The continuation must not be a YAML key: a value ending in "-" (given name
   # "Karim Abou-") is followed by "  family: ...", which is not a wrap.
   MULTILINE_PATTERN = /([A-Za-z]+)-\n[ \t]*((?>[a-z][A-Za-z-]*))(?!:)/
-  SUSPENDED_HYPHEN_CONJUNCTIONS = %w[and or nor to].freeze
+  SUSPENDED_HYPHEN_CONJUNCTIONS = %w[and or nor to versus vs from as].freeze
+  # "as" completes many words (bi- as, ide- as), so it counts only in
+  # "low- as well as high-".
+  STRICT_SUSPENDED_FOLLOWING = { "as" => /\A\s+well\s+as\b/ }.freeze
+  # "parameter values- the data": a dash lost in extraction, not a wrap. Left
+  # unchanged by fix (still reported) so a corrections entry restores the dash.
+  DASH_RIGHT_WORDS = %w[
+    the of has have had is are was were a an in on for with by we it this
+    that which
+  ].freeze
 
   module_function
 
@@ -125,7 +134,8 @@ module PdfWrapHyphens
       return { action: :join, reason: 'default' }
     end
 
-    if compound_right.include?(right_token.downcase)
+    # "per- form" is perform, "outper- form" outperform; "closed- form" keeps.
+    if compound_right.include?(right_token.downcase) && !dictionary_word?("#{left}#{right_token}")
       return { action: :keep_hyphen, reason: 'compound_right' }
     end
 
@@ -160,11 +170,19 @@ module PdfWrapHyphens
     if dictionary_word?(joined)
       return { action: :join, reason: reason }
     end
+    if left.length > SHORT_JOIN_MAX && DASH_RIGHT_WORDS.include?(right_token.downcase)
+      return { action: :leave, reason: 'dash before function word' }
+    end
     # Two words that do not compress to one are a hyphenated compound
-    # (noisily-annotated, under-allocated), not a broken word.
-    if left.length > SHORT_JOIN_MAX && right_token.length > SHORT_JOIN_MAX &&
+    # (noisily-annotated, under-allocated, zero-sum), not a broken word.
+    if left.length > SHORT_JOIN_MAX && right_token.length >= SHORT_JOIN_MAX &&
        dictionary_word?(left) && dictionary_word?(right_token)
       return { action: :keep_hyphen, reason: 'two words' }
+    end
+    # A term the dictionary lacks before a long word: healthcare-associated,
+    # Kruskal-factor.
+    if left.length >= 5 && right_token.length >= 5 && dictionary_word?(right_token)
+      return { action: :keep_hyphen, reason: 'unknown left compound' }
     end
     # Short left + not a word: abc- mart, k- means. Long left: names / wraps.
     if left.length > SHORT_JOIN_MAX
@@ -187,6 +205,9 @@ module PdfWrapHyphens
 
   def inflection_stems(w)
     stems = []
+    if w.end_with?('ied') && w.length > 5
+      stems << "#{w[0..-4]}y"     # specified → specify
+    end
     if w.end_with?('ies') && w.length > 5
       stems << "#{w[0..-4]}y"
     end
@@ -247,8 +268,13 @@ module PdfWrapHyphens
   # Not a wrap at all: "large- and small-size", "first- or second-order",
   # "intra- and inter-cluster". A conjunction that completes a word
   # ("in- to", "vect- or") is still a wrap.
-  def suspended_hyphen?(left, right)
-    return false unless SUSPENDED_HYPHEN_CONJUNCTIONS.include?(right.to_s.downcase)
+  def suspended_hyphen?(left, right, following = nil)
+    conj = right.to_s.downcase
+    return false unless SUSPENDED_HYPHEN_CONJUNCTIONS.include?(conj)
+
+    if (needed = STRICT_SUSPENDED_FOLLOWING[conj])
+      return dictionary_word?(left) && following.to_s.match?(needed)
+    end
 
     dictionary_word?(left) || !dictionary_word?("#{left}#{right}")
   end
@@ -263,7 +289,7 @@ module PdfWrapHyphens
       content = content.gsub(PATTERN) do
         left = Regexp.last_match(1)
         right = Regexp.last_match(2)
-        next Regexp.last_match(0) if suspended_hyphen?(left, right)
+        next Regexp.last_match(0) if suspended_hyphen?(left, right, Regexp.last_match.post_match) || decision(left, right) == :leave
 
         changed = true
         count += 1
@@ -272,7 +298,7 @@ module PdfWrapHyphens
       content = content.gsub(MULTILINE_PATTERN) do
         left = Regexp.last_match(1)
         right = Regexp.last_match(2)
-        next Regexp.last_match(0) if suspended_hyphen?(left, right)
+        next Regexp.last_match(0) if suspended_hyphen?(left, right, Regexp.last_match.post_match) || decision(left, right) == :leave
 
         changed = true
         count += 1
@@ -299,7 +325,7 @@ module PdfWrapHyphens
     # Same-line first
     content.each_line.with_index(1) do |line, lineno|
       line.scan(PATTERN) do |left, right|
-        next if suspended_hyphen?(left, right)
+        next if suspended_hyphen?(left, right, Regexp.last_match.post_match)
 
         preview = line.strip
         preview = "#{preview[0, 80]}..." if preview.length > 80
@@ -311,7 +337,7 @@ module PdfWrapHyphens
     content.scan(MULTILINE_PATTERN) do
       left = Regexp.last_match(1)
       right = Regexp.last_match(2)
-      next if suspended_hyphen?(left, right)
+      next if suspended_hyphen?(left, right, Regexp.last_match.post_match)
 
       match_start = Regexp.last_match.begin(0)
       lineno = content[0...match_start].count("\n") + 1

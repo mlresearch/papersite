@@ -121,6 +121,34 @@ assert_eq 'under- allocated → keep (two words)',
           PdfWrapHyphens.fix('over- or under- allocated')[0], 'over- or under-allocated'
 assert_eq 'Karhu- nen → join (name wrap)',
           PdfWrapHyphens.fix('Karhu- nen')[0], 'Karhunen'
+assert_eq 'well- specified → keep (two words, -ied stem)',
+          PdfWrapHyphens.fix('problems are well- specified.')[0], 'problems are well-specified.'
+assert_eq 'zero- sum → keep (two words, 3-letter right)',
+          PdfWrapHyphens.fix('a robust zero- sum game')[0], 'a robust zero-sum game'
+assert_eq 'healthcare- associated → keep (unknown left compound)',
+          PdfWrapHyphens.fix('predicting healthcare- associated infections')[0],
+          'predicting healthcare-associated infections'
+assert_eq 'values- the → left unchanged (lost dash)',
+          PdfWrapHyphens.fix('parameter values- the data contain')[0], 'parameter values- the data contain'
+assert_eq 'eigenvector- versus → suspended hyphen',
+          PdfWrapHyphens.fix('of eigenvector- versus subspace-based')[0], 'of eigenvector- versus subspace-based'
+assert_eq 'low- as well as high- → suspended hyphen',
+          PdfWrapHyphens.fix('in low- as well as high-dimensional')[0], 'in low- as well as high-dimensional'
+assert_eq 'ide- as → join (as completes a word)',
+          PdfWrapHyphens.fix('new ide- as here')[0], 'new ideas here'
+assert_eq 'per- form → join (compound_right but perform is a word)',
+          PdfWrapHyphens.fix('to per- form well')[0], 'to perform well'
+assert_eq 'closed- form → keep (compound_right)',
+          PdfWrapHyphens.fix('a closed- form solution')[0], 'a closed-form solution'
+assert_eq 'human- from machine-generated → suspended hyphen',
+          PdfWrapHyphens.fix('distinguish human- from machine-generated text')[0],
+          'distinguish human- from machine-generated text'
+assert_eq 'multi- variate → join (extras)',
+          PdfWrapHyphens.fix('to multi- variate outputs')[0], 'to multivariate outputs'
+assert_eq 'agen- tic → join (extras)',
+          PdfWrapHyphens.fix('progress in agen- tic AI')[0], 'progress in agentic AI'
+assert_eq 'pro- of → join (completes a word)',
+          PdfWrapHyphens.fix('the pro- of is short')[0], 'the proof is short'
 
 assert_eq 'abc- mart → keep (not a word)',
           PdfWrapHyphens.decision_detail('abc', 'mart')[:action], :keep_hyphen

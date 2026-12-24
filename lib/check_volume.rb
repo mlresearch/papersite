@@ -783,6 +783,7 @@ class VolumeChecker
       action = case detail[:action]
                when :keep_hyphen then "keep hyphen (#{detail[:reason]})"
                when :drop_hyphen then "drop hyphen, keep space (#{detail[:reason]})"
+               when :leave then "left by --fix for a corrections entry (#{detail[:reason]})"
                else "join (#{detail[:reason]})"
                end
       issues << "  [#{key}] line #{lineno}: PDF wrap hyphen \"#{left}- #{right}\" — #{action}; fix with tidy_bibtex --fix-wrap-hyphens\n    Context: #{preview}"

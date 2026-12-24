@@ -36,6 +36,7 @@ module WrapHyphenReview
   # repairs are applied.
   def rows_for(text)
     rows = []
+    left_rows = []
     loop do
       changed = false
       [PdfWrapHyphens::PATTERN, PdfWrapHyphens::MULTILINE_PATTERN].each do |re|
@@ -43,11 +44,15 @@ module WrapHyphenReview
           m = Regexp.last_match
           left = m[1]
           right = m[2]
-          next m[0] if PdfWrapHyphens.suspended_hyphen?(left, right)
+          next m[0] if PdfWrapHyphens.suspended_hyphen?(left, right, m.post_match)
 
-          changed = true
           detail = PdfWrapHyphens.decision_detail(left, right)
-          after = PdfWrapHyphens.replacement_for(left, right)
+          leave = detail[:action] == :leave
+          next m[0] if leave && left_rows.include?([left, right, m.post_match[0, 40]])
+
+          left_rows << [left, right, m.post_match[0, 40]] if leave
+          changed = true unless leave
+          after = leave ? m[0] : PdfWrapHyphens.replacement_for(left, right)
           before_ctx = m.pre_match[-CONTEXT..] || m.pre_match
           after_ctx = m.post_match[0, CONTEXT]
           rows << {
@@ -69,7 +74,10 @@ module WrapHyphenReview
   def doubtful?(left, right, detail, before_ctx, after_ctx)
     reason = detail[:reason].to_s
     return true if reason.include?('oov long') || reason == 'default'
-    return true if reason == 'not a dictionary word'
+    return true if reason == 'not a dictionary word' || reason == 'unknown left compound'
+    return true if detail[:action] == :leave
+    # "strategies- optimizing": a lost dash more often than a compound.
+    return true if reason == 'two words' && left.end_with?('s')
     return true if reason.start_with?('default') && !PdfWrapHyphens.dictionary_word?("#{left}#{right}")
     return true if "#{left}#{right}".match?(/[A-Z]/)
     return true if CONJUNCTIONS.include?(right.downcase)

@@ -73,6 +73,14 @@ dictionary:
     - supermodular
     - webpage
     - website
+    - agentic
+    - baseline
+    - baselines
+    - benchmark
+    - benchmarked
+    - benchmarks
+    - discretization
+    - multivariate
 
 # Left tokens that are function words, not fragments. Erroneous hyphen before
 # the next word: "to- program" → "to program" (not "toprogram").

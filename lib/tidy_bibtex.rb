@@ -312,6 +312,7 @@ class BibTeXCleaner
       action = case detail[:action]
                when :keep_hyphen then "keep hyphen/#{detail[:reason]}"
                when :drop_hyphen then "drop hyphen/#{detail[:reason]}"
+               when :leave then "leave/#{detail[:reason]}"
                else "join/#{detail[:reason]}"
                end
       issues << "Line #{lineno}: PDF wrap hyphen \"#{left}- #{right}\" (would #{action})"

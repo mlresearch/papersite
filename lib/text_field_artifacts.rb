@@ -99,6 +99,7 @@ module TextFieldArtifacts
       action = case detail[:action]
                when :keep_hyphen then "keep hyphen (#{detail[:reason]})"
                when :drop_hyphen then "drop hyphen, keep space (#{detail[:reason]})"
+               when :leave then "left by --fix for a corrections entry (#{detail[:reason]})"
                else "join (#{detail[:reason]})"
                end
       out << "#{field}: PDF wrap hyphen \"#{left}- #{right}\" — #{action}\n    Context: #{preview}"
