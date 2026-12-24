@@ -792,3 +792,53 @@
   old: Lange, Kenneth and Won, Joong-Ho and Xu, Jason
   new: Won, Joong-Ho and Xu, Jason and Lange, Kenneth
   reason: PDF author line reads Won, Xu, Lange; bibtex order was rotated
+- volume: v121
+  post: 2020-09-21-caliva20a.md
+  old: "model\uFFFDs reconstruction"
+  new: "model\u2019s reconstruction"
+  reason: "U+FFFD replaced a right quote; PDF reads \"proposed model\u2019s reconstruction\""
+- volume: v121
+  post: 2020-09-21-fetit20a.md
+  old: "(21 \uFFFD 38 weeks)"
+  new: "(21 \u2013 38 weeks)"
+  reason: "U+FFFD replaced an en dash; PDF reads \"(21 \u2013 38 weeks)\""
+- volume: v121
+  post: 2020-09-21-li20b.md
+  old: "pixel\uFFFDs"
+  new: "pixel\u2019s"
+  reason: "U+FFFD replaced a right quote; PDF reads \"each pixel\u2019s importance\""
+- volume: v121
+  post: 2020-09-21-parekh20a.md
+  old: "MIDRL\uFFFDs potential"
+  new: "MIDRL\u2019s potential"
+  reason: "U+FFFD replaced a right quote; PDF reads \"MIDRL\u2019s potential\""
+- volume: v121
+  post: 2020-09-21-wood20a.md
+  old: "model\uFFFDs performance"
+  new: "model\u2019s performance"
+  reason: "U+FFFD replaced a right quote; PDF reads \"Our model\u2019s performance\""
+- volume: v179
+  post: 2022-08-30-al-baghdadi22a.md
+  old: "MM\uFFFDs clients"
+  new: "MM\u2019s clients"
+  reason: "U+FFFD replaced a right quote; the PDF writes \"MM\u2019s\" throughout"
+- volume: v179
+  post: 2022-08-30-giovannotti22a.md
+  old: "model\uFFFDs predictive"
+  new: "model\u2019s predictive"
+  reason: "U+FFFD replaced a right quote; PDF reads \"the original model\u2019s predictive accuracy\""
+- volume: v18
+  post: 2012-06-01-chen12a.md
+  old: "track\u00C2\u00A01"
+  new: "track 1"
+  reason: "UTF-8 no-break space (TeX ~) read as Latin-1 \"\u00C2\u00A0\"; PDF reads \"track 1\""
+- volume: v18
+  post: 2012-06-01-gantner12a.md
+  old: "et\u00C2\u00A0al.,\u00C2\u00A02009"
+  new: "et al., 2009"
+  reason: "UTF-8 no-break spaces (TeX ~) read as Latin-1 \"\u00C2\u00A0\"; PDF reads \"Rendle et al., 2009\""
+- volume: v18
+  post: 2012-06-01-jahrer12a.md
+  old: "Dror et\u00C2\u00A0al."
+  new: "Dror et al."
+  reason: "UTF-8 no-break space (TeX ~) read as Latin-1 \"\u00C2\u00A0\"; PDF reads \"Dror et al.\""
