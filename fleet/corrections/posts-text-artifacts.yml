@@ -120,3 +120,87 @@
     '
   reason: Abstract stored as !binary base64 because the CRLF .bib left a carriage
     return at every line wrap; re-emitted as text without the CRs
+
+- volume: r1
+  post: 1997-01-05-bielza97b.md
+  old: decision problems- decision trees
+  new: decision problems—decision trees
+  reason: PDF has a dash (soft hyphen glyph) between "problems" and "decision trees"
+- volume: v119
+  post: 2020-11-21-belhadji20a.md
+  old: counterpart -for choosing node locations- of
+  new: counterpart – for choosing node locations – of
+  reason: PDF has spaced en-dashes around "for choosing node locations"
+- volume: v186
+  post: 2022-09-19-casajus-setien22a.md
+  old: |-
+    flagged -or
+      not- as anomalous
+  new: flagged—or not—as anomalous
+  reason: PDF types the parenthetical dashes as "-or not-"
+- volume: v238
+  post: 2024-04-18-concha-duarte24a.md
+  old: which -to our best knowledge- has
+  new: which—to our best knowledge—has
+  reason: PDF types the parenthetical dashes as "-to our best knowledge-"
+- volume: v267
+  post: 2025-10-06-chehade25a.md
+  old: satisficing strategies- optimizing
+  new: satisficing strategies—optimizing
+  reason: PDF has an em-dash
+- volume: v305
+  post: 2025-10-07-jain25b.md
+  old: settings- extending
+  new: settings—extending
+  reason: PDF types the dash as "settings- extending"
+- volume: v318
+  post: 2026-06-29-i-khan26a.md
+  old: often ad-hoc- due
+  new: often ad-hoc—due
+  reason: PDF types the dash as "ad-hoc- due"
+- volume: v318
+  post: 2026-06-29-i-khan26a.md
+  old: anchor set- the set
+  new: anchor set—the set
+  reason: PDF types the dash as "set- the set"
+- volume: v48
+  post: 2016-06-11-bhowmik16.md
+  old: healthcare applications- predictive
+  new: healthcare applications - predictive
+  reason: PDF has a spaced hyphen
+- volume: v84
+  post: 2018-03-31-chowdhury18a.md
+  old: wide applicability- the method
+  new: wide applicability–the method
+  reason: PDF has an en-dash
+- volume: v97
+  post: 2019-05-24-ghorbani19a.md
+  old: However -for the same parameter values- the data
+  new: However—for the same parameter values—the data
+  reason: PDF has "-–" pairs around the parenthetical
+- volume: v139
+  post: 2021-07-01-zhu21d.md
+  old: |-
+    communication per-
+      performance
+  new: communication performance
+  reason: PDF reads "communication performance"; "per-" is a duplicated syllable
+- volume: v164
+  post: 2022-01-11-kumar22a.md
+  old: model ar- architecture
+  new: model architecture
+  reason: PDF reads "model ar- chitecture"; "ar-" is a duplicated syllable
+- volume: v285
+  post: 2025-06-15-han24a.md
+  old: |-
+    representational alignment- the
+      input
+  new: representational alignment—the input
+  reason: PDF types the dash as "alignment- the"
+- volume: v306
+  post: 2026-09-29-sun26ao.md
+  old: |-
+    heterogeneous
+      hidden- tate dynamics
+  new: heterogeneous hidden state dynamics
+  reason: PDF reads "hidden state dynamics"
