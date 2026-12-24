@@ -21,7 +21,35 @@ module TextFieldArtifacts
     0xFB06 => ['ﬆ', 'st'],
   }.freeze
 
+  # Commands whose argument is a braced group. When a conversion over-escapes a
+  # field, these show up as \\textit\{...\} or \mathbb\{R\} (instead of
+  # \textit{...} / \mathbb{R}).
+  BRACE_ARG_COMMANDS = %w[
+    text textit textbf texttt textsc textrm textsf textcolor textsl emph em
+    mathcal mathbb mathrm mathbf mathit mathsf mathtt mathfrak mathscr
+    operatorname boldsymbol mbox underline overline url href frac sqrt
+    hat tilde bar vec
+  ].freeze
+
+  # Evidence that +\{+ / +\}+ are conversion artifacts rather than literal braces:
+  #   * a brace-argument command followed by \{   (\\textit\{, \mathbb\{)
+  #   * a sub/superscript followed by \{          (T^\{-1\}, D\_\{i\})
+  #   * \{ opening a group with a doubled command (\{\\em ...\})
+  # A literal brace such as \{$architecture, accuracy$\} or $\{x : x > 0\}$ has
+  # none of these and is valid LaTeX, so it must not be flagged.
+  ESCAPED_BRACE_ARTIFACT_RE = /
+    \\+(?:#{BRACE_ARG_COMMANDS.join('|')})\\\{
+    | [\^_]\\\{
+    | \\\{\\\\
+  /x
+
   module_function
+
+  # True when +text+ shows over-escaped braces (conversion artifact) as opposed to
+  # deliberately escaped literal braces.
+  def brace_artifacts?(text)
+    text.match?(ESCAPED_BRACE_ARTIFACT_RE)
+  end
 
   # Scan +text+ and return human-readable issue strings (no leading indent).
   # +field+ is a label such as "abstract" or "title".
@@ -79,7 +107,12 @@ module TextFieldArtifacts
     # \left\{ and \right\} are legitimate LaTeX math — strip before \$ \{ \} \_ scan
     check = check.gsub(/\\left\\{|\\right\\{/, '')
     check = check.gsub(/\\left\\}|\\right\\}/, '')
+    # \{ and \} are valid literal braces; only flag them when the field shows
+    # over-escaping elsewhere (see ESCAPED_BRACE_ARTIFACT_RE).
+    braces_are_artifacts = brace_artifacts?(check)
     [['\\$', '\$'], ['\\{', '\{'], ['\\}', '\}'], ['\\_', '\_']].each do |pat, label|
+      next if %w[\\{ \\}].include?(pat) && !braces_are_artifacts
+
       out << "#{field}: #{label} found — should be unescaped" if check.include?(pat)
     end
     out

@@ -25,6 +25,7 @@
 #   fixtures/sections_ok/     — Synthetic: sections= names match paper section=
 #   fixtures/sections_mismatch/ — Synthetic: "Full paper" vs "Full Papers" (v350)
 #   fixtures/sections_missing/  — Synthetic: sectioned volume, paper missing section=
+#   fixtures/literal_braces/  — Synthetic: valid \{ \} literal braces; must pass
 #   fixtures/clean_volume/    — Synthetic: all checks should pass
 #                               (includes legitimate UTF-8 punctuation)#
 # Usage:
@@ -282,6 +283,16 @@ assert_exit_pass "math-braces exits zero"            "$FIXTURES/math_braces" 888
 # v304 still catches genuine \emph\{...\} mistakes (regression guard)
 OUT=$(run_checker 304 "$FIXTURES/v304_original")
 assert_error "escaped-brace still caught after left/right fix" "$OUT" "should be unescaped"
+
+# ---------------------------------------------------------------------------
+section "literal_braces — valid \\{ \\} literal braces must not be flagged"
+# ---------------------------------------------------------------------------
+OUT=$(run_checker 889 "$FIXTURES/literal_braces")
+
+# \{$architecture, accuracy$\}, $y \in \{0, 1\}$ and $\{x : x > 0\}$ are valid LaTeX;
+# only over-escaped conversion artifacts (\\textit\{...\}, ^\{-1\}) are errors.
+assert_no_error "literal-braces: not flagged"   "$OUT" "should be unescaped"
+assert_exit_pass "literal-braces exits zero"    "$FIXTURES/literal_braces" 889
 
 # ---------------------------------------------------------------------------
 section "double_braced_pages — pages = {{4-24}} must be flagged"
