@@ -37,6 +37,8 @@ jobs:
         run: |
           ruby test/test_apply_post_corrections.rb
           ruby test/test_fill_bibtex_author.rb
+          ruby test/test_wrap_hyphen_review.rb
+          ruby test/test_restore_name_prefixes.rb
 
       - name: Run pmlint smoke tests
         run: |

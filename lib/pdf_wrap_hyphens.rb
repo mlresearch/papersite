@@ -160,6 +160,12 @@ module PdfWrapHyphens
     if dictionary_word?(joined)
       return { action: :join, reason: reason }
     end
+    # Two words that do not compress to one are a hyphenated compound
+    # (noisily-annotated, under-allocated), not a broken word.
+    if left.length > SHORT_JOIN_MAX && right_token.length > SHORT_JOIN_MAX &&
+       dictionary_word?(left) && dictionary_word?(right_token)
+      return { action: :keep_hyphen, reason: 'two words' }
+    end
     # Short left + not a word: abc- mart, k- means. Long left: names / wraps.
     if left.length > SHORT_JOIN_MAX
       return { action: :join, reason: "#{reason}, oov long" }
@@ -238,9 +244,13 @@ module PdfWrapHyphens
     decision(left, right) == :keep_hyphen
   end
 
-  # Not a wrap at all: "large- and small-size", "first- or second-order".
+  # Not a wrap at all: "large- and small-size", "first- or second-order",
+  # "intra- and inter-cluster". A conjunction that completes a word
+  # ("in- to", "vect- or") is still a wrap.
   def suspended_hyphen?(left, right)
-    SUSPENDED_HYPHEN_CONJUNCTIONS.include?(right.to_s.downcase) && dictionary_word?(left)
+    return false unless SUSPENDED_HYPHEN_CONJUNCTIONS.include?(right.to_s.downcase)
+
+    dictionary_word?(left) || !dictionary_word?("#{left}#{right}")
   end
   module_function :suspended_hyphen?
 

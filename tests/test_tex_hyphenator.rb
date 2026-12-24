@@ -111,6 +111,16 @@ assert_eq 'suspended hyphen is not reported',
           (n = 0; PdfWrapHyphens.each_occurrence("why large- and\n  small-size") { n += 1 }; n), 0
 assert_eq 'thous- and → join (left is not a word)',
           PdfWrapHyphens.fix('a thous- and')[0], 'a thousand'
+assert_eq 'intra- and inter- → untouched (suspended prefix)',
+          PdfWrapHyphens.fix('both intra- and inter-diverse'), ['both intra- and inter-diverse', 0]
+assert_eq 'vect- or → join (completes a word)',
+          PdfWrapHyphens.fix('a feature vect- or of')[0], 'a feature vector of'
+assert_eq 'noisily- annotated → keep (two words)',
+          PdfWrapHyphens.fix('massive, noisily- annotated datasets')[0], 'massive, noisily-annotated datasets'
+assert_eq 'under- allocated → keep (two words)',
+          PdfWrapHyphens.fix('over- or under- allocated')[0], 'over- or under-allocated'
+assert_eq 'Karhu- nen → join (name wrap)',
+          PdfWrapHyphens.fix('Karhu- nen')[0], 'Karhunen'
 
 assert_eq 'abc- mart → keep (not a word)',
           PdfWrapHyphens.decision_detail('abc', 'mart')[:action], :keep_hyphen

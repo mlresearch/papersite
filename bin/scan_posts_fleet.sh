@@ -11,16 +11,21 @@
 # Working trees are never touched. Output is TSV on stdout (progress on stderr).
 #
 # Usage:
-#   bin/scan_posts_fleet.sh [--fetch] [--ref REF] [--clones-dir DIR] [VOL ...]
+#   bin/scan_posts_fleet.sh [--fetch] [--ref REF] [--clones-dir DIR]
+#                           [--details FILE] [VOL ...]
 #
 #   --fetch        git fetch origin gh-pages in each clone first (updates refs only)
 #   --ref REF      ref to scan (default origin/gh-pages)
 #   --clones-dir   directory of vNNN / rNNN clones (default ~/mlresearch)
+#   --details FILE also write one row per pmlint posts issue to FILE
 #   VOL ...        restrict to these volumes (e.g. v22 v101)
 #
 # Columns: volume posts missing_bibtex_author fill_status lint_status lint_errors
 #   fill_status: ok | missing | unencodable
 #   lint_status: pass | fail
+# Details columns: volume post category message
+#   category: wrap_hyphen | carriage_return | ligature | escape | mojibake |
+#             name | other
 
 set -uo pipefail
 
@@ -28,6 +33,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLONES_DIR="$HOME/mlresearch"
 REF="origin/gh-pages"
 FETCH=0
+DETAILS=""
 VOLS=()
 
 while [[ $# -gt 0 ]]; do
@@ -35,7 +41,8 @@ while [[ $# -gt 0 ]]; do
     --fetch) FETCH=1; shift ;;
     --ref) REF="$2"; shift 2 ;;
     --clones-dir) CLONES_DIR="$2"; shift 2 ;;
-    -h|--help) sed -n 2,24p "$0"; exit 0 ;;
+    --details) DETAILS="$2"; shift 2 ;;
+    -h|--help) sed -n 2,29p "$0"; exit 0 ;;
     *) VOLS+=("$1"); shift ;;
   esac
 done
@@ -51,6 +58,30 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 printf 'volume\tposts\tmissing_bibtex_author\tfill_status\tlint_status\tlint_errors\n'
+[[ -n "$DETAILS" ]] && printf 'volume\tpost\tcategory\tmessage\n' >"$DETAILS"
+
+# Summary "Issues:" lines look like "    - _posts/x.md: message".
+issue_rows() {
+  local vol="$1"
+  sed 's/\x1b\[[0-9;]*m//g' | awk -v vol="$vol" '
+    /^  Issues:/ { on = 1; next }
+    on && /^    - / {
+      line = substr($0, 7)
+      post = ""; msg = line
+      if (match(line, /^_posts\/[^:]*\.md: /)) {
+        post = substr(line, 8, RLENGTH - 9); msg = substr(line, RLENGTH + 1)
+      }
+      if (msg ~ /PDF wrap hyphen/) cat = "wrap_hyphen"
+      else if (msg ~ /U\+000D/) cat = "carriage_return"
+      else if (msg ~ /ligature/) cat = "ligature"
+      else if (msg ~ /mojibake/) cat = "mojibake"
+      else if (msg ~ /escaped|backslash|\\\\/) cat = "escape"
+      else if (msg ~ /author|YAML given|name/) cat = "name"
+      else cat = "other"
+      gsub(/\t/, " ", msg)
+      printf "%s\t%s\t%s\t%s\n", vol, post, cat, msg
+    }'
+}
 
 for vol in "${VOLS[@]}"; do
   repo="$CLONES_DIR/$vol"
@@ -85,6 +116,7 @@ for vol in "${VOLS[@]}"; do
     lint_status=fail
     lint_errors=$(sed -n 's/.*✗ \([0-9][0-9]*\) issue(s).*/\1/p' <<<"$lint_out" | head -1)
     lint_errors=${lint_errors:-?}
+    [[ -n "$DETAILS" ]] && issue_rows "$vol" <<<"$lint_out" >>"$DETAILS"
   fi
 
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$vol" "$posts" "$missing" "$fill_status" "$lint_status" "$lint_errors"

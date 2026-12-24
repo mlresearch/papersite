@@ -317,6 +317,31 @@ set -e
 assert_eq "intake still skips published" "$rc" "0"
 rm -rf "$TMP"
 
+# --- fleet scan --details categorises issues per post (read-only) ---
+TMP=$(mktemp -d)
+mkdir -p "$TMP/clones/v997/_posts"
+cp "$FIXTURES/posts_wrap_hyphens/_posts/"*.md "$FIXTURES/posts_carriage_return/_posts/"*.md "$TMP/clones/v997/_posts/"
+(
+  cd "$TMP/clones/v997"
+  git init -q -b gh-pages
+  git config user.email "test@example.com"
+  git config user.name "Test"
+  git add _posts
+  git commit -qm "site"
+)
+set +e
+"$ROOT/bin/scan_posts_fleet.sh" --ref gh-pages --clones-dir "$TMP/clones" --details "$TMP/details.tsv" v997 \
+  >"$TMP/scan.tsv" 2>/dev/null
+set -e
+assert_eq "scan reports v997 failing" "$(awk -F'\t' '$1=="v997"{print $5}' "$TMP/scan.tsv")" "fail"
+assert_eq "details lists carriage returns for crlf26a" \
+  "$(awk -F'\t' '$2=="2026-04-06-crlf26a.md" && $3=="carriage_return"' "$TMP/details.tsv" | wc -l | tr -d ' ')" "3"
+assert_eq "details lists wrap hyphens for wrap26a" \
+  "$(awk -F'\t' '$2=="2026-04-06-wrap26a.md" && $3=="wrap_hyphen"' "$TMP/details.tsv" | wc -l | tr -d ' ' | sed 's/^0$/none/')" \
+  "$(awk -F'\t' '$2=="2026-04-06-wrap26a.md"' "$TMP/details.tsv" | wc -l | tr -d ' ')"
+assert_eq "scan leaves clone clean" "$(git -C "$TMP/clones/v997" status --short)" ""
+rm -rf "$TMP"
+
 echo
 echo "Passed: $PASS  Failed: $FAIL"
 if [[ "$FAIL" -gt 0 ]]; then
