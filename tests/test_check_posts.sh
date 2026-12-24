@@ -74,7 +74,7 @@ fi
 rm -rf "$TMP"
 
 # --- soak-learned pass fixtures (LaTeX fold, placeholders, legacy URLs, mononym, special letters, currency \$, von particles) ---
-for fix in posts_title_fold posts_software_placeholder posts_mononym_ok posts_special_letters posts_currency_dollars posts_von_particle; do
+for fix in posts_title_fold posts_software_placeholder posts_mononym_ok posts_special_letters posts_currency_dollars posts_von_particle posts_mojibake_ok; do
   TMP=$(mktemp -d)
   cp -R "$FIXTURES/$fix" "$TMP/vol"
   set +e
@@ -117,7 +117,10 @@ for pair in \
   "posts_textbackslash:textbackslash" \
   "posts_sections_mismatch:does not match declared sections" \
   "posts_name_commands:unrecognised LaTeX control sequence" \
-  "posts_name_commands:raw LaTeX in author"
+  "posts_name_commands:raw LaTeX in author" \
+  "posts_mojibake:UTF-8 read as Latin-1" \
+  "posts_mojibake:U+FFFD replacement character" \
+  "posts_mojibake:author #1 family: dotless i with combining accent"
 do
   fix="${pair%%:*}"
   needle="${pair#*:}"
@@ -261,6 +264,22 @@ else
   FAIL=$((FAIL + 1))
   ERRORS+=("FAIL [--only cr did not isolate the CR repair]")
   echo "  ✗ FAIL: --only cr did not isolate the CR repair"
+fi
+# --only dotless composes "ı́" into "í" and leaves Latin-1 / U+FFFD text for
+# corrections entries.
+MOJI_TMP=$(mktemp -d)
+cp -R "$FIXTURES/posts_mojibake" "$MOJI_TMP/v994"
+MOJI_POST="$MOJI_TMP/v994/_posts/2026-04-06-moji26a.md"
+ruby "$ROOT/lib/tidy_posts.rb" -d "$MOJI_TMP/v994" --only dotless --quiet
+if grep -q '^- given: Jiří$' "$MOJI_POST" && grep -q '^  family: Martínek$' "$MOJI_POST" \
+  && ! grep -q 'ı' "$MOJI_POST" && grep -q 'trackÂ' "$MOJI_POST"; then
+  PASS=$((PASS + 1))
+  if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: --only dotless composes accents, leaves Latin-1 text"; fi
+else
+  FAIL=$((FAIL + 1))
+  ERRORS+=("FAIL [--only dotless did not compose the accented names]")
+  echo "  ✗ FAIL: --only dotless did not compose the accented names"
+  if [[ -n "$VERBOSE" ]]; then cat "$MOJI_POST"; fi
 fi
 # A literal "\r " in a plain scalar is text, not a CR: tidy must refuse.
 ruby -e 'p = ARGV[0]; t = File.read(p); t.sub!(/^abstract: .*$/, "abstract: Plain text with \\r inside."); File.write(p, t)' "$CR_POST"

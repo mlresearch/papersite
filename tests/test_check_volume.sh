@@ -19,6 +19,7 @@
 #   fixtures/pdf_ligatures/   — Synthetic: Unicode ﬁ/ﬂ/ﬃ from PDF extraction
 #   fixtures/pdf_wrap_hyphens/— Synthetic: ASCII "knowl- edge" PDF line-wrap hyphens
 #   fixtures/textbackslash/   — Synthetic: \textbackslash{}log over-escaping
+#   fixtures/mojibake/        — Synthetic: Ã©, Â+NBSP, U+FFFD; Portuguese SÃO passes
 #   fixtures/name_control_sequences/ — Synthetic: unbraced \lo / \ssens in author
 #                               names (v358 Płoński); valid braced commands pass
 #   fixtures/pdfs_in_subdir/  — Synthetic: PDFs in pdfs/ not root
@@ -252,6 +253,18 @@ assert_error "textbackslash: flags over-escape" "$OUT" '\textbackslash found'
 assert_error "textbackslash: attributes to adams10a" "$OUT" "[adams10a]"
 assert_no_error "textbackslash: clean abstract not flagged" "$OUT" "[agovic10a]"
 assert_exit_fail "textbackslash exits non-zero" "$FIXTURES/textbackslash" 890
+
+# ---------------------------------------------------------------------------
+section "mojibake — UTF-8 read as Latin-1 and U+FFFD in abstracts"
+# ---------------------------------------------------------------------------
+OUT=$(run_checker 891 "$FIXTURES/mojibake")
+
+assert_error "mojibake: flags Ã©" "$OUT" 'UTF-8 read as Latin-1 "Ã©" — probably "é"'
+assert_error "mojibake: flags Â + no-break space" "$OUT" 'probably U+00A0'
+assert_error "mojibake: flags U+FFFD" "$OUT" 'U+FFFD replacement character'
+assert_error "mojibake: attributes to adams10a" "$OUT" "[adams10a]"
+assert_no_error "mojibake: Portuguese SÃO / ÂNGELO not flagged" "$OUT" "[agovic10a]"
+assert_exit_fail "mojibake exits non-zero" "$FIXTURES/mojibake" 891
 
 # ---------------------------------------------------------------------------
 section "v283 original — mojibake C1 controls in title (U+0080/U+009D)"

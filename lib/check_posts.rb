@@ -576,7 +576,13 @@ class PostsChecker
 
         %w[given family].each do |part|
           v = a[part]
-          next unless v.is_a?(String) && v.match?(/[\\{}]/)
+          next unless v.is_a?(String)
+
+          TextFieldArtifacts.mojibake_issues(v, "author ##{i + 1} #{part}").each do |msg|
+            error "  #{msg}"
+            found = true
+          end
+          next unless v.match?(/[\\{}]/)
 
           error "  author ##{i + 1} #{part} #{v.inspect}: raw LaTeX in author name — use the Unicode letter"
           found = true

@@ -10,6 +10,7 @@
 #   - PDF wrap hyphens (same-line and cross-line YAML folds)
 #   - PDF extraction ligatures (U+FB00–FB06 → ASCII)
 #   - Over-escaped \textbackslash{} → \
+#   - Dotless i plus a combining accent ("ı́" from TeX \'{\i}) → "í"
 #   - Carriage-return escapes (\r) in double-quoted values, left by CRLF
 #     .bib files; written only if re-parsing shows no other change
 #
@@ -51,7 +52,7 @@ class PostsTidy
       return 1
     end
 
-    totals = { files: 0, wrap: 0, lig: 0, tbs: 0, cr: 0 }
+    totals = { files: 0, wrap: 0, lig: 0, tbs: 0, dotless: 0, cr: 0 }
     @cr_refused = 0
     files.each do |path|
       stats = tidy_file(path)
@@ -61,13 +62,13 @@ class PostsTidy
       totals.each_key { |k| totals[k] += stats[k] unless k == :files }
       unless @quiet
         rel = path.sub(%r{\A#{Regexp.escape(@vol_dir)}/?}, '')
-        puts "  fixed #{rel} (wrap=#{stats[:wrap]} lig=#{stats[:lig]} tbs=#{stats[:tbs]} cr=#{stats[:cr]})"
+        puts "  fixed #{rel} (wrap=#{stats[:wrap]} lig=#{stats[:lig]} tbs=#{stats[:tbs]} dotless=#{stats[:dotless]} cr=#{stats[:cr]})"
       end
     end
 
     unless @quiet
       puts "tidy_posts: files=#{totals[:files]} wrap=#{totals[:wrap]} " \
-           "lig=#{totals[:lig]} tbs=#{totals[:tbs]} cr=#{totals[:cr]}"
+           "lig=#{totals[:lig]} tbs=#{totals[:tbs]} dotless=#{totals[:dotless]} cr=#{totals[:cr]}"
     end
     @cr_refused.zero? ? 0 : 1
   end
@@ -180,7 +181,7 @@ class PostsTidy
 
     raw = File.read(path, encoding: 'UTF-8')
     fixed = raw
-    wrap_n = lig_n = tbs_n = cr_n = 0
+    wrap_n = lig_n = tbs_n = dotless_n = cr_n = 0
     fixed, wrap_n = PdfWrapHyphens.fix(fixed) if repair?(:wrap)
 
     if repair?(:lig)
@@ -202,6 +203,8 @@ class PostsTidy
       end
     end
 
+    fixed, dotless_n = TextFieldArtifacts.fix_dotless_i(fixed) if repair?(:dotless)
+
     fixed, cr_n = self.class.remove_cr_escapes(fixed) if repair?(:cr)
     if cr_n.nil?
       @cr_refused += 1
@@ -209,10 +212,10 @@ class PostsTidy
       cr_n = 0
     end
 
-    return nil if wrap_n.zero? && lig_n.zero? && tbs_n.zero? && cr_n.zero?
+    return nil if [wrap_n, lig_n, tbs_n, dotless_n, cr_n].all?(&:zero?)
 
     File.write(path, fixed)
-    { wrap: wrap_n, lig: lig_n, tbs: tbs_n, cr: cr_n }
+    { wrap: wrap_n, lig: lig_n, tbs: tbs_n, dotless: dotless_n, cr: cr_n }
   end
 end
 
@@ -225,11 +228,11 @@ options = {
   explicit_files: []
 }
 
-REPAIR_KINDS = %i[wrap lig tbs cr].freeze
+REPAIR_KINDS = %i[wrap lig tbs dotless cr].freeze
 
 parser = OptionParser.new do |opts|
   opts.banner = 'Usage: tidy_posts.rb -d DIRECTORY [--changed] [--base REF] [--only KINDS] [--quiet] [FILES...]'
-  opts.on('--only KINDS', 'Comma-separated subset of wrap,lig,tbs,cr (default all)') do |k|
+  opts.on('--only KINDS', 'Comma-separated subset of wrap,lig,tbs,dotless,cr (default all)') do |k|
     options[:only] = k.split(',').map { |s| s.strip.to_sym }
     bad = options[:only] - REPAIR_KINDS
     abort "ERROR: unknown --only kind(s): #{bad.join(', ')}" unless bad.empty?

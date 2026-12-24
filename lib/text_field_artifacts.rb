@@ -89,7 +89,51 @@ module TextFieldArtifacts
     issues.concat(ligature_issues(s, field))
     issues.concat(escaped_char_issues(s, field))
     issues.concat(double_backslash_issues(s, field))
+    issues.concat(mojibake_issues(s, field))
     issues
+  end
+
+  # TeX \'{\i} converted letter by letter: dotless i plus a combining accent
+  # ("ı́") instead of the composed letter ("í").
+  DOTLESS_I_COMBINING_RE = /ı([\u0300-\u036F]+)/
+  # UTF-8 bytes read as Latin-1: C3/C2 lead bytes become Ã/Â before a
+  # U+0080–U+00BF continuation ("Ã©" for é, "Â " for a no-break space).
+  # A real Â or Ã is followed by a letter, so Portuguese text does not match.
+  LATIN1_MOJIBAKE_RE = /[ÃÂ][\u0080-\u00BF]/
+  REPLACEMENT_CHAR = "\uFFFD"
+
+  def compose_dotless_i(match)
+    "i#{match[1]}".unicode_normalize(:nfc)
+  end
+
+  # Returns [fixed_text, count]; only the dotless-i form is unambiguous enough
+  # to repair automatically.
+  def fix_dotless_i(text)
+    n = 0
+    fixed = text.gsub(DOTLESS_I_COMBINING_RE) do
+      n += 1
+      compose_dotless_i(Regexp.last_match)
+    end
+    [fixed, n]
+  end
+
+  def mojibake_issues(text, field)
+    out = []
+    text.scan(DOTLESS_I_COMBINING_RE) do
+      m = Regexp.last_match
+      out << "#{field}: dotless i with combining accent \"#{m[0]}\" — use \"#{compose_dotless_i(m)}\""
+    end
+    text.scan(LATIN1_MOJIBAKE_RE) do
+      seq = Regexp.last_match(0)
+      guess = seq.encode('ISO-8859-1').force_encoding('UTF-8')
+      shown = guess.match?(/[[:space:]]/) ? format('U+%04X', guess.ord) : guess.inspect
+      hint = guess.valid_encoding? ? " — probably #{shown}; check the PDF" : ''
+      out << "#{field}: UTF-8 read as Latin-1 #{seq.inspect}#{hint}"
+    end
+    if text.include?(REPLACEMENT_CHAR)
+      out << "#{field}: U+FFFD replacement character — the original character was lost; check the PDF"
+    end
+    out.uniq
   end
 
   def wrap_hyphen_issues(text, field)
