@@ -26,8 +26,10 @@
 #
 # --volume defaults to the basename of VOLUME_DIR.
 # Exit: 0 nothing pending (or all written with --fix); 1 corrections pending
-# (check mode); 2 an entry does not match (nothing is written).
+# (check mode); 2 an entry does not match, or a corrected post's front matter
+# would not parse (nothing is written).
 
+require 'date'
 require 'optparse'
 require 'yaml'
 
@@ -95,10 +97,22 @@ unless options[:fix]
   exit 1
 end
 
-pending.each do |path, list|
+fixed = pending.to_h do |path, list|
   text = contents[path]
   list.each { |e| text = text.sub(e['old']) { e['new'] } }
-  File.write(path, text, encoding: 'UTF-8')
+  [path, text]
 end
+unparsable = fixed.reject do |_path, text|
+  fm = text[/\A---\s*\n(.*?\n)---\s*(?:\n|\z)/m, 1]
+  fm && YAML.safe_load(fm, permitted_classes: [Date, Time, Symbol])
+rescue Psych::Exception
+  false
+end
+unless unparsable.empty?
+  unparsable.each_key { |p| warn "  ✗ #{volume}/#{File.basename(p)}: front matter does not parse after the corrections" }
+  warn 'apply_post_corrections: nothing written'
+  exit 2
+end
+fixed.each { |path, text| File.write(path, text, encoding: 'UTF-8') }
 puts "apply_post_corrections: wrote #{n_pending} correction(s) for #{volume}"
 exit 0
