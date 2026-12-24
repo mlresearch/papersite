@@ -102,7 +102,9 @@ Checks: YAML/frontmatter fences, required keys (`layout`, `title`, `author`,
 consistency (with LaTeX/Unicode folding), software URL hygiene (placeholders
 allowed), non-printable characters, and the same PDF/conversion artifacts as
 intake lint on `abstract` / `title` / `tex_title` / `bibtex_author` (wrap
-hyphens, `\textbackslash`, ligatures, escaped `\$`/`\{`/`\}`/`\_`, `\\`).
+hyphens, `\textbackslash`, ligatures, escaped `\$`/`\{`/`\}`/`\_`, `\\`), and raw
+LaTeX in author names (a backslash or brace in a display `given`/`family`, or an
+unrecognised control word such as `\lo` in `bibtex_author`).
 `pmlint posts --fix` repairs the artifact classes non-interactively (same
 spirit as intake `pmlint --fix`).
 In `bibtex_author`, brace special-letter commands (`P{\l}o{\'n}ska`, not `P\lo\'nska`);
