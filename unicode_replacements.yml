@@ -62,6 +62,15 @@
 "\U0001D707":
   replacement: "$\\mu$"
   name: MATHEMATICAL ITALIC SMALL MU
+"\U0001D43E":
+  replacement: "$K$"
+  name: MATHEMATICAL ITALIC CAPITAL K
+"\U0001D45B":
+  replacement: "$n$"
+  name: MATHEMATICAL ITALIC SMALL N
+"§":
+  replacement: "{\\S}"
+  name: SECTION SIGN
 ϵ:
   replacement: "$\\epsilon$"
   name: GREEK LUNATE EPSILON SYMBOL
