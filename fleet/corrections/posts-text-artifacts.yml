@@ -40,6 +40,18 @@
   new: 'on $\hat{\theta}$  measured'
   reason: "Doubled backslashes in math; MathJax cannot render \\\\hat"
 
+- volume: v24
+  post: 2013-01-12-vlachos12a.md
+  old: "Daum\u00C3\u00A9 III et al."
+  new: "Daum\u00E9 III et al."
+  reason: "UTF-8 é read as Latin-1 (mojibake) in a citation of Daumé III"
+
+- volume: v27
+  post: 2012-06-27-acharya12a.md
+  old: "na\u0131\u0308vely"
+  new: "na\u00EFvely"
+  reason: "PDF extraction gave dotless i plus combining diaeresis for ï"
+
 - volume: v294
   post: 2025-07-09-eduardo-sanchez-karhunen25a.md
   old: "bibtex_author: Eduardo Sanchez-Karhunen, Jose F. Quesada-Moreno, Miguel A. Guti\\'errez-Naranjo\n"

@@ -10,6 +10,8 @@
 #   - PDF wrap hyphens (same-line and cross-line YAML folds)
 #   - PDF extraction ligatures (U+FB00–FB06 → ASCII)
 #   - Over-escaped \textbackslash{} → \
+#   - Carriage-return escapes (\r) in double-quoted values, left by CRLF
+#     .bib files; written only if re-parsing shows no other change
 #
 # Does NOT rewrite YAML schema, author shapes, or titles. Read check_posts
 # after running this (pmlint posts --fix does that).
@@ -23,6 +25,8 @@
 
 require 'optparse'
 require 'open3'
+require 'yaml'
+require 'date'
 require_relative 'pdf_wrap_hyphens'
 require_relative 'text_field_artifacts'
 
@@ -46,26 +50,65 @@ class PostsTidy
       return 1
     end
 
-    totals = { files: 0, wrap: 0, lig: 0, tbs: 0 }
+    totals = { files: 0, wrap: 0, lig: 0, tbs: 0, cr: 0 }
+    @cr_refused = 0
     files.each do |path|
       stats = tidy_file(path)
       next if stats.nil?
 
       totals[:files] += 1
-      totals[:wrap] += stats[:wrap]
-      totals[:lig] += stats[:lig]
-      totals[:tbs] += stats[:tbs]
+      totals.each_key { |k| totals[k] += stats[k] unless k == :files }
       unless @quiet
         rel = path.sub(%r{\A#{Regexp.escape(@vol_dir)}/?}, '')
-        puts "  fixed #{rel} (wrap=#{stats[:wrap]} lig=#{stats[:lig]} tbs=#{stats[:tbs]})"
+        puts "  fixed #{rel} (wrap=#{stats[:wrap]} lig=#{stats[:lig]} tbs=#{stats[:tbs]} cr=#{stats[:cr]})"
       end
     end
 
     unless @quiet
       puts "tidy_posts: files=#{totals[:files]} wrap=#{totals[:wrap]} " \
-           "lig=#{totals[:lig]} tbs=#{totals[:tbs]}"
+           "lig=#{totals[:lig]} tbs=#{totals[:tbs]} cr=#{totals[:cr]}"
     end
-    0
+    @cr_refused.zero? ? 0 : 1
+  end
+
+  # An unescaped \r (an even number of backslashes before it) not starting a
+  # TeX command such as \rho or \r{u}.
+  CR_ESCAPE_RE = /(?<!\\)((?:\\\\)*)\\r(?![A-Za-z{\\])/
+  FRONTMATTER_RE = /\A---\s*\n(.*?\n)---\s*(?:\n|\z)/m
+
+  def self.load_frontmatter(text)
+    m = FRONTMATTER_RE.match(text)
+    return nil unless m
+
+    YAML.safe_load(m[1], permitted_classes: [Date, Time, Symbol], aliases: true)
+  rescue Psych::Exception
+    nil
+  end
+
+  def self.strip_cr(node)
+    case node
+    when String then node.delete("\r")
+    when Array then node.map { |v| strip_cr(v) }
+    when Hash then node.transform_values { |v| strip_cr(v) }
+    else node
+    end
+  end
+
+  # Returns [text, count]. Leaves text unchanged (count nil) when removing the
+  # escapes would change anything other than the carriage returns themselves.
+  def self.remove_cr_escapes(text)
+    return [text, 0] unless text.match?(CR_ESCAPE_RE)
+
+    before = load_frontmatter(text)
+    n = 0
+    fixed = text.gsub(CR_ESCAPE_RE) do
+      n += 1
+      Regexp.last_match(1)
+    end
+    after = load_frontmatter(fixed)
+    return [text, nil] if before.nil? || after != strip_cr(before) || after == before
+
+    [fixed, n]
   end
 
   private
@@ -119,10 +162,17 @@ class PostsTidy
       '\\'
     end
 
-    return nil if wrap_n.zero? && lig_n.zero? && tbs_n.zero?
+    fixed, cr_n = self.class.remove_cr_escapes(fixed)
+    if cr_n.nil?
+      @cr_refused += 1
+      warn "WARN: #{path}: \\r escapes not removed; re-parse showed other changes"
+      cr_n = 0
+    end
+
+    return nil if wrap_n.zero? && lig_n.zero? && tbs_n.zero? && cr_n.zero?
 
     File.write(path, fixed)
-    { wrap: wrap_n, lig: lig_n, tbs: tbs_n }
+    { wrap: wrap_n, lig: lig_n, tbs: tbs_n, cr: cr_n }
   end
 end
 

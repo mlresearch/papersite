@@ -496,10 +496,12 @@ class PostsChecker
     s
   end
 
-  def each_bad_control(str)
+  # CRLF file bytes are tolerated, but YAML normalises line breaks, so a CR
+  # in a parsed value is an escaped \r carried over from a CRLF .bib.
+  def each_bad_control(str, allow_cr: true)
     utf8_string(str).each_char do |char|
       cp = char.ord
-      next if cp == 0x09 || cp == 0x0A || cp == 0x0D
+      next if cp == 0x09 || cp == 0x0A || (allow_cr && cp == 0x0D)
       # Only true Unicode C0/C1 controls — not UTF-8 continuation bytes misread
       # as characters (e.g. ß = U+00DF must not be flagged via byte 0x9F).
       yield cp if cp <= 0x1F || (0x7F..0x9F).cover?(cp)
@@ -516,9 +518,10 @@ class PostsChecker
   def check_strings_for_controls(node, rel, path)
     case node
     when String
-      each_bad_control(node) do |cp|
+      each_bad_control(node, allow_cr: false) do |cp|
         loc = path.empty? ? 'value' : path.join('.')
-        error "  non-printable #{format('U+%04X', cp)} in #{loc}"
+        hint = cp == 0x0D ? ' (\r escape from a CRLF .bib; pmlint posts --fix removes it)' : ''
+        error "  non-printable #{format('U+%04X', cp)} in #{loc}#{hint}"
         break
       end
     when Array

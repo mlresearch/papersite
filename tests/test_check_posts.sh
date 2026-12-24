@@ -225,6 +225,41 @@ else
 fi
 rm -rf "$TMP"
 
+# --- \r escapes from a CRLF .bib: flagged, then removed by tidy_posts ---
+TMP=$(mktemp -d)
+cp -R "$FIXTURES/posts_carriage_return" "$TMP/v993"
+CR_POST="$TMP/v993/_posts/2026-04-06-crlf26a.md"
+set +e
+ruby "$ROOT/lib/check_posts.rb" -d "$TMP/v993" >/tmp/cr_before.txt 2>&1
+rc=$?
+set -e
+assert_eq "carriage return fails check before fix" "$rc" "1"
+set +e
+(cd "$TMP/v993" && "$PMLINT" posts --fix) >/tmp/cr_fix.txt 2>&1
+rc=$?
+set -e
+assert_eq "pmlint posts --fix carriage return exits 0" "$rc" "0"
+if grep -q '^title: "Carriage Return Fixture Paper"$' "$CR_POST" \
+  && grep -qF '$\\rho$ for J{\\r{u}}rgen'"'"'s data. It works.' "$CR_POST"; then
+  PASS=$((PASS + 1))
+  if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: \\r escapes removed, TeX \\\\r kept"; fi
+else
+  FAIL=$((FAIL + 1))
+  ERRORS+=("FAIL [carriage return escapes not removed cleanly]")
+  echo "  ✗ FAIL: carriage return escapes not removed cleanly"
+  if [[ -n "$VERBOSE" ]]; then cat "$CR_POST"; fi
+fi
+# A literal "\r " in a plain scalar is text, not a CR: tidy must refuse.
+ruby -e 'p = ARGV[0]; t = File.read(p); t.sub!(/^abstract: .*$/, "abstract: Plain text with \\r inside."); File.write(p, t)' "$CR_POST"
+BEFORE=$(cat "$CR_POST")
+set +e
+ruby "$ROOT/lib/tidy_posts.rb" -d "$TMP/v993" >/tmp/cr_refuse.txt 2>&1
+rc=$?
+set -e
+assert_eq "tidy_posts refuses non-CR \\r" "$rc" "1"
+assert_eq "tidy_posts leaves non-CR \\r file untouched" "$(cat "$CR_POST")" "$BEFORE"
+rm -rf "$TMP"
+
 # --- cross-line YAML wrap (ap-\n  proximations) fixed by tidy_posts ---
 TMP=$(mktemp -d)
 mkdir -p "$TMP/vol/_posts"
