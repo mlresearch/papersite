@@ -105,6 +105,8 @@ intake lint on `abstract` / `title` / `tex_title` / `bibtex_author` (wrap
 hyphens, `\textbackslash`, ligatures, escaped `\$`/`\{`/`\}`/`\_`, `\\`).
 `pmlint posts --fix` repairs the artifact classes non-interactively (same
 spirit as intake `pmlint --fix`).
+In `bibtex_author`, brace special-letter commands (`P{\l}o{\'n}ska`, not `P\lo\'nska`);
+an unbraced `\lo` is not `\l` followed by `o`.
 Single-name authors (mononyms) belong in `family` with empty/absent `given`,
 and in `bibtex_author` as `Name,,` — see the
 [PMLR FAQ](https://proceedings.mlr.press/faq.html) correction section.
@@ -139,6 +141,7 @@ The checker validates:
 | Supplementary locations | Supp files in subdirectories (e.g. `supplementary_material/`) instead of root |
 | BibTeX key / PDF match | Keys without a matching PDF; orphaned PDFs with no BibTeX entry; hyphenated keys (e.g. `hernandez-garcia25`) are fully supported |
 | Author name formatting | Missing comma separator (`YanjunXu` → `Xu, Yanjun`); lowercase surname; reversed `Given, Surname` order |
+| Name control sequences | Unbraced special-letter commands in `author`/`editor` such as `P\lo\'nska` or `Pae\ssens`: TeX reads `\lo` / `\ssens` as one unknown command, which would publish as `P\lońska`. The message suggests the braced form (`P{\l}o{\'n}ska`, `Pae{\ss}ens`). Special letters (`\l`, `\o`, `\ss`, `\aa`, `\dh`, `\i`, …), accents (`\c`, `\v`, `\H`, …) and `$…$` spans are accepted |
 | Double backslashes | `\\textit`, `\\Delta`, etc. that should be single backslash |
 | Escaped characters | `\$`, `\_` in abstracts/titles that should be unescaped; `\{` / `\}` only when the same field is over-escaped (e.g. `\\textit\{…\}`, `T^\{-1\}`) — literal braces such as `\{$a, b$\}` are valid and not flagged |
 | Double-braced pages | `pages = {{4-24}}` instead of `{4-24}` — renders page numbers with literal braces on the site |
