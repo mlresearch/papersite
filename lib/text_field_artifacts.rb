@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'set'
 require_relative 'pdf_wrap_hyphens'
 
 # Shared detectors for PDF / conversion artifacts in free-text fields
@@ -42,6 +43,20 @@ module TextFieldArtifacts
     | [\^_]\\\{
     | \\\{\\\\
   /x
+
+  # LaTeX control words that are valid in person names: special letters and
+  # accent commands. Anything else (e.g. \lo, \ssens) is a special-character
+  # command run into the following letters because it was not braced.
+  # Special-letter commands take no argument, so they need braces ({\l}o).
+  NAME_LETTER_COMMANDS = %w[
+    ss SS aa AA ae AE oe OE l L o O i j
+    dh DH th TH ng NG dj DJ
+  ].freeze
+  NAME_CONTROL_WORDS = (
+    NAME_LETTER_COMMANDS +
+    %w[c v H u k r b d t] +                          # accent commands
+    %w[textquotesingle textquoteright textquoteleft] # apostrophes (O'Bray)
+  ).to_set.freeze
 
   module_function
 
@@ -122,5 +137,17 @@ module TextFieldArtifacts
     return [] unless text.include?('\\\\')
 
     ["#{field}: double backslash \\\\ found — usually a conversion artifact"]
+  end
+
+  # Control words in a BibTeX name string (author/editor/bibtex_author) that
+  # cannot appear in a name. Returns [[word, suggestion_or_nil], ...] where the
+  # suggestion is the braced form when the word starts with a special-letter
+  # command, e.g. "lo" => "{\\l}o". Math spans ($\hat{a}$) are ignored.
+  def unrecognised_name_control_words(value)
+    text = value.to_s.gsub(/(?<!\\)\$[^$]*\$/, '')
+    text.scan(/(?<!\\)\\([A-Za-z]+)/).flatten.uniq.reject { |w| NAME_CONTROL_WORDS.include?(w) }.map do |word|
+      prefix = NAME_LETTER_COMMANDS.select { |c| word.start_with?(c) }.max_by(&:length)
+      [word, prefix ? "{\\#{prefix}}#{word[prefix.length..]}" : nil]
+    end
   end
 end

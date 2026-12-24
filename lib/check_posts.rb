@@ -149,6 +149,7 @@ class PostsChecker
     check_consistency(data, rel)
     check_strings_for_controls(data, rel, [])
     check_text_field_artifacts(data, rel)
+    check_name_commands(data)
   end
 
   def load_declared_sections
@@ -537,6 +538,40 @@ class PostsChecker
     ok '  no PDF/conversion artifacts in abstract/title/author text' unless found
   end
 
+  # Published-post counterpart of check_volume's name control-sequence check.
+  # bibtex_author must brace special-letter commands ({\l}o, not \lo), and the
+  # display author names must be Unicode: a raw backslash or brace there means a
+  # TeX command was never converted (e.g. "Mi\loś").
+  def check_name_commands(data)
+    found = false
+
+    bib = data['bibtex_author']
+    if bib.is_a?(String)
+      TextFieldArtifacts.unrecognised_name_control_words(bib).each do |word, suggestion|
+        hint = suggestion ? " — brace the command: '#{suggestion}'" : ''
+        error "  bibtex_author: unrecognised LaTeX control sequence '\\#{word}'#{hint}"
+        found = true
+      end
+    end
+
+    authors = data['author']
+    if authors.is_a?(Array)
+      authors.each_with_index do |a, i|
+        next unless a.is_a?(Hash)
+
+        %w[given family].each do |part|
+          v = a[part]
+          next unless v.is_a?(String) && v.match?(/[\\{}]/)
+
+          error "  author ##{i + 1} #{part} #{v.inspect}: raw LaTeX in author name — use the Unicode letter"
+          found = true
+        end
+      end
+    end
+
+    ok '  author names contain no raw LaTeX commands' unless found
+  end
+
   # Greek / symbol folds used for title comparison (display Unicode ↔ LaTeX names)
   GREEK_TO_NAME = {
     'α' => 'alpha', 'β' => 'beta', 'γ' => 'gamma', 'δ' => 'delta',
@@ -570,7 +605,8 @@ class PostsChecker
       'ø' => 'o', 'Ø' => 'o', 'ł' => 'l', 'Ł' => 'l',
       'æ' => 'ae', 'Æ' => 'ae', 'œ' => 'oe', 'Œ' => 'oe',
       'đ' => 'd', 'Đ' => 'd', 'ħ' => 'h', 'Ħ' => 'h',
-      'ð' => 'd', 'Ð' => 'd', 'þ' => 'th', 'Þ' => 'th'
+      'ð' => 'd', 'Ð' => 'd', 'þ' => 'th', 'Þ' => 'th',
+      'ŋ' => 'ng', 'Ŋ' => 'ng'
     }.each { |a, b| t = t.gsub(a, b) }
     t
   end
@@ -587,6 +623,11 @@ class PostsChecker
     t.gsub!(/\{\\AA\}|\\AA\{\}|\\AA\b/, 'Å')
     t.gsub!(/\{\\ae\}|\\ae\{\}|\\ae\b/, 'æ')
     t.gsub!(/\{\\AE\}|\\AE\{\}|\\AE\b/, 'Æ')
+    # Icelandic / Croatian / Sami letters: {\dh} {\DJ}{\dj} {\th} {\ng} (and unbraced forms)
+    { 'dh' => 'ð', 'DH' => 'Ð', 'dj' => 'đ', 'DJ' => 'Đ',
+      'th' => 'þ', 'TH' => 'Þ', 'ng' => 'ŋ', 'NG' => 'Ŋ' }.each do |cmd, ch|
+      t.gsub!(/\{\\#{cmd}\}|\\#{cmd}\{\}|\\#{cmd}(?![a-zA-Z])/, ch)
+    end
     t.gsub!(/\{\\i\}|\\i\{\}|\\i\b/, 'i')
     t.gsub!(/\\'\{\\i\}|\\'\{\i\}/, 'i')
     # Dot accent \.Z / {\.Z}

@@ -73,8 +73,8 @@ else
 fi
 rm -rf "$TMP"
 
-# --- soak-learned pass fixtures (LaTeX fold, placeholders, legacy URLs, mononym) ---
-for fix in posts_title_fold posts_software_placeholder posts_mononym_ok; do
+# --- soak-learned pass fixtures (LaTeX fold, placeholders, legacy URLs, mononym, special letters) ---
+for fix in posts_title_fold posts_software_placeholder posts_mononym_ok posts_special_letters; do
   TMP=$(mktemp -d)
   cp -R "$FIXTURES/$fix" "$TMP/vol"
   set +e
@@ -115,7 +115,9 @@ for pair in \
   "posts_title_mismatch:title and tex_title diverge" \
   "posts_wrap_hyphens:PDF wrap hyphen" \
   "posts_textbackslash:textbackslash" \
-  "posts_sections_mismatch:does not match declared sections"
+  "posts_sections_mismatch:does not match declared sections" \
+  "posts_name_commands:unrecognised LaTeX control sequence" \
+  "posts_name_commands:raw LaTeX in author"
 do
   fix="${pair%%:*}"
   needle="${pair#*:}"
