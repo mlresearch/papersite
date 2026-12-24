@@ -73,3 +73,23 @@ other `!binary` field in the fleet contains a CR.
 
 Ligatures: 15 volumes pushed with `tidy_posts --only lig` (v119, v129, v130,
 v157, v180, v193, v242, v245, v32, v46, v5, v51, v66, v86, v97).
+
+Wrap hyphens: 104 volumes pushed with corrections then `pmlint posts --fix`;
+0 wrap issues remain. Doubtful rows were checked against the PDFs; 15
+one-off corrections approved, the rest accepted. Classifier changes (dash
+before function word is left for review, `as` only as "as well as") are in
+`lib/pdf_wrap_hyphens.rb` with tests.
+
+Escapes: 43 approved corrections in 14 volumes (v115, v119, v132, v134, v180,
+v217, v235, v258, v267, v278, v286, v298, v304, v75). v304 `\textit`/`{\em}`
+became `<em>`, `\textcolor{red}{...}` plain text; v119 schaefer20a's abstract
+is re-emitted single-quoted. LaTeX row breaks inside array/matrix
+environments are no longer reported (r4 dash03a). `apply_post_corrections`
+now refuses any correction that stops the front matter parsing.
+
+Names: 77 dropped prefixes restored in 16 volumes with
+`restore_name_prefixes.rb`; 47 PDF-checked corrections in 16 volumes (typos,
+leaked pages/affiliations, swapped given/family, lower-case bib names, the
+v97 lange19a order, braces on v356 Burmese single names). `check_posts` now
+accepts a BibTeX suffix carried in the YAML family (Matsen IV). 0 name
+mismatches remain in those volumes.
