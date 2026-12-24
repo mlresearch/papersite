@@ -93,6 +93,15 @@ assert_eq 'well- known → keep',
 assert_eq 'fix heterogene- ity---',
           PdfWrapHyphens.fix('heterogene- ity---the')[0], 'heterogeneity---the'
 
+assert_eq 'large- and small-size → untouched (suspended hyphen)',
+          PdfWrapHyphens.fix('large- and small-size networks'), ['large- and small-size networks', 0]
+assert_eq 'first- or second-order → untouched (suspended hyphen)',
+          PdfWrapHyphens.fix('first- or second-order')[0], 'first- or second-order'
+assert_eq 'suspended hyphen is not reported',
+          (n = 0; PdfWrapHyphens.each_occurrence("why large- and\n  small-size") { n += 1 }; n), 0
+assert_eq 'thous- and → join (left is not a word)',
+          PdfWrapHyphens.fix('a thous- and')[0], 'a thousand'
+
 assert_eq 'abc- mart → keep (not a word)',
           PdfWrapHyphens.decision_detail('abc', 'mart')[:action], :keep_hyphen
 assert_eq 'algo- rithm → join (word)',

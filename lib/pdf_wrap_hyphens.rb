@@ -39,6 +39,7 @@ module PdfWrapHyphens
   # Same artifact when a YAML/BibTeX line break sits between hyphen and continuation
   # (e.g. "ap-\n  proximations" → loaded YAML "ap- proximations").
   MULTILINE_PATTERN = /([A-Za-z]+)-\n[ \t]*([a-z][A-Za-z-]*)/
+  SUSPENDED_HYPHEN_CONJUNCTIONS = %w[and or nor to].freeze
 
   module_function
 
@@ -235,6 +236,12 @@ module PdfWrapHyphens
     decision(left, right) == :keep_hyphen
   end
 
+  # Not a wrap at all: "large- and small-size", "first- or second-order".
+  def suspended_hyphen?(left, right)
+    SUSPENDED_HYPHEN_CONJUNCTIONS.include?(right.to_s.downcase) && dictionary_word?(left)
+  end
+  module_function :suspended_hyphen?
+
   # Replace each wrap hyphen. Returns [new_content, fix_count].
   def fix(content)
     count = 0
@@ -244,6 +251,8 @@ module PdfWrapHyphens
       content = content.gsub(PATTERN) do
         left = Regexp.last_match(1)
         right = Regexp.last_match(2)
+        next Regexp.last_match(0) if suspended_hyphen?(left, right)
+
         changed = true
         count += 1
         replacement_for(left, right)
@@ -251,6 +260,8 @@ module PdfWrapHyphens
       content = content.gsub(MULTILINE_PATTERN) do
         left = Regexp.last_match(1)
         right = Regexp.last_match(2)
+        next Regexp.last_match(0) if suspended_hyphen?(left, right)
+
         changed = true
         count += 1
         replacement_for(left, right)
@@ -276,6 +287,8 @@ module PdfWrapHyphens
     # Same-line first
     content.each_line.with_index(1) do |line, lineno|
       line.scan(PATTERN) do |left, right|
+        next if suspended_hyphen?(left, right)
+
         preview = line.strip
         preview = "#{preview[0, 80]}..." if preview.length > 80
         yield left, right, lineno, preview
@@ -286,6 +299,8 @@ module PdfWrapHyphens
     content.scan(MULTILINE_PATTERN) do
       left = Regexp.last_match(1)
       right = Regexp.last_match(2)
+      next if suspended_hyphen?(left, right)
+
       match_start = Regexp.last_match.begin(0)
       lineno = content[0...match_start].count("\n") + 1
       line = content[0...match_start].lines.last.to_s + right

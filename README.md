@@ -113,6 +113,19 @@ Single-name authors (mononyms) belong in `family` with empty/absent `given`,
 and in `bibtex_author` as `Name,,` — see the
 [PMLR FAQ](https://proceedings.mlr.press/faq.html) correction section.
 `check_posts` warns on inverted `given`-only mononyms.
+When `_config.yml` declares `sections`, every post needs a matching
+`section`: the theme lists posts without one after the last heading, so they
+appear to belong to that section. A suspended hyphen (`large- and small-size`)
+is not reported as a wrap hyphen.
+
+Older posts may have no `bibtex_author` (the site then builds the BibTeX
+author from the display names). To add it from `author[]`, with non-ASCII
+letters as braced LaTeX:
+
+```bash
+ruby ../papersite/lib/fill_bibtex_author.rb -d .        # list posts lacking it
+ruby ../papersite/lib/fill_bibtex_author.rb -d . --fix  # write, then pmlint posts --check
+```
 
 ### Classic workflow steps
 
