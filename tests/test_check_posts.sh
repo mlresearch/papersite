@@ -249,6 +249,18 @@ else
   echo "  ✗ FAIL: carriage return escapes not removed cleanly"
   if [[ -n "$VERBOSE" ]]; then cat "$CR_POST"; fi
 fi
+# --only cr leaves other repairs (a wrap hyphen) for their own commit.
+cp "$FIXTURES/posts_carriage_return/_posts/2026-04-06-crlf26a.md" "$CR_POST"
+ruby -e 'p = ARGV[0]; t = File.read(p); t.sub!("It works.", "It is a projec- tion."); File.write(p, t)' "$CR_POST"
+ruby "$ROOT/lib/tidy_posts.rb" -d "$TMP/v993" --only cr --quiet
+if ! grep -qF 'Return\r' "$CR_POST" && grep -qF 'projec- tion' "$CR_POST"; then
+  PASS=$((PASS + 1))
+  if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: --only cr removes CRs and keeps the wrap"; fi
+else
+  FAIL=$((FAIL + 1))
+  ERRORS+=("FAIL [--only cr did not isolate the CR repair]")
+  echo "  ✗ FAIL: --only cr did not isolate the CR repair"
+fi
 # A literal "\r " in a plain scalar is text, not a CR: tidy must refuse.
 ruby -e 'p = ARGV[0]; t = File.read(p); t.sub!(/^abstract: .*$/, "abstract: Plain text with \\r inside."); File.write(p, t)' "$CR_POST"
 BEFORE=$(cat "$CR_POST")

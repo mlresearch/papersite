@@ -20,6 +20,7 @@
 #   ruby tidy_posts.rb -d VOLUME_DIR
 #   ruby tidy_posts.rb -d VOLUME_DIR file1.md file2.md
 #   ruby tidy_posts.rb -d VOLUME_DIR --changed [--base REF]
+#   ruby tidy_posts.rb -d VOLUME_DIR --only cr      (one repair kind per commit)
 #
 # Exit: 0 if no fatal errors (including when nothing needed fixing).
 
@@ -139,30 +140,38 @@ class PostsTidy
     end
   end
 
+  def repair?(kind)
+    @options[:only].nil? || @options[:only].include?(kind)
+  end
+
   def tidy_file(path)
     return nil unless File.file?(path)
 
     raw = File.read(path, encoding: 'UTF-8')
-    fixed, wrap_n = PdfWrapHyphens.fix(raw)
+    fixed = raw
+    wrap_n = lig_n = tbs_n = cr_n = 0
+    fixed, wrap_n = PdfWrapHyphens.fix(fixed) if repair?(:wrap)
 
-    lig_n = 0
-    fixed = fixed.chars.map do |c|
-      info = TextFieldArtifacts::PDF_EXTRACTION_LIGATURES[c.ord]
-      if info
-        lig_n += 1
-        info[1]
-      else
-        c
-      end
-    end.join
-
-    tbs_n = 0
-    fixed = fixed.gsub(TextFieldArtifacts::TEXTBACKSLASH_RE) do
-      tbs_n += 1
-      '\\'
+    if repair?(:lig)
+      fixed = fixed.chars.map do |c|
+        info = TextFieldArtifacts::PDF_EXTRACTION_LIGATURES[c.ord]
+        if info
+          lig_n += 1
+          info[1]
+        else
+          c
+        end
+      end.join
     end
 
-    fixed, cr_n = self.class.remove_cr_escapes(fixed)
+    if repair?(:tbs)
+      fixed = fixed.gsub(TextFieldArtifacts::TEXTBACKSLASH_RE) do
+        tbs_n += 1
+        '\\'
+      end
+    end
+
+    fixed, cr_n = self.class.remove_cr_escapes(fixed) if repair?(:cr)
     if cr_n.nil?
       @cr_refused += 1
       warn "WARN: #{path}: \\r escapes not removed; re-parse showed other changes"
@@ -181,11 +190,19 @@ options = {
   changed: false,
   base: nil,
   quiet: false,
+  only: nil,
   explicit_files: []
 }
 
+REPAIR_KINDS = %i[wrap lig tbs cr].freeze
+
 parser = OptionParser.new do |opts|
-  opts.banner = 'Usage: tidy_posts.rb -d DIRECTORY [--changed] [--base REF] [--quiet] [FILES...]'
+  opts.banner = 'Usage: tidy_posts.rb -d DIRECTORY [--changed] [--base REF] [--only KINDS] [--quiet] [FILES...]'
+  opts.on('--only KINDS', 'Comma-separated subset of wrap,lig,tbs,cr (default all)') do |k|
+    options[:only] = k.split(',').map { |s| s.strip.to_sym }
+    bad = options[:only] - REPAIR_KINDS
+    abort "ERROR: unknown --only kind(s): #{bad.join(', ')}" unless bad.empty?
+  end
   opts.on('-d', '--directory DIR', 'Volume directory (contains _posts/)') { |d| options[:directory] = d }
   opts.on('--changed', 'Only posts changed vs --base / PMLINT_DIFF_BASE / HEAD^') { options[:changed] = true }
   opts.on('--base REF', 'Git ref for --changed') { |b| options[:base] = b }
