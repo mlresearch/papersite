@@ -468,28 +468,57 @@ class VolumeChecker
     issues = []
     current_key = nil
     in_field = false
+    field_key = nil
+    field_lines = [] # [[lineno, line], ...] for the abstract/title being read
     entry_re = /(@\w+)\s*\{\s*([\w-]+)\s*,/i
 
-    content.each_line.with_index(1) do |line, lineno|
-      if (m = line.match(entry_re))
-        current_key = m[2]
-      end
+    # \{ and \} are valid literal braces (e.g. \{$architecture, accuracy$\}), so
+    # they are only reported when the same field also shows over-escaping.
+    # That needs the whole field, hence we collect it before reporting.
+    flush_field = lambda do
+      next if field_lines.empty?
 
-      in_field = true  if line =~ /^\s*(abstract|title)\s*=/i
-      in_field = false if in_field && line.strip.end_with?('},')
+      field_text = field_lines.map { |_, l| l }.join
+      braces_are_artifacts = TextFieldArtifacts.brace_artifacts?(field_text)
 
-      if in_field
+      field_lines.each do |lineno, line|
         [['\\$', '\$'], ['\\{', '\{'], ['\\}', '\}'], ['\\_', '\_']].each do |pat, label|
+          next if %w[\\{ \\}].include?(pat) && !braces_are_artifacts
+
           # \left\{ and \right\{ / \right\} are legitimate LaTeX math commands — skip them
           check_line = line
           check_line = check_line.gsub(/\\left\\{|\\right\\{/, '') if pat == '\\{'
           check_line = check_line.gsub(/\\left\\}|\\right\\}/, '') if pat == '\\}'
           if check_line.include?(pat)
-            issues << "  [#{current_key}] line #{lineno}: #{label} found — should be unescaped"
+            issues << "  [#{field_key}] line #{lineno}: #{label} found — should be unescaped"
           end
         end
       end
+      field_lines.clear
     end
+
+    content.each_line.with_index(1) do |line, lineno|
+      if (m = line.match(entry_re))
+        flush_field.call
+        in_field = false
+        current_key = m[2]
+      end
+
+      if line =~ /^\s*(abstract|title)\s*=/i
+        flush_field.call
+        in_field = true
+        field_key = current_key
+      end
+
+      if in_field
+        field_lines << [lineno, line]
+        if line.strip.end_with?('},')
+          in_field = false
+          flush_field.call
+        end
+      end
+    end
+    flush_field.call
 
     if issues.empty?
       ok "  No escaped \\$, \\{, \\}, \\_ found in abstracts/titles"

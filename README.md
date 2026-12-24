@@ -140,7 +140,7 @@ The checker validates:
 | BibTeX key / PDF match | Keys without a matching PDF; orphaned PDFs with no BibTeX entry; hyphenated keys (e.g. `hernandez-garcia25`) are fully supported |
 | Author name formatting | Missing comma separator (`YanjunXu` → `Xu, Yanjun`); lowercase surname; reversed `Given, Surname` order |
 | Double backslashes | `\\textit`, `\\Delta`, etc. that should be single backslash |
-| Escaped characters | `\$`, `\{`, `\}`, `\_` in abstracts/titles that should be unescaped |
+| Escaped characters | `\$`, `\_` in abstracts/titles that should be unescaped; `\{` / `\}` only when the same field is over-escaped (e.g. `\\textit\{…\}`, `T^\{-1\}`) — literal braces such as `\{$a, b$\}` are valid and not flagged |
 | Double-braced pages | `pages = {{4-24}}` instead of `{4-24}` — renders page numbers with literal braces on the site |
 | Non-ASCII BibTeX keys | Keys like `miñoza26` that will fail during processing |
 | PDF extraction ligatures | Unicode `ﬀ`/`ﬁ`/`ﬂ`/`ﬃ`/`ﬄ` (U+FB00–FB06) from PDF text extraction — replace with ASCII `ff`/`fi`/`fl`/`ffi`/`ffl` |
