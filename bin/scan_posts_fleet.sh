@@ -74,7 +74,7 @@ issue_rows() {
       if (msg ~ /PDF wrap hyphen/) cat = "wrap_hyphen"
       else if (msg ~ /U\+000D/) cat = "carriage_return"
       else if (msg ~ /ligature/) cat = "ligature"
-      else if (msg ~ /mojibake/) cat = "mojibake"
+      else if (msg ~ /mojibake|dotless i|Latin-1|U\+FFFD/) cat = "mojibake"
       else if (msg ~ /escaped|backslash|\\\\/) cat = "escape"
       else if (msg ~ /author|YAML given|name/) cat = "name"
       else cat = "other"
@@ -87,7 +87,10 @@ for vol in "${VOLS[@]}"; do
   repo="$CLONES_DIR/$vol"
   [[ -d "$repo/.git" ]] || continue
   if [[ "$FETCH" -eq 1 ]]; then
-    git -C "$repo" fetch -q origin gh-pages 2>/dev/null || echo "$vol: fetch failed" >&2
+    # Explicit refspec: single-branch clones do not update origin/gh-pages
+    # from a bare "fetch origin gh-pages".
+    git -C "$repo" fetch -q origin '+refs/heads/gh-pages:refs/remotes/origin/gh-pages' 2>/dev/null \
+      || echo "$vol: fetch failed" >&2
   fi
   git -C "$repo" rev-parse -q --verify "$REF^{commit}" >/dev/null || continue
   git -C "$repo" cat-file -e "$REF:_posts" 2>/dev/null || continue
