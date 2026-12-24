@@ -72,10 +72,31 @@ class PostsTidy
     @cr_refused.zero? ? 0 : 1
   end
 
-  # An unescaped \r (an even number of backslashes before it) not starting a
-  # TeX command such as \rho or \r{u}.
-  CR_ESCAPE_RE = /(?<!\\)((?:\\\\)*)\\r(?![A-Za-z{\\])/
+  # An unescaped \r (an even number of backslashes before it) other than \r{u}.
+  # A CR that ran straight into the next word ("HiggsML\rChallenge",
+  # "great\rclinical") stood for a line break, so it becomes a space; when r
+  # plus the following letters is a TeX command whose backslash was never
+  # doubled ("$\rho$"), or the letters are not a word, it is left for a
+  # corrections entry.
+  CR_ESCAPE_RE = /(?<!\\)((?:\\\\)*)\\r(?![{\\])/
+  TEX_R_COMMANDS = %w[
+    rho right rangle rceil rfloor rbrace rbrack rvert rVert rm rmfamily rule
+    ref relax raisebox rightarrow rightharpoonup rightleftharpoons rq rbrace
+    renewcommand rparen
+  ].freeze
   FRONTMATTER_RE = /\A---\s*\n(.*?\n)---\s*(?:\n|\z)/m
+
+  def self.cr_replacement(match)
+    rest = match.post_match
+    return match[1] if rest.match?(/\A(?:[\s"]|\z)/)
+
+    word = rest[/\A[a-z]+/]
+    return "#{match[1]} " if word.nil?
+    return nil if TEX_R_COMMANDS.include?("r#{rest[/\A[A-Za-z]+/]}")
+    return nil unless PdfWrapHyphens.dictionary_word?(word)
+
+    "#{match[1]} "
+  end
 
   def self.load_frontmatter(text)
     m = FRONTMATTER_RE.match(text)
@@ -86,9 +107,11 @@ class PostsTidy
     nil
   end
 
+  # Expected parse after the repair, with whitespace runs collapsed: removing a
+  # CR can let YAML fold trailing spaces it previously kept.
   def self.strip_cr(node)
     case node
-    when String then node.delete("\r")
+    when String then node.gsub(/\r(?=\S)/, ' ').delete("\r").gsub(/\s+/, ' ')
     when Array then node.map { |v| strip_cr(v) }
     when Hash then node.transform_values { |v| strip_cr(v) }
     else node
@@ -96,18 +119,26 @@ class PostsTidy
   end
 
   # Returns [text, count]. Leaves text unchanged (count nil) when removing the
-  # escapes would change anything other than the carriage returns themselves.
+  # escapes would change anything other than the carriage returns and the
+  # spacing around them.
   def self.remove_cr_escapes(text)
     return [text, 0] unless text.match?(CR_ESCAPE_RE)
 
     before = load_frontmatter(text)
     n = 0
     fixed = text.gsub(CR_ESCAPE_RE) do
+      m = Regexp.last_match
+      replacement = cr_replacement(m)
+      next m[0] if replacement.nil?
+
       n += 1
-      Regexp.last_match(1)
+      replacement
     end
+    return [text, 0] if n.zero?
+
     after = load_frontmatter(fixed)
-    return [text, nil] if before.nil? || after != strip_cr(before) || after == before
+    return [text, nil] if before.nil? || after == before ||
+                          strip_cr(after) != strip_cr(before)
 
     [fixed, n]
   end

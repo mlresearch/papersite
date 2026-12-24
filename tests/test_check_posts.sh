@@ -240,7 +240,8 @@ rc=$?
 set -e
 assert_eq "pmlint posts --fix carriage return exits 0" "$rc" "0"
 if grep -q '^title: "Carriage Return Fixture Paper"$' "$CR_POST" \
-  && grep -qF '$\\rho$ for J{\\r{u}}rgen'"'"'s data. It works.' "$CR_POST"; then
+  && grep -qF '$\\rho$ for J{\\r{u}}rgen'"'"'s data. It works on the' "$CR_POST" \
+  && grep -qF '  HiggsML Challenge and clinical data."' "$CR_POST"; then
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: \\r escapes removed, TeX \\\\r kept"; fi
 else
@@ -251,7 +252,7 @@ else
 fi
 # --only cr leaves other repairs (a wrap hyphen) for their own commit.
 cp "$FIXTURES/posts_carriage_return/_posts/2026-04-06-crlf26a.md" "$CR_POST"
-ruby -e 'p = ARGV[0]; t = File.read(p); t.sub!("It works.", "It is a projec- tion."); File.write(p, t)' "$CR_POST"
+ruby -e 'p = ARGV[0]; t = File.read(p); t.sub!("It works on", "It is a projec- tion on"); File.write(p, t)' "$CR_POST"
 ruby "$ROOT/lib/tidy_posts.rb" -d "$TMP/v993" --only cr --quiet
 if ! grep -qF 'Return\r' "$CR_POST" && grep -qF 'projec- tion' "$CR_POST"; then
   PASS=$((PASS + 1))
