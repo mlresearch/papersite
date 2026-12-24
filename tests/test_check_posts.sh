@@ -73,8 +73,8 @@ else
 fi
 rm -rf "$TMP"
 
-# --- soak-learned pass fixtures (LaTeX fold, placeholders, legacy URLs, mononym, special letters) ---
-for fix in posts_title_fold posts_software_placeholder posts_mononym_ok posts_special_letters; do
+# --- soak-learned pass fixtures (LaTeX fold, placeholders, legacy URLs, mononym, special letters, currency \$, von particles) ---
+for fix in posts_title_fold posts_software_placeholder posts_mononym_ok posts_special_letters posts_currency_dollars posts_von_particle; do
   TMP=$(mktemp -d)
   cp -R "$FIXTURES/$fix" "$TMP/vol"
   set +e

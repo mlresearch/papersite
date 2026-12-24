@@ -71,6 +71,38 @@ class TestFillBibtexAuthor < Test::Unit::TestCase
     end
   end
 
+  def test_prefix_suffix_and_caron_letters
+    post = <<~MD
+      ---
+      title: Example
+      abstract: An abstract.
+      layout: inproceedings
+      id: maaten11a
+      author:
+      - given: Laurens
+        prefix: van der
+        family: Maaten
+      - given: Hal
+        family: Daumé
+        suffix: III
+      - given: Tadej
+        family: Štajner
+      - given: Ozan
+        family: İrsoy
+      pdf: https://example.com/maaten11a.pdf
+      ---
+    MD
+    with_volume(post) do |dir, path|
+      out, status = fill(dir, '--fix')
+      assert status.success?, out
+      assert_include File.read(path, encoding: 'UTF-8'),
+                     "bibtex_author: van der Maaten, Laurens and Daum{\\'{e}}, III, Hal and " \
+                     "{\\v{S}}tajner, Tadej and {\\.{I}}rsoy, Ozan\n"
+      out, status = Open3.capture2e('ruby', CHECK_POSTS, '-d', dir)
+      assert status.success?, out
+    end
+  end
+
   def test_unmappable_letter_is_an_error_and_writes_nothing
     post = POST.sub('family: Miłoś', "family: Mi\u0237oś")
     with_volume(post) do |dir, path|

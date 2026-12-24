@@ -1,0 +1,30 @@
+# Hand-verified display-name corrections for backlog task
+# 2026-12-24_fill-bibtex-author-fleet (CIP-000C).
+#
+# These names could not be encoded by lib/fill_bibtex_author.rb because the
+# display name itself is corrupted. Apply with lib/apply_post_corrections.rb
+# before fill_bibtex_author.rb --fix. Each was checked against the paper's PDF.
+
+- volume: v11
+  post: 2010-09-30-stajner10a.md
+  old: "  family: Mladeniƈ\n"
+  new: "  family: Mladenić\n"
+  reason: "U+0188 (c with hook) for ć; PDF: Dunja Mladenić"
+
+- volume: v15
+  post: 2011-06-14-saha11b.md
+  old: "- given: Hal DaumÃ©\n  family: III\n"
+  new: "- given: Hal\n  family: Daumé\n  suffix: III\n"
+  reason: "Mojibake and misplaced suffix; PDF: Hal Daumé III (stored as in v48/v9)"
+
+- volume: v23
+  post: 2012-06-16-fromont12.md
+  old: "- given: BÃ©atrice\n"
+  new: "- given: Béatrice\n"
+  reason: "Mojibake (UTF-8 read as Latin-1); Béatrice Laurent"
+
+- volume: v74
+  post: 2017-10-11-bellinger17a.md
+  old: "  family: Zaı̈ane\n"
+  new: "  family: Zaïane\n"
+  reason: "Dotless i plus combining diaeresis for ï; Osmar R. Zaïane"

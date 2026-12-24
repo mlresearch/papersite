@@ -38,7 +38,9 @@ module PdfWrapHyphens
   PATTERN = /([A-Za-z]+)- ([a-z][A-Za-z-]*)/
   # Same artifact when a YAML/BibTeX line break sits between hyphen and continuation
   # (e.g. "ap-\n  proximations" → loaded YAML "ap- proximations").
-  MULTILINE_PATTERN = /([A-Za-z]+)-\n[ \t]*([a-z][A-Za-z-]*)/
+  # The continuation must not be a YAML key: a value ending in "-" (given name
+  # "Karim Abou-") is followed by "  family: ...", which is not a wrap.
+  MULTILINE_PATTERN = /([A-Za-z]+)-\n[ \t]*((?>[a-z][A-Za-z-]*))(?!:)/
   SUSPENDED_HYPHEN_CONJUNCTIONS = %w[and or nor to].freeze
 
   module_function

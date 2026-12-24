@@ -547,6 +547,7 @@ class VolumeChecker
 
           # \left\{ and \right\{ / \right\} are legitimate LaTeX math commands — skip them
           check_line = line
+          check_line = TextFieldArtifacts.strip_currency_dollars(check_line) if pat == '\\$'
           check_line = check_line.gsub(/\\left\\{|\\right\\{/, '') if pat == '\\{'
           check_line = check_line.gsub(/\\left\\}|\\right\\}/, '') if pat == '\\}'
           if check_line.include?(pat)

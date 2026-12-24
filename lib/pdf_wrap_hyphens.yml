@@ -117,6 +117,7 @@ compound_right:
   - centred
   - class
   - classes
+  - community
   - conditioned
   - confidence
   - constrained
@@ -134,6 +135,7 @@ compound_right:
   - exploitation
   - exploration
   - fidelity
+  - field
   # Prefer "form" (closed- form) over "forms" — "per- forms" must join to
   # "performs", while "closed- form" should keep the hyphen.
   - form
@@ -160,6 +162,7 @@ compound_right:
   - linear
   - loop
   - loops
+  - market
   - matrix
   - modal
   - negative

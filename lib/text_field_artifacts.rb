@@ -66,6 +66,15 @@ module TextFieldArtifacts
     text.match?(ESCAPED_BRACE_ARTIFACT_RE)
   end
 
+  # \$ before a digit is a literal currency amount (\$0.20). It is valid LaTeX,
+  # and on the site MathJax (processEscapes) shows it as "$"; unescaping it
+  # would open inline math instead.
+  CURRENCY_DOLLAR_RE = /\\\$(?=\d)/
+
+  def strip_currency_dollars(text)
+    text.gsub(CURRENCY_DOLLAR_RE, '')
+  end
+
   # Scan +text+ and return human-readable issue strings (no leading indent).
   # +field+ is a label such as "abstract" or "title".
   def issues_in(text, field:)
@@ -122,6 +131,7 @@ module TextFieldArtifacts
     # \left\{ and \right\} are legitimate LaTeX math — strip before \$ \{ \} \_ scan
     check = check.gsub(/\\left\\{|\\right\\{/, '')
     check = check.gsub(/\\left\\}|\\right\\}/, '')
+    check = strip_currency_dollars(check)
     # \{ and \} are valid literal braces; only flag them when the field shows
     # over-escaping elsewhere (see ESCAPED_BRACE_ARTIFACT_RE).
     braces_are_artifacts = brace_artifacts?(check)

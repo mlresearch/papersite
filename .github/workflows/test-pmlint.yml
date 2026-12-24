@@ -33,6 +33,11 @@ jobs:
         run: |
           ruby tests/test_tex_hyphenator.rb
 
+      - name: Run post correction and bibtex_author fill tests
+        run: |
+          ruby test/test_apply_post_corrections.rb
+          ruby test/test_fill_bibtex_author.rb
+
       - name: Run pmlint smoke tests
         run: |
           bash tests/test_pmlint.sh --verbose

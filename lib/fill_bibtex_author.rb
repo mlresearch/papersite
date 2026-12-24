@@ -63,7 +63,18 @@ def bibtex_author_for(authors, map)
     given, err = encode_name_part(a['given'], map)
     return [nil, err] if err
 
-    parts << (given.empty? ? "#{family},," : "#{family}, #{given}")
+    prefix, err = encode_name_part(a['prefix'], map)
+    return [nil, err] if err
+
+    suffix, err = encode_name_part(a['suffix'], map)
+    return [nil, err] if err
+
+    # BibTeX "von Last, Jr, First": van der Maaten, Laurens / Daum{\'e}, III, Hal
+    last = prefix.empty? ? family : "#{prefix} #{family}"
+    parts << if given.empty? then "#{last},,"
+             elsif suffix.empty? then "#{last}, #{given}"
+             else "#{last}, #{suffix}, #{given}"
+             end
   end
   [parts.join(' and '), nil]
 end
