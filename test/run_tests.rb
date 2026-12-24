@@ -4,6 +4,7 @@ require 'test/unit'
 require_relative 'test_bibtex_cleaner'
 require_relative 'test_bibtex_keys'
 require_relative 'test_tidy_bib_unicode'
+require_relative 'test_fill_bibtex_author'
 
 # Run the test suite
 Test::Unit::AutoRunner.run
