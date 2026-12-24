@@ -593,7 +593,7 @@ Then re-check:
 Manual fields (examples):
   - published = {YYYY-MM-DD}  — optional at submission; set when publishing
   - PDF/supp placement, author commas, non-ASCII keys — edit files, then re-check
-  - Unicode without a mapping — add to papersite lib/unicode_replacements.yml
+  - Unicode without a mapping — add to papersite unicode_replacements.yml (repo root)
 
 If pmlint is not installed
 --------------------------
