@@ -1,7 +1,7 @@
 ---
 id: "2026-12-24_posts-text-artifacts-in-sectioned-volumes"
 title: "19 older volumes still fail pmlint posts on PDF-extraction text artifacts"
-status: "Proposed"
+status: "Completed"
 priority: "Low"
 created: "2026-12-24"
 last_updated: "2026-12-24"
@@ -32,11 +32,11 @@ v43, v45, v49, v53, v63, v101, v189, v291, v294.
 
 ## Acceptance Criteria
 
-- [ ] `pmlint posts --check` passes on each of the 19 volumes
-- [ ] Each fix is made by a repeatable step (`pmlint posts --fix`, or a script
+- [x] `pmlint posts --check` passes on each of the 19 volumes
+- [x] Each fix is made by a repeatable step (`pmlint posts --fix`, or a script
   committed to papersite), not a hand edit of generated text
-- [ ] Wrap-hyphen fixes are reviewed by a person, since a hyphen may be genuine
-- [ ] The v101 and v294 author/`bibtex_author` mismatches are resolved against
+- [x] Wrap-hyphen fixes are reviewed by a person, since a hyphen may be genuine
+- [x] The v101 and v294 author/`bibtex_author` mismatches are resolved against
   the PDF title page
 
 ## Implementation Notes
@@ -52,9 +52,62 @@ v43, v45, v49, v53, v63, v101, v189, v291, v294.
 
 - Task: `backlog/bugs/2026-12-24_posts-missing-section-misgrouped.md`
 - Check: `lib/check_posts.rb`, `lib/pdf_wrap_hyphens.rb`
+- Corrections: `fleet/corrections/posts-text-artifacts.yml`,
+  `lib/apply_post_corrections.rb`
+- PR: https://github.com/mlresearch/papersite/pull/11
 
 ## Progress Updates
 
 ### 2026-12-24
 
 Task created from the open items in the section task.
+
+### 2026-12-24 (fixes)
+
+All 19 volumes pass `pmlint posts --check`. Each volume was fixed by
+`lib/apply_post_corrections.rb --fix` (entries in
+`fleet/corrections/posts-text-artifacts.yml`, each checked against the PDF)
+followed by `pmlint posts --fix`. Every join was reviewed in the diff before
+pushing, one commit per volume on `gh-pages`.
+
+Tooling changes made while reviewing:
+
+- `\$` before a digit is currency, which MathJax (`processEscapes`) shows as
+  `$`; it is no longer flagged (this alone cleared v2).
+- The cross-line wrap pattern no longer joins a value ending in `-` with a
+  following YAML key: it had turned v29's `given: Karim Abou-` and
+  `family:` into one line.
+- `community`, `field` and `market` were added to `compound_right`, so
+  `cross-community`, `mean-field` and `high-market` keep their hyphens.
+
+| Volume | Fix | Commit |
+|--------|-----|--------|
+| v2 | none needed after the currency `\$` check fix | — |
+| v10 | `sciences- statistics` (typed dash, as in the PDF) → em dash | `e394750` |
+| v13 | `envi- ronment` → `environment` | `127e60d` |
+| v15 | `cross- community` → `cross-community` | `c25179a` |
+| v22 | wrap hyphens in 14 posts (pilot) | `811e47d` |
+| v23 | `n- dimensional` → `n-dimensional` | `dfe3367` |
+| v24 | three joins: representation, optimization, aggregation | `d256ef7` |
+| v29 | `real- world` → `real-world`; `real- word` (typo in the PDF) → `real-world`; family name `Abou-Moustafa` | `3a0feca` |
+| v31 | `un- seen` → `unseen` | `5b61267` |
+| v39 | `bi-concave`, `PSMC-based` kept hyphenated | `376c886` |
+| v43 | `mono- tonic` → `monotonic` | `d525480` |
+| v45 | doubled backslashes in `Kotlowski15` maths | `458bea9` |
+| v49 | `w-w^*` (maths), `upper-confidence`, `initialization` | `7825c2f` |
+| v53 | `de- ployed` → `deployed` | `13e19a4` |
+| v63 | `unprece- dented` → `unprecedented`; ligature `ﬁ` → `fi` | `2b094bc` |
+| v101 | already passing by the time of this run | — |
+| v189 | ligature `ﬀ` → `ff` in title; `frame- work` → `framework` | `805bc69` |
+| v291 | `mean- field` → `mean-field` | `6bf86f6` |
+| v294 | `bibtex_author` had comma-separated names; now three `and`-joined authors, matching the PDF | `c9c1411` |
+
+Still open, outside this task:
+
+- Mojibake in abstracts: v24 `vlachos12a` (`DaumÃ©`) and v27 `acharya12a`
+  (`naı̈vely`).
+- The v189 title contains a literal `\r`.
+- The v294 slug `eduardo-sanchez-karhunen25a` does not follow the usual
+  `surnameYYx` pattern; it was left unchanged to keep its URL.
+- The closing fleet scan confirms all 19 pass, but 135 of 329 volumes still
+  fail `pmlint posts` on other artifacts, mostly wrap hyphens.

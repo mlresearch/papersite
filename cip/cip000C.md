@@ -133,10 +133,13 @@ intake."
 - [x] Fleet `_posts` re-lint (327 volumes, 37,192 posts): nine further volumes found and corrected (see backlog task)
 - [x] `pmlint posts` rejects raw LaTeX in display names and unrecognised control words in `bibtex_author`; allow-list shared with intake in `lib/text_field_artifacts.rb`
 - [x] `pmlint posts` folding handles `\dh \dj \th \ng` so correct names pass author/`bibtex_author` consistency
+- [x] Fleet follow-ups ([PR #11](https://github.com/mlresearch/papersite/pull/11)): `bibtex_author` filled in the 78 volumes lacking it, and the 19 sectioned volumes cleared of text artifacts; corrections recorded in `fleet/corrections/` and applied by `lib/apply_post_corrections.rb` (see the two backlog tasks below)
 
 ## References
 
 - `backlog/bugs/2026-12-24_unbraced-name-commands-published.md`
+- `backlog/features/2026-12-24_fill-bibtex-author-fleet.md`
+- `backlog/bugs/2026-12-24_posts-text-artifacts-in-sectioned-volumes.md`
 - `lib/check_volume.rb`, `tests/test_check_volume.sh`, `tests/README.md`
 - CIP-0006 (intake rejection of non-printable characters): same "reject at intake, human fixes" design
 - `mlresearch/v358` commits `6d22228` (bib as submitted), `c7e6c19` (name fix), `70aa54f` and `a06682e` (slug rename)
