@@ -34,7 +34,7 @@ set by `create_volume`.
 
 - [x] Every post in a volume that declares sections has a `section` that
   matches one of them
-- [x] No declared section heading is empty on the live page (v189 aside, below)
+- [x] No declared section heading is empty on the live page 
 - [x] Live paper count per volume equals its post count
 - [x] `pmlint posts --check` reports no section errors on the 45 volumes
 
@@ -97,25 +97,24 @@ frontmatter (insertion only; no other line changed). 1583 posts in all:
 | v53 | 7 | → `default` | `d06aad9` |
 | v63 | 29 | → `default` | `de52977` |
 | v101 | 78 | → `Accepted Papers` (no `default` declared) | `db94db6` |
-| v189 | 83 | → `Contributed Papers`; `Preface` heading still empty (no preface post) | `d5ada57` |
-| v291 | 1 | `genalti25a` → `Open Problems` (title "Open Problem: …") | `0899a8b` |
+| v189 | 83 | → `Contributed Papers`; empty `Preface` section dropped | `d5ada57`, `afba9b2` |
+| v291 | 1 | `genalti25a` → `Open Problems` (title "Open Problem: …"); pages 1-5 → 6215-6219 | `0899a8b`, `7127a3b` |
 | v294 | 1 | `mirsch25a` → `Extended Abstracts` (pages 403–409, inside that range) | `8b56d7d` |
 
 Verified on the live site after each Pages build: every heading has papers
-(except v189 `Preface`) and the totals match.
+and the totals match.
 
-Open, for the volume editors or a separate change:
+Resolved afterwards (2026-12-24):
 
-- v189 declares `Preface` but has no preface post, so the heading is empty.
-  Either add the preface or drop the section from `_config.yml`.
-- v291 `genalti25a` (Open Problems) has `firstpage: 1`, `lastpage: 5`,
-  while the other open problems run 6210–6234 with a gap at 6215–6219,
-  which is probably where it belongs. Not changed: pages affect citations.
-- 19 of the 45 volumes still fail `pmlint posts` on unrelated, pre-existing
-  text artifacts (mostly PDF wrap hyphens; also two ligatures, one `\$`, one
-  `\\`, and an author/`bibtex_author` mismatch in v101 and v294): v10,
-  v13, v15, v22 (14), v23, v24, v29, v31, v39, v43, v49, v53, v63, v189,
-  v291, v2, v45, v101, v294.
+- v189 declared `Preface` but has no preface post. The section was dropped from
+  `_config.yml` (`afba9b2`); the live page now has only "Contributed Papers".
+- v291 `genalti25a` had `firstpage: 1`, `lastpage: 5`. The other open problems
+  run 6210-6234 with a gap at 6215-6219, so the post now has `firstpage: 6215`,
+  `lastpage: 6219`, `page: 6215-6219` (`7127a3b`). The live citation reads
+  `PMLR 291:6215-6219`.
+
+Remaining pre-existing lint failures in 19 of these volumes are tracked in
+`backlog/bugs/2026-12-24_posts-text-artifacts-in-sectioned-volumes.md`.
 
 ## Related
 
