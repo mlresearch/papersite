@@ -111,3 +111,22 @@ Still open, outside this task:
   `surnameYYx` pattern; it was left unchanged to keep its URL.
 - The closing fleet scan confirms all 19 pass, but 135 of 329 volumes still
   fail `pmlint posts` on other artifacts, mostly wrap hyphens.
+
+### 2026-12-24 (small follow-ups)
+
+- v189's "literal `\r`" was not one title. Its bib had CRLF line endings, and
+  `BibTeX.parse` keeps the CR, so 1,511 `\r` escapes sat in 83 posts' titles,
+  abstracts and container titles. `check_posts` had exempted CR, so none were
+  flagged. Now `mlresearch.rb` normalises CRLF at intake, `check_posts` flags
+  CR in parsed values, and `pmlint posts --fix` removes the escapes, writing
+  only when a re-parse shows the CRs are the sole change. v189 fixed in
+  `66a1521`; the diff was confirmed to remove nothing but the escapes.
+- v24 `vlachos12a` (`DaumÃ©` → `Daumé`, `4c8d0f3`) and v27 `acharya12a`
+  (`naı̈vely` → `naïvely`, `005ecaf`), from
+  `fleet/corrections/posts-text-artifacts.yml`.
+
+For the fleet-wide task: 23 more volumes carry `\r` escapes (v58, v60, v73,
+v83, v87, v95, v96, v98, v105, v118, v129, v138, v160, v172, v184, v203, v204,
+v223, v245, v260, v294, v295, v307) and now fail `pmlint posts`; `--fix`
+handles them. Mojibake of the `Ã©` and `ı̈` kind appears on about 120 lines in
+35 volumes and has no check yet.
