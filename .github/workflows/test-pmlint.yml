@@ -18,9 +18,15 @@ jobs:
         with:
           ruby-version: "3.0"
 
+      - name: Install test gems
+        # check_posts.rb needs bibtex-ruby; the first posts smoke test calls it
+        # directly, before bin/pmlint would install the gem on demand.
+        run: |
+          gem install test-unit --no-document
+          gem install bibtex-ruby -v '~> 6.0' --no-document
+
       - name: Run tidy_bibtex unit tests
         run: |
-          gem install test-unit
           ruby test/test_bibtex_cleaner.rb
 
       - name: Run TeX wrap-hyphen decision tests
