@@ -90,6 +90,16 @@ assert_eq 'closed- form → keep',
           PdfWrapHyphens.decision_detail('closed', 'form')[:action], :keep_hyphen
 assert_eq 'well- known → keep',
           PdfWrapHyphens.decision_detail('well', 'known')[:action], :keep_hyphen
+assert_eq 'mean- field → keep',
+          PdfWrapHyphens.decision_detail('mean', 'field')[:action], :keep_hyphen
+assert_eq 'cross- community → keep',
+          PdfWrapHyphens.decision_detail('cross', 'community')[:action], :keep_hyphen
+assert_eq 'high- market → keep',
+          PdfWrapHyphens.decision_detail('high', 'market')[:action], :keep_hyphen
+assert_eq 'value ending in "-" before a YAML key → untouched',
+          PdfWrapHyphens.fix("- given: Karim Abou-\n  family: Moustafa\n"), ["- given: Karim Abou-\n  family: Moustafa\n", 0]
+assert_eq 'cross-line wrap still joined',
+          PdfWrapHyphens.fix("in the mean-\n  field dynamics")[0], 'in the mean-field dynamics'
 assert_eq 'fix heterogene- ity---',
           PdfWrapHyphens.fix('heterogene- ity---the')[0], 'heterogeneity---the'
 
