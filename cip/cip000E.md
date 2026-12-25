@@ -113,6 +113,7 @@ outside math delimiters. Before writing, the restorer protects math segments
 | `\textsc{x}` | `<span style="font-variant: small-caps;">x</span>` |
 | `\begin{itemize} \item …` | `<ul><li>…</li></ul>` |
 | `\begin{enumerate} \item …` | `<ol><li>…</li></ol>` |
+| `\item [(a)] …` (every item labelled) | `<ol style="list-style-type: none;"><li>(a) …</li></ol>` |
 | `\/` | removed |
 
 If any LaTeX command remains outside math after conversion, the post is
@@ -183,7 +184,10 @@ existing volumes with `<ul>` or `<br>` in abstracts already do.
 - [x] `v65` pilot: read-only audit of 76 posts against `colt2017.bib`
       (`3ffd87a`); 2017 model reproduced all 76 first-published abstracts;
       31 posts restored on `gh-pages` (`4f27da7`: 18 unedited, 13 hand-edited
-      on the path); 13 divergent posts left unchanged; 32 unaffected.
+      on the path); 32 unaffected. Of the 13 divergent posts, `david17a`
+      and `locatelli andrea17a` were reviewed individually and restored
+      (`c74701e`, labelled lists kept as `<ol style="list-style-type: none;">`
+      with the authors' labels); 11 remain unchanged.
 - [ ] `lib/restore_abstract_braces.rb` with tests
 - [ ] Read-only survey across the 98 candidate volumes
 - [ ] Reviewed, gated restoration across eligible volumes

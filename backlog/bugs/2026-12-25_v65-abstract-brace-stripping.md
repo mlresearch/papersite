@@ -48,9 +48,9 @@ braces may share the same defect.
 
 - [x] Read-only audit of `v65` against `colt2017.bib`.
 - [x] `v65` restored without clobbering hand edits: 31 posts on `gh-pages`
-      (`4f27da7`), text-mode markup converted to HTML; 13 posts with
-      divergent June 2017 hand edits left unchanged (including `david17a`
-      and `locatelli andrea17a`).
+      (`4f27da7`), text-mode markup converted to HTML; `david17a` and
+      `locatelli andrea17a` reviewed individually and restored (`c74701e`);
+      11 posts with divergent June 2017 hand edits left unchanged.
 - [x] Restored posts pass `pmlint posts --check` (31 files, 186 checks).
 - [ ] Wider pre-July-2018 fleet handled under [CIP-000E](../../cip/cip000E.md).
 - [ ] `v247` `cohen24b` and `esposito24a` raw list environments (not brace
@@ -108,3 +108,12 @@ text-mode markup to HTML; pilot on `v65` and handle the wider fleet in
 CIP-000E. Restored 31 posts in `4f27da7` (18 unedited, 13 hand-edited on the
 edit path to the `.bib` text). The 2017 model, path test and HTML conversion
 are described in CIP-000E.
+
+Reviewed `david17a` and `locatelli andrea17a` individually. Both June 2017
+hand edits were partial repairs of the same damage (restoring `\text{…}`
+without the authors' grouping, and dropping `\textit`), so both were restored
+from the `.bib` in `c74701e`. `david17a`'s list became an `<ol>` that keeps
+the authors' (a)–(c) labels, and `locatelli andrea17a`'s became a `<ul>`
+with `<em>`. Eleven divergent posts remain unchanged. The malformed
+`locatelli andrea17a` authors and id are tracked in
+[2026-12-25_v65-locatelli-author-metadata](2026-12-25_v65-locatelli-author-metadata.md).
