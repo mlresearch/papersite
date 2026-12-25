@@ -1,7 +1,7 @@
 ---
 id: "2026-12-25_v65-locatelli-author-metadata"
 title: "v65 locatelli andrea17a has malformed authors and a space in its id and PDF path"
-status: "In Progress"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-25"
 last_updated: "2026-12-25"
@@ -50,12 +50,10 @@ Google Scholar `citation_author` meta tags.
 - [x] `author` and `bibtex_author` list the three authors correctly
       (`Locatelli, Andrea and Carpentier, Alexandra and Kpotufe, Samory`),
       `v65` `gh-pages` `3081a44`.
-- [ ] Decide whether to rename the id to `locatelli17a`. If renamed: move the
-      PDF directory with `git mv`, update `pdf` (and any supplementary links),
-      and keep the old page URL `locatelli-andrea17a.html` and PDF URL working
-      (for example a redirect page or a kept copy), since Google Scholar,
-      DBLP and citing papers link to them. `v65` has no redirect plugin and
-      no volume in the fleet uses `redirect_from`.
+- [x] Rename the id to `locatelli17a`, move the post and PDF with `git mv`,
+      update `pdf`, and keep the old page URL `locatelli-andrea17a.html` and
+      PDF URL working, since Google Scholar, DBLP and citing papers link to
+      them. `v65` `gh-pages` `92ad066`.
 - [x] Post passes `pmlint posts --check`; the live page's `citation_author`
       tags and `citeproc.yaml` show three correct authors.
 
@@ -83,3 +81,14 @@ Fixed the authors in `3081a44`, changing only `author` and `bibtex_author`
 (checked by re-parsing the front matter). Verified live after the Pages
 rebuild. The id, page URL (`locatelli-andrea17a.html`) and PDF path are
 unchanged pending a decision on renaming.
+
+Renamed the id to `locatelli17a` in `92ad066`. The post and PDF were moved
+with `git mv`; only `id`, `pdf` and the new `redirect_from` key changed in
+the front matter (checked by re-parsing). `_config.yml` now loads
+`jekyll-redirect-from` (bundled with `github-pages`), so
+`locatelli-andrea17a.html` is a meta-refresh page with a canonical link to
+`locatelli17a.html`. A redirect page cannot stand in for a PDF, so an
+identical copy stays at `locatelli andrea17a/locatelli andrea17a.pdf`.
+Verified live: both pages and both PDF URLs return 200, the old page
+redirects, and the index and `citeproc.yaml` use `locatelli17a`. This is
+the first fleet volume to use `redirect_from`.
