@@ -1,7 +1,7 @@
 ---
 id: "2026-12-25_restore-braces-fleet-apply"
 title: "Apply reviewed brace restoration across eligible volumes"
-status: "Ready"
+status: "In Progress"
 priority: "Medium"
 created: "2026-12-25"
 last_updated: "2026-12-25"
@@ -48,3 +48,17 @@ Do not run until the survey has been reviewed. Apply in small batches and check 
 ### 2026-12-25
 
 Task created with Ready status when CIP-000E was accepted.
+
+Neil chose to apply the automatic restorations first, as one PR per volume
+against `gh-pages` for review rather than direct pushes. Opened for the 45
+unedited and on-path posts, each run with `--fix` (no `--accept`), with no
+LaTeX command or brace left outside math and `check_posts.rb` passing:
+
+- [v54 #4](https://github.com/mlresearch/v54/pull/4): 24 posts (23 unedited, 1 on the path)
+- [v58 #2](https://github.com/mlresearch/v58/pull/2): 2 posts
+- [v77 #4](https://github.com/mlresearch/v77/pull/4): 10 posts
+- [v78 #6](https://github.com/mlresearch/v78/pull/6): 6 posts
+- [v91 #3](https://github.com/mlresearch/v91/pull/3): 3 posts
+
+Next: review the 80 divergent posts volume by volume, and `v54` `wang17e`
+(blocked on `\underline`).
