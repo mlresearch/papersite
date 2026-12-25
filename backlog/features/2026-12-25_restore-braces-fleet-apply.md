@@ -93,3 +93,11 @@ approved restoring the `.bib` text. The 2018 reconstruction had left a
 broken quotation, changed `\mathrm{R}` to `\mathbb{R}`, dropped
 `\text{MLR}`, and changed estimator to estimators.
 [v91 #4](https://github.com/mlresearch/v91/pull/4).
+
+`v91` #4 was merged. `v71`: Neil chose to leave all five divergent posts
+unchanged. The intake `.bib` stores fi/ff/ffi ligatures as control
+characters (U+000B, U+000C, U+000E), and the 2017 pipeline published them
+that way (`e□ectively`, `□financial`). Neil's 2020-07-31 edits expanded
+them to the correct words, which is what the live pages show. Restoring
+from the `.bib` would put the control characters back. Left unchanged:
+`cao18a`, `ki18a`, `ram18a`, `adelsberg18a`, `miller18a`.
