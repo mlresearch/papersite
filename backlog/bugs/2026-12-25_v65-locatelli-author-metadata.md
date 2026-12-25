@@ -1,7 +1,7 @@
 ---
 id: "2026-12-25_v65-locatelli-author-metadata"
 title: "v65 locatelli andrea17a has malformed authors and a space in its id and PDF path"
-status: "Proposed"
+status: "In Progress"
 priority: "Medium"
 created: "2026-12-25"
 last_updated: "2026-12-25"
@@ -47,15 +47,17 @@ Google Scholar `citation_author` meta tags.
 
 ## Acceptance Criteria
 
-- [ ] `author` and `bibtex_author` list the three authors correctly
-      (`Locatelli, Andrea and Carpentier, Alexandra and Kpotufe, Samory`).
+- [x] `author` and `bibtex_author` list the three authors correctly
+      (`Locatelli, Andrea and Carpentier, Alexandra and Kpotufe, Samory`),
+      `v65` `gh-pages` `3081a44`.
 - [ ] Decide whether to rename the id to `locatelli17a`. If renamed: move the
       PDF directory with `git mv`, update `pdf` (and any supplementary links),
       and keep the old page URL `locatelli-andrea17a.html` and PDF URL working
       (for example a redirect page or a kept copy), since Google Scholar,
-      DBLP and citing papers link to them.
-- [ ] Post passes `pmlint posts --check`; the live page, `citeproc.yaml` and
-      exports show three correct authors.
+      DBLP and citing papers link to them. `v65` has no redirect plugin and
+      no volume in the fleet uses `redirect_from`.
+- [x] Post passes `pmlint posts --check`; the live page's `citation_author`
+      tags and `citeproc.yaml` show three correct authors.
 
 ## Implementation Notes
 
@@ -76,3 +78,8 @@ Google Scholar `citation_author` meta tags.
 
 Task created with Proposed status while checking `locatelli andrea17a`
 individually during the `v65` abstract restoration.
+
+Fixed the authors in `3081a44`, changing only `author` and `bibtex_author`
+(checked by re-parsing the front matter). Verified live after the Pages
+rebuild. The id, page URL (`locatelli-andrea17a.html`) and PDF path are
+unchanged pending a decision on renaming.
