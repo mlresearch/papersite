@@ -82,3 +82,76 @@ as `<em>`.
 `.bib` with `\NP` mapped to `NeuralPower`, keeping the useful part of the
 2017-12-08 edit and restoring the emphasis and percentages.
 [v77 #5](https://github.com/mlresearch/v77/pull/5).
+
+`v77` #5 was merged and checked live: `<em>` and `$68.5%$` render. Next,
+`v78` `kalweit17a`: Neil approved restoring the `.bib` emphasis and
+`$Q$-learning` after the author's 2017-10-20 edit.
+[v78 #7](https://github.com/mlresearch/v78/pull/7).
+
+`v78` #7 was merged and checked live. Next, `v91` `kuleshov18a`: Neil
+approved restoring the `.bib` text. The 2018 reconstruction had left a
+broken quotation, changed `\mathrm{R}` to `\mathbb{R}`, dropped
+`\text{MLR}`, and changed estimator to estimators.
+[v91 #4](https://github.com/mlresearch/v91/pull/4).
+
+`v91` #4 was merged. `v71`: Neil chose to leave all five divergent posts
+unchanged. The intake `.bib` stores fi/ff/ffi ligatures as control
+characters (U+000B, U+000C, U+000E), and the 2017 pipeline published them
+that way (`e□ectively`, `□financial`). Neil's 2020-07-31 edits expanded
+them to the correct words, which is what the live pages show. Restoring
+from the `.bib` would put the control characters back. Left unchanged:
+`cao18a`, `ki18a`, `ram18a`, `adelsberg18a`, `miller18a`.
+
+`v54`: Neil chose to leave all eight divergent posts unchanged. In each
+case the current text is better than the `.bib`: hand edits added math
+delimiters (`li17a`, `tang17b`), `\ln` (`hu17a`) and `\text{poly}`
+(`zhang17a`), and the 2026-12-24 hyphen repair rejoined `Kruskal-factor`,
+`methods`, `non-convex` and `large-scale`. `wang17e` was blocked on
+`\underline`. The converter now maps `\underline{x}` to `<u>x</u>`, and
+Neil approved restoring the post:
+[v54 #5](https://github.com/mlresearch/v54/pull/5).
+
+`v54` #5 was merged (`620546f`) and checked live: `<u>fa</u>st` and
+`$n_{tot}$` render. `v62`: Neil approved restoring seven of the eight
+divergent posts to the `.bib` text. The 2017-07-02 edits had dropped
+broken markup (`\mathbbR`, `\emph...`) rather than restoring it.
+`coletti17a` also restores `$\{Bel_B,\sigma\}$`; the 2017 edit had
+substituted parentheses. `bueno17a` stays unchanged: the live page
+already shows `MDPIPs`, which is the unwrapped form of `\mbox{MDPIPs}`,
+and the restorer still treats leftover `\mbox` as blocked.
+[v62 #2](https://github.com/mlresearch/v62/pull/2).
+
+`v62` #2 was merged (`26a8866`). `v70`: Neil approved restoring 28 of the 33
+divergent posts to the `.bib` text. Iain Murray's 2017-07-23 formatting
+pass had repaired many braces, but the live pages still showed literal
+`\%`, `\&` and `~`. Five posts stay unchanged because the current text
+is better than the `.bib`: `agarwal17a` (`$T^{0.5}$`), `beygelzimer17a`
+and `li17c` (reconstructed math), `shen17b` (broken `\bf` dropped), and
+`bolukbasi17a` (`$<1\%$` so MathJax does not treat `%` as a comment).
+[v70 #5](https://github.com/mlresearch/v70/pull/5).
+
+`v70` #5 was merged (`64959ee`) and checked live: `futoma17a` shows
+`19.4%`, `lyu17a` shows `Cho & Saul`, `arpit17a` shows `vs. real` with a
+non-breaking space, and `xu17a` shows `<strong>`. The five left posts
+are unchanged, including `agarwal17a` `$T^{0.5}$` and `bolukbasi17a`
+`$<1\%$`. `v62` spot-checks: `coletti17a` shows `$\{Bel_B,\sigma\}$` and
+`bueno17a` still shows `MDPIPs`.
+
+`v76`: Neil approved restoring 14 of the 19 divergent posts to the `.bib`
+text. The 2017-10-13/14 edits had left `<i>`, straight quotes, `--` and
+`~`, and four abstracts still used `<br><br>` instead of the `.bib`
+paragraph breaks. Five posts stay unchanged: `long17a` (restore would
+glue `\]bound`), `bayeh17a` (restore would glue `dimensionand`),
+`ménard17a` (current `$\text{kl-UCB}^{++}$` repairs the `.bib`
+`kl-UC$\text{B}^{++}$`), `maillard17a` (leftover `\texttt`) and `ok17a`
+(leftover `\sf`).
+[v76 #5](https://github.com/mlresearch/v76/pull/5).
+
+`v76` #5 was merged (`b23f166`) and checked live: `reeve17a` shows
+`<em>reach</em>`, `bshouty17a` shows three paragraphs and `$\{0,1\}$`,
+`mourtada17a` shows curly quotes and `<em>specialist</em>`. The five
+left posts are unchanged, including `long17a` `$$ \ldots $$ bound`,
+`bayeh17a` `teaching dimension and`, and `ménard17a`
+`$\text{kl-UCB}^{++}$`. That completes the divergent review of every
+eligible volume. Remaining apply-task leftovers are Open Graph
+`strip_html` and the `v247` list environments.

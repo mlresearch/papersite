@@ -114,6 +114,7 @@ outside math delimiters. Before writing, the restorer protects math segments
 | `\emph{x}`, `\textit{x}`, `{\em x}`, `{\it x}`, `{\sl x}` | `<em>x</em>` |
 | `\textbf{x}`, `{\bf x}` | `<strong>x</strong>` |
 | `\textsc{x}` | `<span style="font-variant: small-caps;">x</span>` |
+| `\underline{x}` | `<u>x</u>` |
 | `\begin{itemize} \item …` | `<ul><li>…</li></ul>` |
 | `\begin{enumerate} \item …` | `<ol><li>…</li></ol>` |
 | `\item [(a)] …` (every item labelled) | `<ol style="list-style-type: none;"><li>(a) …</li></ol>` |
