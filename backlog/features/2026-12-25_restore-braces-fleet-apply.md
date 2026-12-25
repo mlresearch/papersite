@@ -129,3 +129,10 @@ is better than the `.bib`: `agarwal17a` (`$T^{0.5}$`), `beygelzimer17a`
 and `li17c` (reconstructed math), `shen17b` (broken `\bf` dropped), and
 `bolukbasi17a` (`$<1\%$` so MathJax does not treat `%` as a comment).
 [v70 #5](https://github.com/mlresearch/v70/pull/5).
+
+`v70` #5 was merged (`64959ee`) and checked live: `futoma17a` shows
+`19.4%`, `lyu17a` shows `Cho & Saul`, `arpit17a` shows `vs. real` with a
+non-breaking space, and `xu17a` shows `<strong>`. The five left posts
+are unchanged, including `agarwal17a` `$T^{0.5}$` and `bolukbasi17a`
+`$<1\%$`. `v62` spot-checks: `coletti17a` shows `$\{Bel_B,\sigma\}$` and
+`bueno17a` still shows `MDPIPs`.
