@@ -101,3 +101,12 @@ that way (`e□ectively`, `□financial`). Neil's 2020-07-31 edits expanded
 them to the correct words, which is what the live pages show. Restoring
 from the `.bib` would put the control characters back. Left unchanged:
 `cao18a`, `ki18a`, `ram18a`, `adelsberg18a`, `miller18a`.
+
+`v54`: Neil chose to leave all eight divergent posts unchanged. In each
+case the current text is better than the `.bib`: hand edits added math
+delimiters (`li17a`, `tang17b`), `\ln` (`hu17a`) and `\text{poly}`
+(`zhang17a`), and the 2026-12-24 hyphen repair rejoined `Kruskal-factor`,
+`methods`, `non-convex` and `large-scale`. `wang17e` was blocked on
+`\underline`. The converter now maps `\underline{x}` to `<u>x</u>`, and
+Neil approved restoring the post:
+[v54 #5](https://github.com/mlresearch/v54/pull/5).

@@ -124,6 +124,7 @@ module AbstractBraceRestorer
     s = s.gsub(/\\(?:emph|textit)\{([^{}]*)\}/) { "<em>#{Regexp.last_match(1)}</em>" }
     s = s.gsub(/\\textbf\{([^{}]*)\}/) { "<strong>#{Regexp.last_match(1)}</strong>" }
     s = s.gsub(/\\textsc\{([^{}]*)\}/) { "<span style=\"font-variant: small-caps;\">#{Regexp.last_match(1)}</span>" }
+    s = s.gsub(/\\underline\{([^{}]*)\}/) { "<u>#{Regexp.last_match(1)}</u>" }
     s = s.gsub(/\s*\\begin\{(itemize|enumerate)\}(.*?)\\end\{\1\}\s*/m) do
       list_to_html(Regexp.last_match(1), Regexp.last_match(2))
     end

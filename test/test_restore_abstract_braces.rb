@@ -88,6 +88,12 @@ class TestRestoreAbstractBraces < Test::Unit::TestCase
     assert_empty left
   end
 
+  def test_html_conversion_underline
+    html, left = B.text_markup_to_html('FASJEM for \underline{fa}st and \underline{s}calable.')
+    assert_equal 'FASJEM for <u>fa</u>st and <u>s</u>calable.', html
+    assert_empty left
+  end
+
   def test_html_conversion_removes_text_mode_braces_only
     html, left = B.text_markup_to_html('Lov{á}sz showed \[x^{2}\]{samples} suffice, costing \{1\}.')
     assert_equal 'Lovász showed \[x^{2}\]samples suffice, costing \{1\}.', html
