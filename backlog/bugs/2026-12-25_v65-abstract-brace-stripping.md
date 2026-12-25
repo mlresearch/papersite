@@ -124,3 +124,8 @@ undefined author macros were replaced: `\x` by `x` in `daniely17a` (as in the
 `v65` abstracts are now restored. The malformed
 `locatelli andrea17a` authors and id are tracked in
 [2026-12-25_v65-locatelli-author-metadata](2026-12-25_v65-locatelli-author-metadata.md).
+
+Testing `lib/restore_abstract_braces.rb` against the live pages showed that
+`andoni17a` (`Lov{á}sz`), `chen17b` (`\]{samples}`) and `gamarnik17a`
+(`Cand{è}s`) kept BibTeX grouping braces outside math, which showed
+literally. Fixed with the tool in `v65` `3731b56` and verified live.
