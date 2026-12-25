@@ -187,7 +187,12 @@ existing volumes with `<ul>` or `<br>` in abstracts already do.
       on the path); 32 unaffected. Of the 13 divergent posts, `david17a`
       and `locatelli andrea17a` were reviewed individually and restored
       (`c74701e`, labelled lists kept as `<ol style="list-style-type: none;">`
-      with the authors' labels); 11 remain unchanged.
+      with the authors' labels); the other 11 were reviewed one by one and
+      restored (`04f9aa5`), with undefined author macros `\x` and `\R`
+      replaced. All 44 damaged `v65` abstracts are restored. Review showed
+      that hand repairs often placed braces wrongly (`\sqrt{k}T` for
+      `\sqrt{kT}`), so in the fleet pass divergent edits should default to
+      the `.bib` text after review rather than be skipped.
 - [ ] `lib/restore_abstract_braces.rb` with tests
 - [ ] Read-only survey across the 98 candidate volumes
 - [ ] Reviewed, gated restoration across eligible volumes

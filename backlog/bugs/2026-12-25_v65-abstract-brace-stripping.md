@@ -50,7 +50,7 @@ braces may share the same defect.
 - [x] `v65` restored without clobbering hand edits: 31 posts on `gh-pages`
       (`4f27da7`), text-mode markup converted to HTML; `david17a` and
       `locatelli andrea17a` reviewed individually and restored (`c74701e`);
-      11 posts with divergent June 2017 hand edits left unchanged.
+      the remaining 11 reviewed one by one and restored (`04f9aa5`).
 - [x] Restored posts pass `pmlint posts --check` (31 files, 186 checks).
 - [ ] Wider pre-July-2018 fleet handled under [CIP-000E](../../cip/cip000E.md).
 - [ ] `v247` `cohen24b` and `esposito24a` raw list environments (not brace
@@ -114,6 +114,13 @@ hand edits were partial repairs of the same damage (restoring `\text{…}`
 without the authors' grouping, and dropping `\textit`), so both were restored
 from the `.bib` in `c74701e`. `david17a`'s list became an `<ol>` that keeps
 the authors' (a)–(c) labels, and `locatelli andrea17a`'s became a `<ul>`
-with `<em>`. Eleven divergent posts remain unchanged. The malformed
+with `<em>`. The remaining 11 divergent posts were then reviewed one by one:
+each June 2017 edit was a partial brace repair, often with the braces in the
+wrong place (`\sqrt{k}T` for `\sqrt{kT}`, `\sqrt{F}_*/n` for
+`\sqrt{F_*/n}`), so all 11 were restored from the `.bib` in `04f9aa5`. Two
+undefined author macros were replaced: `\x` by `x` in `daniely17a` (as in the
+2017 edit; the `.bib` does not define it) and `\R` by `\mathbb{R}` in
+`diakonikolas17a` (the abstract already uses `\mathbb{R}^d`). All 44 damaged
+`v65` abstracts are now restored. The malformed
 `locatelli andrea17a` authors and id are tracked in
 [2026-12-25_v65-locatelli-author-metadata](2026-12-25_v65-locatelli-author-metadata.md).
