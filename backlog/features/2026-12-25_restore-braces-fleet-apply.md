@@ -82,3 +82,8 @@ as `<em>`.
 `.bib` with `\NP` mapped to `NeuralPower`, keeping the useful part of the
 2017-12-08 edit and restoring the emphasis and percentages.
 [v77 #5](https://github.com/mlresearch/v77/pull/5).
+
+`v77` #5 was merged and checked live: `<em>` and `$68.5%$` render. Next,
+`v78` `kalweit17a`: Neil approved restoring the `.bib` emphasis and
+`$Q$-learning` after the author's 2017-10-20 edit.
+[v78 #7](https://github.com/mlresearch/v78/pull/7).
