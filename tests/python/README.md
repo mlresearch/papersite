@@ -22,6 +22,25 @@ If `proceedings.yaml` itself is unreachable, the whole module is skipped
 `citeproc.yaml` fails to fetch or parse, only that volume's parametrized
 test case fails — the rest still run.
 
+`test_citeproc_yaml_names_are_strings` additionally checks that every
+author/editor `given`, `family`, `prefix` and `suffix` loads as a string.
+An unquoted name such as `No` or `True` is valid YAML but loads as a
+boolean, so it passes the loadability check while being wrong.
+
+### `test_citeproc_template.py`
+
+Unlike the rest of this directory, this test runs offline. It renders
+`assets/bib/citeproc.yaml` from a local `jekyll-theme` checkout against a
+fixture post whose authors are named `No`, `True`, `Null`, `@Off` and so
+on, and whose title contains a control character, then checks every value
+round-trips as the original string. It defaults to `../jekyll-theme` beside
+`papersite`; set `JEKYLL_THEME_DIR` to point elsewhere and `JEKYLL` if the
+`jekyll` on `PATH` is not the one you want:
+
+```bash
+JEKYLL=$HOME/.rbenv/shims/jekyll pytest tests/python/test_citeproc_template.py -v
+```
+
 ## Setup
 
 From the `papersite` repository root (**not** inside `tests/python`):
