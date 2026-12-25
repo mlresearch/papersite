@@ -72,3 +72,7 @@ restoring `ksieniewicz17a` to the `.bib` text:
 [v74 #5](https://github.com/mlresearch/v74/pull/5). The 2017-10-12 edit had
 dropped the broken `\emphrandom subspace`; the `.bib` emphasis is restored
 as `<em>`.
+
+`v74` #5 was merged. Next, `v60` `norinder17a`: Neil approved restoring
+`20%`. A 2017-06-01 YAML escape had left `20\%` on the live page.
+[v60 #2](https://github.com/mlresearch/v60/pull/2).
