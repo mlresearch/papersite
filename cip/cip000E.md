@@ -3,7 +3,7 @@ author: "Neil D. Lawrence"
 created: "2026-12-25"
 id: "000E"
 last_updated: "2026-12-25"
-status: "Proposed"
+status: "In Progress"
 compressed: false
 related_requirements: ["0003", "0005"]
 related_cips: ["000C", "000D"]
@@ -25,8 +25,8 @@ title: "Restore brace-stripped LaTeX in abstracts of volumes built before July 2
 ## Status
 
 - [x] Proposed - Initial idea documented
-- [ ] Accepted - Approved, ready to start work
-- [ ] In Progress - Actively being implemented
+- [x] Accepted - Approved, ready to start work
+- [x] In Progress - Actively being implemented
 - [ ] Implemented - Work complete, awaiting verification
 - [ ] Closed - Verified and complete
 - [ ] Rejected - Will not be implemented (add reason, use superseded_by if replaced)
@@ -88,7 +88,10 @@ For each matched post in an eligible volume, with `legacy` the first-published
 abstract, `current` the abstract on `gh-pages` today, and `modern` the current
 pipeline's `detex_abstract` of the `.bib` (braces kept, paragraphs kept):
 
-- **Unaffected**: `current == modern`. No change.
+- **Unaffected**: `current` equals the render-ready output of section 3.
+  No change.
+- **Markup only**: `current == modern`, but text-mode markup or braces
+  still need converting. Restore.
 - **Unedited damage**: `current == legacy != modern`. Restore.
 - **Edits on the path**: `current` was hand-edited, and
   `d(legacy, current) + d(current, modern) == d(legacy, modern)` under
@@ -115,6 +118,7 @@ outside math delimiters. Before writing, the restorer protects math segments
 | `\begin{enumerate} \item …` | `<ol><li>…</li></ol>` |
 | `\item [(a)] …` (every item labelled) | `<ol style="list-style-type: none;"><li>(a) …</li></ol>` |
 | `\/` | removed |
+| `Lov{á}sz`, `\]{samples}` (grouping or case-protection braces) | removed (`\{`, `\}` kept) |
 
 If any LaTeX command remains outside math after conversion, the post is
 skipped and reported. Undefined macros inside math (for example `\pmo` in
@@ -144,7 +148,9 @@ previews. Add `strip_html` before `normalize_whitespace` there, as
    `--fleet-survey ROOT` mode and a per-volume `-d VOL_DIR [--fix]` mode,
    sharing helpers with `lib/restore_abstract_paragraphs.rb`, plus unit tests
    for the legacy model, the path test, and the HTML conversion.
-3. **Survey**: run read-only across the 98 candidate volumes and record, per
+3. **Survey**: run read-only across the volumes whose `_posts/` were first
+   committed before 2018-07-04 (82; the `r*` reissues carry older post dates
+   but were built from 2021 with the current pipeline) and record, per
    volume, whether an intake `.bib` exists, whether it passes the model
    validation gate, and counts per class.
 4. **Review**: present the survey and decide which volumes proceed; queue
@@ -193,8 +199,23 @@ existing volumes with `<ul>` or `<br>` in abstracts already do.
       that hand repairs often placed braces wrongly (`\sqrt{k}T` for
       `\sqrt{kT}`), so in the fleet pass divergent edits should default to
       the `.bib` text after review rather than be skipped.
-- [ ] `lib/restore_abstract_braces.rb` with tests
-- [ ] Read-only survey across the 98 candidate volumes
+- [x] `lib/restore_abstract_braces.rb` with tests
+      (`test/test_restore_abstract_braces.rb`, 20 tests). Run on `v65` as it
+      stood before the pilot, it reproduces the pilot classification (31
+      unaffected plus the `kale17a` preface, 18 unedited, 13 on the path, 13
+      divergent) and, with the reviewed divergent posts accepted, writes
+      output identical to the pilot for 73 of 76 posts. The other three
+      (`andoni17a`, `chen17b`, `gamarnik17a`) showed literal text-mode braces
+      that the pilot left; brace removal was added to section 3 and they were
+      fixed in `v65` `3731b56`.
+- [x] Read-only survey across the 82 candidate volumes
+      ([report](cip000E/brace-survey-2026-12-25.txt)): 18 eligible, 6 fail
+      the model validation gate (`v29`, `v75`, `v80`, `v81`, `v83`, `v90`;
+      left alone), 58 have no intake `.bib` with abstracts. Eligible volumes
+      hold 45 automatic restorations (44 unedited, 1 on the path), 80
+      divergent posts for review and 1 blocked post (`v54` `wang17e`,
+      `\underline`). The `v65` divergent pair are the pilot's macro
+      replacements, which the survey runs without `--macros`.
 - [ ] Reviewed, gated restoration across eligible volumes
 - [ ] Open Graph `strip_html` in `jekyll-theme`
 

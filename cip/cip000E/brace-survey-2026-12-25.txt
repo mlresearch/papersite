@@ -1,0 +1,105 @@
+=== CIP-000E Fleet Brace Survey (read-only) ===
+Volumes scanned:              334
+Built before 2018-07-04:      82
+  eligible                  18
+  gate_failed               6
+  no_bib_abstracts          58
+Posts in eligible volumes:    unaffected=823 markup=0 unedited=44 on_path=1 divergent=80 blocked=1 model_mismatch=0
+
+Per-volume breakdown:
+  v1     2017-02-22 no_bib_abstracts
+  v2     2017-02-22 no_bib_abstracts
+  v3     2017-02-22 no_bib_abstracts
+  v4     2017-02-22 no_bib_abstracts
+  v5     2017-02-22 no_bib_abstracts
+  v6     2017-02-22 no_bib_abstracts
+  v7     2017-02-22 no_bib_abstracts
+  v8     2017-02-22 no_bib_abstracts
+  v9     2017-02-22 no_bib_abstracts
+  v10    2017-02-22 no_bib_abstracts
+  v11    2017-02-22 no_bib_abstracts
+  v12    2017-02-22 no_bib_abstracts
+  v13    2017-02-22 no_bib_abstracts
+  v14    2017-02-22 no_bib_abstracts
+  v15    2017-02-22 no_bib_abstracts
+  v16    2017-02-22 no_bib_abstracts
+  v17    2017-02-22 no_bib_abstracts
+  v18    2017-02-22 no_bib_abstracts
+  v19    2017-02-22 no_bib_abstracts
+  v20    2017-02-22 no_bib_abstracts
+  v21    2017-02-22 no_bib_abstracts
+  v22    2017-02-22 no_bib_abstracts
+  v23    2017-02-22 no_bib_abstracts
+  v24    2017-02-22 no_bib_abstracts
+  v25    2017-02-22 no_bib_abstracts
+  v26    2017-02-22 no_bib_abstracts
+  v27    2017-02-22 no_bib_abstracts
+  v28    2017-02-24 no_bib_abstracts
+  v29    2017-02-24 gate_failed      unaffected=13 markup=0 unedited=3 on_path=0 divergent=1 blocked=2 model_mismatch=7
+  v30    2017-02-24 no_bib_abstracts
+  v31    2017-02-24 no_bib_abstracts
+  v32    2017-02-24 no_bib_abstracts
+  v33    2017-02-24 no_bib_abstracts
+  v34    2017-02-24 no_bib_abstracts
+  v35    2017-02-24 no_bib_abstracts
+  v36    2017-02-24 no_bib_abstracts
+  v37    2017-02-24 no_bib_abstracts
+  v38    2017-02-25 no_bib_abstracts
+  v39    2017-02-24 no_bib_abstracts
+  v40    2017-02-24 no_bib_abstracts
+  v41    2017-02-24 no_bib_abstracts
+  v42    2017-02-24 no_bib_abstracts
+  v43    2017-02-24 no_bib_abstracts
+  v44    2017-02-24 no_bib_abstracts
+  v45    2017-02-24 no_bib_abstracts
+  v46    2017-02-24 no_bib_abstracts
+  v47    2017-02-24 no_bib_abstracts
+  v48    2017-02-24 no_bib_abstracts
+  v49    2017-02-24 no_bib_abstracts
+  v50    2017-02-24 no_bib_abstracts
+  v51    2017-02-24 no_bib_abstracts
+  v52    2017-02-24 no_bib_abstracts
+  v53    2017-02-24 no_bib_abstracts
+  v54    2017-04-10 eligible         unaffected=134 markup=0 unedited=23 on_path=1 divergent=8 blocked=1 model_mismatch=0
+  v55    2017-03-01 no_bib_abstracts
+  v56    2017-02-24 no_bib_abstracts
+  v57    2017-03-01 no_bib_abstracts
+  v58    2017-08-15 eligible         unaffected=10 markup=0 unedited=2 on_path=0 divergent=0 blocked=0 model_mismatch=0
+  v60    2017-05-31 eligible         unaffected=16 markup=0 unedited=0 on_path=0 divergent=1 blocked=0 model_mismatch=0
+  v62    2017-06-20 eligible         unaffected=24 markup=0 unedited=0 on_path=0 divergent=8 blocked=0 model_mismatch=0
+  v63    2017-02-24 no_bib_abstracts
+  v64    2017-03-01 no_bib_abstracts
+  v65    2017-06-20 eligible         unaffected=73 markup=0 unedited=0 on_path=0 divergent=2 blocked=0 model_mismatch=0
+  v66    2017-09-15 no_bib_abstracts
+  v67    2017-07-04 eligible         unaffected=3 markup=0 unedited=0 on_path=0 divergent=0 blocked=0 model_mismatch=0
+  v68    2017-11-24 eligible         unaffected=26 markup=0 unedited=0 on_path=0 divergent=0 blocked=0 model_mismatch=0
+  v69    2017-10-18 eligible         unaffected=6 markup=0 unedited=0 on_path=0 divergent=0 blocked=0 model_mismatch=0
+  v70    2017-07-17 eligible         unaffected=401 markup=0 unedited=0 on_path=0 divergent=33 blocked=0 model_mismatch=0
+  v71    2018-01-07 eligible         unaffected=7 markup=0 unedited=0 on_path=0 divergent=5 blocked=0 model_mismatch=0
+  v73    2017-09-03 eligible         unaffected=5 markup=0 unedited=0 on_path=0 divergent=0 blocked=0 model_mismatch=0
+  v74    2017-10-11 eligible         unaffected=12 markup=0 unedited=0 on_path=0 divergent=1 blocked=0 model_mismatch=0
+  v75    2018-07-03 gate_failed      unaffected=30 markup=0 unedited=0 on_path=0 divergent=0 blocked=0 model_mismatch=61
+  v76    2017-10-11 eligible         unaffected=14 markup=0 unedited=0 on_path=0 divergent=19 blocked=0 model_mismatch=0
+  v77    2017-11-11 eligible         unaffected=30 markup=0 unedited=10 on_path=0 divergent=1 blocked=0 model_mismatch=0
+  v78    2017-10-18 eligible         unaffected=42 markup=0 unedited=6 on_path=0 divergent=1 blocked=0 model_mismatch=0
+  v79    2017-12-21 eligible         unaffected=5 markup=0 unedited=0 on_path=0 divergent=0 blocked=0 model_mismatch=0
+  v80    2018-07-03 gate_failed      unaffected=448 markup=1 unedited=0 on_path=0 divergent=5 blocked=0 model_mismatch=166
+  v81    2018-01-21 gate_failed      unaffected=16 markup=0 unedited=1 on_path=0 divergent=0 blocked=0 model_mismatch=2
+  v83    2018-04-09 gate_failed      unaffected=16 markup=0 unedited=0 on_path=0 divergent=0 blocked=0 model_mismatch=17
+  v84    2018-03-31 eligible         unaffected=3 markup=0 unedited=0 on_path=0 divergent=0 blocked=0 model_mismatch=0
+  v90    2018-05-16 gate_failed      unaffected=6 markup=0 unedited=0 on_path=0 divergent=0 blocked=0 model_mismatch=2
+  v91    2018-06-07 eligible         unaffected=12 markup=0 unedited=3 on_path=0 divergent=1 blocked=0 model_mismatch=0
+
+Review items in eligible volumes (survey uses no --macros file):
+  v54 divergent: li17a zhang17a stevens17a hu17a belletti17a abbasi-yadkori17a goldfarb17a tang17b
+  v54 blocked wang17e: LaTeX outside math after conversion: \underline
+  v60 divergent: norinder17a
+  v62 divergent: benavoli17a bueno17a cattaneo17a coletti17a cozman17a fink17a krak17a polpitiya17a
+  v65 divergent: daniely17a diakonikolas17a
+  v70 divergent: acharya17a agarwal17a allen-zhu17a arpit17a beygelzimer17a bogunovic17a bolukbasi17a calandriello17a chen17d devlin17a dinh17b futoma17a jiang17a kumar17a lee17b li17c lyu17a munkhdalai17a odena17a palla17a real17a scaman17a shamir17a shen17b shrikumar17a shrivastava17a shyam17a sun17c sun17d suzumura17a xu17a yang17b yen17a
+  v71 divergent: cao18a ki18a ram18a adelsberg18a miller18a
+  v74 divergent: ksieniewicz17a
+  v76 divergent: long17a reeve17a bayeh17a bshouty17a hölzl17a maillard17a gao17a lozin17a ménard17a janardhanan17a balcan17a ok17a ensign17a kotłowski17a kötzing17a mourtada17a feldman17a kabán17a feldman17b
+  v77 divergent: cai17a
+  v78 divergent: kalweit17a
+  v91 divergent: kuleshov18a
