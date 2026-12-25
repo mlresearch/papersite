@@ -82,4 +82,7 @@ belong in `papersite`.
 
 Task created after the citeproc quoting fix exposed the issue, then updated
 once we traced the stranded `\r` bytes to `File.open(..., "rb")` combined
-with `bibtex-ruby`'s `gsub!(/\n\s*/, ' ')` on CRLF `.bib` inputs.
+with `bibtex-ruby`'s `gsub!(/\n\s*/, ' ')` on CRLF `.bib` inputs. Multi-paragraph
+entries in `v58`, `v60`, `v83`, `v98`, `v105`, and `v307` had `\r` cleaned
+during the `CIP-000D` pass; single-paragraph `\r` entries across the 23
+volumes remain ready for `pmlint posts --fix`.

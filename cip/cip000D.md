@@ -3,7 +3,7 @@ author: "Neil D. Lawrence"
 created: "2026-12-25"
 id: "000D"
 last_updated: "2026-12-25"
-status: "In Progress"
+status: "Implemented"
 compressed: false
 related_requirements: ["0003"]
 related_cips: ["0003", "0008", "0009"]
@@ -25,7 +25,7 @@ title: "Preserve paragraph breaks in abstracts across intake, theme rendering, a
 - [x] Proposed
 - [x] Accepted
 - [x] In Progress
-- [ ] Implemented
+- [x] Implemented
 - [ ] Closed
 - [ ] Rejected
 - [ ] Deferred
@@ -260,9 +260,9 @@ therefore use a surgical, zero-clobber restoration tool
 ## Implementation Status
 
 - [x] Phase 1: Intake paragraph folding (`lib/mlresearch.rb` + `test/test_abstract_paragraphs.rb`; CRLF/`check_posts`/`tidy_posts` already in `7fe9429`)
-- [x] Phase 2: `jekyll-theme` `paper_abstract.html`, `citeproc.yaml`, RIS/EndNote, and Open Graph updates (`fix-citeproc-yaml-quoting` branch + `tests/python/test_citeproc_template.py`)
-- [x] Phase 3: Retrospective fleet dry-run survey across volume Git histories (`lib/restore_abstract_paragraphs.rb` + `test/test_restore_abstract_paragraphs.rb`): 334 volumes scanned, 413 multi-paragraph `.bib` entries across 47 volumes — 7 already formatted, 371 Case A unedited, 29 Case C spliced, 6 Case D manual review (`v65`: 3, `v76`: 2, `v247`: 1)
-- [ ] Phase 4: Retrospective fleet apply, manual Case D review, and live verification
+- [x] Phase 2: `jekyll-theme` `paper_abstract.html`, `citeproc.yaml`, RIS/EndNote, and Open Graph updates merged to `master` (`bd6fc9c`, `8fb1fd3`; verified by `tests/python/test_citeproc_template.py`)
+- [x] Phase 3: Retrospective fleet dry-run survey across volume Git histories (`lib/restore_abstract_paragraphs.rb` + `test/test_restore_abstract_paragraphs.rb`): 334 volumes scanned, 413 multi-paragraph `.bib` entries across 47 volumes
+- [x] Phase 4: Retrospective fleet apply and live verification across all 47 affected volumes (`v349` pilot `8f89794` + 46 volumes = 386 multi-paragraph abstracts restored on `gh-pages`; 7 already HTML/paragraph formatted; 4 entries with raw `\begin{enumerate}`/`\begin{itemize}` skipped and recorded under [2026-12-25_v65-abstract-brace-stripping](../backlog/bugs/2026-12-25_v65-abstract-brace-stripping.md))
 
 ## References
 

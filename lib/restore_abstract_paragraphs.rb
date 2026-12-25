@@ -35,6 +35,7 @@ BibTeX.log.level = Logger::FATAL if BibTeX.respond_to?(:log) && BibTeX.log
 module AbstractParagraphRestorer
   FRONTMATTER_RE = /\A(---\s*\n)(.*?\n)(---\s*(?:\n|\z))/m
   ANCHOR_CHARS = 25
+  ANCHOR_FALLBACK_CHARS = 15
 
   Candidate = Struct.new(
     :bib_key, :title, :firstpage, :legacy_flat, :restored, keyword_init: true
@@ -216,6 +217,12 @@ module AbstractParagraphRestorer
     LaTeX.normalize_C(s)
   end
 
+  def strip_braces_copy(str)
+    s = str.dup.force_encoding('UTF-8')
+    LaTeX::Decode::Base.strip_braces(s)
+    s
+  end
+
   def safe_detex(str)
     MLResearch.detex(str)
   rescue StandardError
@@ -283,6 +290,13 @@ module AbstractParagraphRestorer
       )
     end
 
+    if current.match?(/\\begin\{?(?:enumerate|itemize)/)
+      return PostResult.new(
+        post_path: post_path, post_id: fm['id'], bib_key: cand.bib_key,
+        classification: :case_d_review, note: 'contains raw LaTeX list environment'
+      )
+    end
+
     cur_no_cr = current.gsub(/\r ?/, ' ').gsub("\r", '')
     if cur_no_cr.strip == cand.legacy_flat.strip || norm_space(current) == norm_space(cand.legacy_flat)
       return PostResult.new(
@@ -293,11 +307,16 @@ module AbstractParagraphRestorer
 
     spliced, err = splice_paragraph_breaks(current, cand.restored)
     if err
-      # Pre-2018 volumes built with bibtex2yaml.rb also decoded Greek and math
-      # symbols in abstracts (e.g. \alpha -> α, \in -> ∈). Try anchors with
-      # full symbol/Greek decoding while still splicing into +current+ intact.
+      # Pre-2018 volumes built with bibtex2yaml.rb also decoded Greek/math
+      # symbols and sometimes stripped braces in abstracts (e.g. \alpha -> α,
+      # \textsc{Best-Set} -> \textscBest-Set). Try those anchor projections
+      # while still splicing into +current+ intact.
       sym_restored = decode_symbols_and_greek(cand.restored)
       spliced, err = splice_paragraph_breaks(current, sym_restored) if sym_restored != cand.restored
+      if err
+        unbraced = strip_braces_copy(sym_restored)
+        spliced, err = splice_paragraph_breaks(current, unbraced) if unbraced != sym_restored
+      end
     end
     if err.nil?
       PostResult.new(
@@ -321,15 +340,24 @@ module AbstractParagraphRestorer
 
     working = current.gsub(/\r\n?/, "\n").gsub(/[ \t]*\n[ \t]*/, ' ').strip
     (0...(paras.size - 1)).each do |idx|
-      left_tail  = paras[idx][-ANCHOR_CHARS, ANCHOR_CHARS] || paras[idx]
-      right_head = paras[idx + 1][0, ANCHOR_CHARS] || paras[idx + 1]
-      re = /#{Regexp.escape(left_tail)}[ \t]+#{Regexp.escape(right_head)}/
-      matches = working.to_enum(:scan, re).map { Regexp.last_match.begin(0) }
-      if matches.size != 1
-        return [nil, "boundary #{idx + 1} anchor matched #{matches.size} times"]
+      matched_re = nil
+      matched_left = nil
+      matched_right = nil
+      [ANCHOR_CHARS, ANCHOR_FALLBACK_CHARS].each do |win|
+        left_tail  = paras[idx][-win, win] || paras[idx]
+        right_head = paras[idx + 1][0, win] || paras[idx + 1]
+        re = /#{Regexp.escape(left_tail)}(?:[ \t]*\\newline[ \t]+|[ \t]+)#{Regexp.escape(right_head)}/
+        hits = working.to_enum(:scan, re).map { Regexp.last_match.begin(0) }
+        if hits.size == 1
+          matched_re = re
+          matched_left = left_tail
+          matched_right = right_head
+          break
+        end
       end
+      return [nil, "boundary #{idx + 1} anchor did not match uniquely"] unless matched_re
 
-      working = working.sub(re) { "#{left_tail}\n\n#{right_head}" }
+      working = working.sub(matched_re) { "#{matched_left}\n\n#{matched_right}" }
     end
     [working, nil]
   end

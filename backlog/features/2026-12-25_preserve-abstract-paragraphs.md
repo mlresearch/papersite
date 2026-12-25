@@ -1,7 +1,7 @@
 ---
 id: "2026-12-25_preserve-abstract-paragraphs"
 title: "Preserve paragraph breaks in BibTeX abstracts and restore across published volumes"
-status: "In Progress"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-25"
 last_updated: "2026-12-25"
@@ -56,10 +56,12 @@ history. Implementation waits on review and acceptance of CIP-000D.
       unedited restores (Case A), 29 post-edited boundary splices (Case C),
       and only 6 manual-review cases (Case D: 3 in `v65`, 2 in `v76`, 1 in
       `v247`).
-- [ ] Approved retrospective pass applied across affected `gh-pages`
-      volumes (coordinated with
-      [2026-12-25_carriage-returns-in-abstracts](../bugs/2026-12-25_carriage-returns-in-abstracts.md))
-      and verified with `pmlint posts --check --changed`.
+- [x] Approved retrospective pass applied across all 47 affected `gh-pages`
+      volumes (`v349` pilot `8f89794` + 46 remaining volumes = 386 restored
+      multi-paragraph abstracts; 7 already formatted; 4 raw LaTeX list
+      environments skipped and tracked in
+      [2026-12-25_v65-abstract-brace-stripping](../bugs/2026-12-25_v65-abstract-brace-stripping.md))
+      and verified with `check_posts.rb` and live HTML/`citeproc.yaml` checks.
 
 ## Implementation Notes
 
@@ -81,4 +83,9 @@ history. Implementation waits on review and acceptance of CIP-000D.
 ### 2026-12-25
 
 Task created with Proposed status alongside CIP-000D after tracing why only
-two of 30,299 published posts contained paragraph breaks.
+two of 30,299 published posts contained paragraph breaks. Implemented intake
+folding in `lib/mlresearch.rb`, merged `jekyll-theme` rendering/export updates
+(`bd6fc9c`, `8fb1fd3`), piloted on `v349` (`8f89794`), and rolled out
+retrospective restoration across all 46 remaining affected volumes (386
+multi-paragraph abstracts restored in total across 47 volumes). Marked
+Completed.

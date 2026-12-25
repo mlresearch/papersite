@@ -128,4 +128,51 @@ class TestRestoreAbstractParagraphs < Test::Unit::TestCase
       assert_equal(original_d, File.read(post_d))
     end
   end
+
+  def test_newline_command_strip_braces_and_list_guard
+    bib = <<~BIB
+      @InProceedings{nl17a,
+        title = {Newline Marker Paper},
+        author = {Feldman, Vitaly},
+        abstract = {First sentence ends at halfspaces.
+
+          These results lead to tight bounds.}
+      }
+      @InProceedings{br17a,
+        title = {Braces Stripped Paper},
+        author = {Chen, Lijie},
+        abstract = {Understanding of the general \\textsc{Best-Set} problem.
+
+          We further introduce a geometric formulation.}
+      }
+      @InProceedings{enum17a,
+        title = {Enumerate List Paper},
+        author = {Gamarnik, David},
+        abstract = {Structural properties of regression.
+
+          \\begin{enumerate} \\item [(a)] First item. \\end{enumerate}}
+      }
+    BIB
+    cands = AbstractParagraphRestorer.extract_candidates(bib)
+
+    r_nl = AbstractParagraphRestorer.classify_and_restore(
+      cands[0], 'nl17a.md',
+      { 'id' => 'nl17a', 'abstract' => 'First sentence ends at halfspaces. \\newline These results lead to tight bounds.' }
+    )
+    assert_equal(:case_c_spliced, r_nl.classification)
+    assert_equal("First sentence ends at halfspaces.\n\nThese results lead to tight bounds.", r_nl.new_abstract)
+
+    r_br = AbstractParagraphRestorer.classify_and_restore(
+      cands[1], 'br17a.md',
+      { 'id' => 'br17a', 'abstract' => 'Understanding of the general \\textscBest-Set problem. We further introduce a geometric formulation.' }
+    )
+    assert_equal(:case_c_spliced, r_br.classification)
+    assert_equal("Understanding of the general \\textscBest-Set problem.\n\nWe further introduce a geometric formulation.", r_br.new_abstract)
+
+    r_enum = AbstractParagraphRestorer.classify_and_restore(
+      cands[2], 'enum17a.md',
+      { 'id' => 'enum17a', 'abstract' => 'Structural properties of regression. \\beginenumerate \\item [(a)] First item. \\endenumerate' }
+    )
+    assert_equal(:case_d_review, r_enum.classification)
+  end
 end

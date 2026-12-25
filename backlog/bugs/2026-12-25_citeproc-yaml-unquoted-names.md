@@ -67,8 +67,10 @@ malformed BibTeX author field rather than (only) a quoting problem.
       template.
 - [x] Live test `test_citeproc_yaml_names_are_strings` added to
       `tests/python/test_citeproc_yaml.py`.
-- [ ] Theme branch reviewed, merged and pushed; the live test passes for
-      the seven `family: false` volumes after GitHub Pages rebuilds.
+- [x] Theme branch reviewed, merged and pushed (`bd6fc9c`, `8fb1fd3` on
+      `jekyll-theme` `master`); `test_citeproc_yaml_names_are_strings` passes
+      live for all seven `family: false` volumes (`v139`, `v151`, `v162`,
+      `v235`, `v267`, `v306`, `v356`) after GitHub Pages rebuilds.
 - [ ] `r13` author with `family: 1989` investigated in the BibTeX source.
 
 ## Implementation Notes
@@ -98,5 +100,9 @@ malformed BibTeX author field rather than (only) a quoting problem.
 
 ### 2026-12-25
 
-Task created. Theme fix and tests implemented; awaiting review and merge of
-the `jekyll-theme` branch.
+Task created. Theme fix (`bd6fc9c`, `8fb1fd3`) merged and pushed to
+`mlresearch/jekyll-theme` `master`. Triggered GitHub Pages rebuilds on all
+seven `family: false` volumes (`v139`, `v151`, `v162`, `v235`, `v267`, `v306`,
+`v356`) and verified 14/14 live tests pass in `test_citeproc_yaml.py`. Kept
+In Progress pending inspection of the upstream `family: 1989` author entry in
+`r13`.
