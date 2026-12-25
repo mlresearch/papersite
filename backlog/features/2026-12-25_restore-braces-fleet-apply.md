@@ -120,3 +120,12 @@ substituted parentheses. `bueno17a` stays unchanged: the live page
 already shows `MDPIPs`, which is the unwrapped form of `\mbox{MDPIPs}`,
 and the restorer still treats leftover `\mbox` as blocked.
 [v62 #2](https://github.com/mlresearch/v62/pull/2).
+
+`v62` #2 was merged (`26a8866`). `v70`: Neil approved restoring 28 of the 33
+divergent posts to the `.bib` text. Iain Murray's 2017-07-23 formatting
+pass had repaired many braces, but the live pages still showed literal
+`\%`, `\&` and `~`. Five posts stay unchanged because the current text
+is better than the `.bib`: `agarwal17a` (`$T^{0.5}$`), `beygelzimer17a`
+and `li17c` (reconstructed math), `shen17b` (broken `\bf` dropped), and
+`bolukbasi17a` (`$<1\%$` so MathJax does not treat `%` as a comment).
+[v70 #5](https://github.com/mlresearch/v70/pull/5).
