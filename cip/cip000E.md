@@ -3,7 +3,7 @@ author: "Neil D. Lawrence"
 created: "2026-12-25"
 id: "000E"
 last_updated: "2026-12-25"
-status: "Proposed"
+status: "Accepted"
 compressed: false
 related_requirements: ["0003", "0005"]
 related_cips: ["000C", "000D"]
@@ -25,7 +25,7 @@ title: "Restore brace-stripped LaTeX in abstracts of volumes built before July 2
 ## Status
 
 - [x] Proposed - Initial idea documented
-- [ ] Accepted - Approved, ready to start work
+- [x] Accepted - Approved, ready to start work
 - [ ] In Progress - Actively being implemented
 - [ ] Implemented - Work complete, awaiting verification
 - [ ] Closed - Verified and complete
