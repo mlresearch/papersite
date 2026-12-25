@@ -110,3 +110,13 @@ delimiters (`li17a`, `tang17b`), `\ln` (`hu17a`) and `\text{poly}`
 `\underline`. The converter now maps `\underline{x}` to `<u>x</u>`, and
 Neil approved restoring the post:
 [v54 #5](https://github.com/mlresearch/v54/pull/5).
+
+`v54` #5 was merged (`620546f`) and checked live: `<u>fa</u>st` and
+`$n_{tot}$` render. `v62`: Neil approved restoring seven of the eight
+divergent posts to the `.bib` text. The 2017-07-02 edits had dropped
+broken markup (`\mathbbR`, `\emph...`) rather than restoring it.
+`coletti17a` also restores `$\{Bel_B,\sigma\}$`; the 2017 edit had
+substituted parentheses. `bueno17a` stays unchanged: the live page
+already shows `MDPIPs`, which is the unwrapped form of `\mbox{MDPIPs}`,
+and the restorer still treats leftover `\mbox` as blocked.
+[v62 #2](https://github.com/mlresearch/v62/pull/2).
