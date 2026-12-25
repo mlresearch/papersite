@@ -1,7 +1,7 @@
 ---
 id: "2026-12-25_citeproc-yaml-unquoted-names"
 title: "citeproc.yaml renders surnames like 'No' as booleans"
-status: "In Progress"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-25"
 last_updated: "2026-12-25"
@@ -71,7 +71,9 @@ malformed BibTeX author field rather than (only) a quoting problem.
       `jekyll-theme` `master`); `test_citeproc_yaml_names_are_strings` passes
       live for all seven `family: false` volumes (`v139`, `v151`, `v162`,
       `v235`, `v267`, `v306`, `v356`) after GitHub Pages rebuilds.
-- [ ] `r13` author with `family: 1989` investigated in the BibTeX source.
+- [x] `r13` author with `family: 1989` corrected in
+      `_posts/2015-07-12-198915a.md` on `gh-pages` (`e212936`); live test
+      passes after the Pages rebuild.
 
 ## Implementation Notes
 
@@ -103,6 +105,6 @@ malformed BibTeX author field rather than (only) a quoting problem.
 Task created. Theme fix (`bd6fc9c`, `8fb1fd3`) merged and pushed to
 `mlresearch/jekyll-theme` `master`. Triggered GitHub Pages rebuilds on all
 seven `family: false` volumes (`v139`, `v151`, `v162`, `v235`, `v267`, `v306`,
-`v356`) and verified 14/14 live tests pass in `test_citeproc_yaml.py`. Kept
-In Progress pending inspection of the upstream `family: 1989` author entry in
-`r13`.
+`v356`) and verified 14/14 live tests pass in `test_citeproc_yaml.py`. The
+`r13` author entry was then corrected on `gh-pages` (`e212936`) and its live
+test passes, so the task is Completed.

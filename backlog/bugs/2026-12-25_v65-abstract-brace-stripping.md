@@ -1,12 +1,12 @@
 ---
 id: "2026-12-25_v65-abstract-brace-stripping"
 title: "Pre-2018 bibtex2yaml.rb stripped LaTeX braces in v65 (and possibly early volumes) abstracts"
-status: "Proposed"
+status: "In Progress"
 priority: "Medium"
 created: "2026-12-25"
 last_updated: "2026-12-25"
 category: "bugs"
-related_cips: []
+related_cips: ["000E"]
 owner: "Neil Lawrence"
 dependencies: []
 tags:
@@ -46,16 +46,15 @@ braces may share the same defect.
 
 ## Acceptance Criteria
 
-- [ ] Read-only audit across `v65` and other pre-2018 volume repositories
-      (`v1`–`v85`) comparing `_posts/*.md` abstracts against intake `.bib`
-      files in Git history to list all volumes and entries affected by
-      `strip_braces` corruption.
-- [ ] Surgical restoration plan (or script) that repairs stripped LaTeX command
-      and math braces from the intake `.bib` without clobbering subsequent
-      `gh-pages` edits, plus handling for raw `\begin{enumerate}` /
-      `\begin{itemize}` environments in `v65` (`david17a`, `polyanskiy17a`) and
-      `v247` (`cohen24b`, `esposito24a`).
-- [ ] Restored posts pass `pmlint posts --check`.
+- [x] Read-only audit of `v65` against `colt2017.bib`.
+- [x] `v65` restored without clobbering hand edits: 31 posts on `gh-pages`
+      (`4f27da7`), text-mode markup converted to HTML; `david17a` and
+      `locatelli andrea17a` reviewed individually and restored (`c74701e`);
+      the remaining 11 reviewed one by one and restored (`04f9aa5`).
+- [x] Restored posts pass `pmlint posts --check` (31 files, 186 checks).
+- [ ] Wider pre-July-2018 fleet handled under [CIP-000E](../../cip/cip000E.md).
+- [ ] `v247` `cohen24b` and `esposito24a` raw list environments (not brace
+      damage; built with the current pipeline) converted or reviewed.
 
 ## Implementation Notes
 
@@ -82,3 +81,46 @@ braces may share the same defect.
 Task created with Proposed status after `CIP-000D` Case D inspection of `v65`
 (`david17a`, `polyanskiy17a`) uncovered `strip_braces` damage across `v65`
 abstracts.
+
+Read-only audit of `v65` against `colt2017.bib` (intake commit `3ffd87a`):
+
+- Cause confirmed: before `a8eb26d` (2018-07-04) `mlresearch.rb` ran the full
+  `detex` on abstracts (Symbols, Greek, `strip_braces`). Any volume built
+  before that date is at risk, not only `v65`.
+- The 2017 pipeline model reproduces all 76 posts as first published at
+  `3ffd87a` (75 exactly, 1 differing only in a non-breaking space).
+- On the current `gh-pages`: 32 posts already match the current pipeline (no
+  braces to lose), 18 are unedited and damaged, and 26 were hand-edited by
+  `kamalika11` on 2017-06-21/22, partly restoring braces by hand.
+- Of the 26 hand-edited posts, 13 lie exactly on the shortest edit path from
+  the 2017 output to the current pipeline output, so restoring from the
+  `.bib` keeps every hand edit. The other 13 diverge: some are imperfect
+  brace restorations where the `.bib` is authoritative (for example
+  `\sqrt{L_⋆}K` where the `.bib` has `\sqrt{L_\star K \ln N}`), and some are
+  deliberate removals of markup that does not render (`\emph`, `\textit`,
+  undefined author macros `\x{}` and `\R`).
+- `\begin{enumerate}`/`\begin{itemize}` occur in `david17a`, `polyanskiy17a`
+  and `locatelli andrea17a`; restored from the `.bib` they still render as
+  literal text.
+
+Decisions: leave the 13 divergent hand-edited posts unchanged; convert
+text-mode markup to HTML; pilot on `v65` and handle the wider fleet in
+CIP-000E. Restored 31 posts in `4f27da7` (18 unedited, 13 hand-edited on the
+edit path to the `.bib` text). The 2017 model, path test and HTML conversion
+are described in CIP-000E.
+
+Reviewed `david17a` and `locatelli andrea17a` individually. Both June 2017
+hand edits were partial repairs of the same damage (restoring `\text{…}`
+without the authors' grouping, and dropping `\textit`), so both were restored
+from the `.bib` in `c74701e`. `david17a`'s list became an `<ol>` that keeps
+the authors' (a)–(c) labels, and `locatelli andrea17a`'s became a `<ul>`
+with `<em>`. The remaining 11 divergent posts were then reviewed one by one:
+each June 2017 edit was a partial brace repair, often with the braces in the
+wrong place (`\sqrt{k}T` for `\sqrt{kT}`, `\sqrt{F}_*/n` for
+`\sqrt{F_*/n}`), so all 11 were restored from the `.bib` in `04f9aa5`. Two
+undefined author macros were replaced: `\x` by `x` in `daniely17a` (as in the
+2017 edit; the `.bib` does not define it) and `\R` by `\mathbb{R}` in
+`diakonikolas17a` (the abstract already uses `\mathbb{R}^d`). All 44 damaged
+`v65` abstracts are now restored. The malformed
+`locatelli andrea17a` authors and id are tracked in
+[2026-12-25_v65-locatelli-author-metadata](2026-12-25_v65-locatelli-author-metadata.md).
