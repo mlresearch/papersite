@@ -83,6 +83,24 @@ module MLResearch
     end.sort_by { |ed| [ed['family'].to_s.downcase, ed['given'].to_s.downcase] }
   end
 
+  PARAGRAPH_BREAK_RE = /(?<!\\)\\par(?:\{\}|(?![a-zA-Z]))|\n(?:[ \t]*\n)+/
+  PROSE_PARAGRAPH_FIELDS = %w[abstract note].freeze
+
+  # Fold single line wraps to spaces while preserving paragraph breaks
+  # (blank lines or \par) as "\n\n".
+  def self.fold_paragraphs(text)
+    s = text.to_s.gsub(/\r\n?/, "\n")
+    s.split(PARAGRAPH_BREAK_RE).map do |para|
+      para.gsub(/\n\s*/, ' ').gsub(/\A[ \t]+|[ \t]+\z/, '')
+    end.reject(&:empty?).join("\n\n")
+  end
+
+  # Fold all line breaks and following indentation to a single space, matching
+  # bibtex-ruby's default strip: true lexer behavior on LF inputs.
+  def self.fold_line_wraps(text)
+    text.to_s.gsub(/\r\n?/, "\n").gsub(/\n\s*/, ' ')
+  end
+
   def self.detex(string_in)
     # Returning up to second end character is to deal with new line
     string = string_in.dup
@@ -90,6 +108,7 @@ module MLResearch
     return string unless string.respond_to?(:to_s)
     string = string.is_a?(String) ? string.dup : string.to_s
     string.force_encoding("utf-8")
+    string = fold_line_wraps(string)
     LaTeX::Decode::Base.normalize(string)
     LaTeX::Decode::Accents.decode!(string)
     LaTeX::Decode::Diacritics.decode!(string)
@@ -116,7 +135,8 @@ module MLResearch
       raise "ERROR: Abstract contains Unicode characters#{key_info}: #{unicode_chars.uniq.join(', ')}. Please replace these with LaTeX commands."
     end
     
-    # First normalize and decode basic LaTeX elements
+    # First normalize paragraphs and decode basic LaTeX elements
+    string = fold_paragraphs(string)
     LaTeX::Decode::Base.normalize(string)
     LaTeX::Decode::Accents.decode!(string)
     LaTeX::Decode::Diacritics.decode!(string)
@@ -134,6 +154,7 @@ module MLResearch
     return string unless string.respond_to?(:to_s)
     string = string.is_a?(String) ? string.dup : string.to_s
     string.force_encoding("utf-8")
+    string = fold_line_wraps(string)
     LaTeX::Decode::Base.normalize(string)
     LaTeX::Decode::Accents.decode!(string)
     LaTeX::Decode::Diacritics.decode!(string)
@@ -155,6 +176,11 @@ module MLResearch
     # +errhandler+:: +Proc+ object that takes a pipe object as first and only param (may be nil)
     
     ha = obj.to_hash(:quotes=>'').stringify_keys!()
+    ha.each do |k, v|
+      next unless v.is_a?(String)
+
+      ha[k] = PROSE_PARAGRAPH_FIELDS.include?(k) ? fold_paragraphs(v) : fold_line_wraps(v)
+    end
     ha['layout'] = ha['bibtex_type'].to_s
     ha.tap { |hs| hs.delete('bibtex_type') }
     ha['series'] = "Proceedings of Machine Learning Research"
@@ -378,7 +404,7 @@ module MLResearch
 
     BibTeXKeys.assert_valid_keys!(contents)
 
-    bib = BibTeX.parse(contents)
+    bib = BibTeX.parse(contents, strip: false)
     parsed_keys = (bib['@inproceedings'] || []).map { |obj| obj.key.to_s }
     dropped = BibTeXKeys.dropped_keys(contents, parsed_keys)
     unless dropped.empty?
@@ -563,7 +589,7 @@ module MLResearch
     file = File.open(bibfile, "rb")
     contents = file.read.gsub(/\r\n?/, "\n")
     reponame = volume_type[0].downcase + volume_no.to_s
-    bib = BibTeX.parse(contents)
+    bib = BibTeX.parse(contents, strip: false)
     obj = bib['@proceedings'][0]
     obj.replace(bib.q('@string'))
     obj.join

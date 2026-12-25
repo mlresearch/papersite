@@ -5,6 +5,8 @@ require_relative 'test_bibtex_cleaner'
 require_relative 'test_bibtex_keys'
 require_relative 'test_tidy_bib_unicode'
 require_relative 'test_fill_bibtex_author'
+require_relative 'test_abstract_paragraphs'
+require_relative 'test_restore_abstract_paragraphs'
 
 # Run the test suite
 Test::Unit::AutoRunner.run

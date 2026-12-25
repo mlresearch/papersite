@@ -103,3 +103,36 @@ def test_citeproc_yaml_is_loadable(entry: dict[str, Any]) -> None:
         f"{yaml_url} should parse to a list of paper entries, "
         f"got {type(papers).__name__}"
     )
+
+
+NAME_FIELDS = ("given", "family", "prefix", "suffix")
+
+
+@pytest.mark.parametrize(
+    "entry",
+    PROCEEDINGS_ENTRIES,
+    ids=[_volume_test_id(entry) for entry in PROCEEDINGS_ENTRIES],
+)
+def test_citeproc_yaml_names_are_strings(entry: dict[str, Any]) -> None:
+    """Author/editor name parts must parse as strings.
+
+    An unquoted name such as ``No`` or ``True`` loads as a boolean under
+    YAML 1.1, so ``family: No`` is valid YAML but the wrong value.
+    """
+    yaml_url = entry.get("yaml")
+    assert yaml_url, f"proceedings.yaml entry for {entry.get('volume')} has no 'yaml' key: {entry}"
+
+    try:
+        papers = yaml.safe_load(_fetch_text(yaml_url))
+    except (urllib.error.URLError, OSError, yaml.YAMLError) as exc:
+        pytest.skip(f"{yaml_url} not loadable; covered by test_citeproc_yaml_is_loadable: {exc}")
+
+    bad = []
+    for paper in papers or []:
+        for role in ("author", "editor"):
+            for person in paper.get(role) or []:
+                for field in NAME_FIELDS:
+                    value = person.get(field)
+                    if value is not None and not isinstance(value, str):
+                        bad.append(f"{paper.get('id')} {role}.{field}={value!r}")
+    assert not bad, f"{yaml_url} has non-string name parts:\n" + "\n".join(bad)
