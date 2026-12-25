@@ -76,3 +76,9 @@ as `<em>`.
 `v74` #5 was merged. Next, `v60` `norinder17a`: Neil approved restoring
 `20%`. A 2017-06-01 YAML escape had left `20\%` on the live page.
 [v60 #2](https://github.com/mlresearch/v60/pull/2).
+
+
+`v60` #2 was merged. Next, `v77` `cai17a`: Neil approved restoring from the
+`.bib` with `\NP` mapped to `NeuralPower`, keeping the useful part of the
+2017-12-08 edit and restoring the emphasis and percentages.
+[v77 #5](https://github.com/mlresearch/v77/pull/5).
