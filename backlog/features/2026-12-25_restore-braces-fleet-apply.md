@@ -87,3 +87,9 @@ as `<em>`.
 `v78` `kalweit17a`: Neil approved restoring the `.bib` emphasis and
 `$Q$-learning` after the author's 2017-10-20 edit.
 [v78 #7](https://github.com/mlresearch/v78/pull/7).
+
+`v78` #7 was merged and checked live. Next, `v91` `kuleshov18a`: Neil
+approved restoring the `.bib` text. The 2018 reconstruction had left a
+broken quotation, changed `\mathrm{R}` to `\mathbb{R}`, dropped
+`\text{MLR}`, and changed estimator to estimators.
+[v91 #4](https://github.com/mlresearch/v91/pull/4).
