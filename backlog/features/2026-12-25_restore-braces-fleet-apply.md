@@ -62,3 +62,17 @@ LaTeX command or brace left outside math and `check_posts.rb` passing:
 
 Next: review the 80 divergent posts volume by volume, and `v54` `wang17e`
 (blocked on `\underline`).
+
+The five automatic-restoration PRs were merged (`v54` 475cb5a, `v58` cef4ff4,
+`v77` 989067b, `v78` b10519e, `v91` a95abb5). Spot-checked `v54` `zhou17a`
+live: `$\log_{\sqrt{c}}n$` renders.
+
+Started divergent review with the smallest volume, `v74`. Neil approved
+restoring `ksieniewicz17a` to the `.bib` text:
+[v74 #5](https://github.com/mlresearch/v74/pull/5). The 2017-10-12 edit had
+dropped the broken `\emphrandom subspace`; the `.bib` emphasis is restored
+as `<em>`.
+
+`v74` #5 was merged. Next, `v60` `norinder17a`: Neil approved restoring
+`20%`. A 2017-06-01 YAML escape had left `20\%` on the live page.
+[v60 #2](https://github.com/mlresearch/v60/pull/2).
