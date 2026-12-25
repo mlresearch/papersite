@@ -136,3 +136,22 @@ non-breaking space, and `xu17a` shows `<strong>`. The five left posts
 are unchanged, including `agarwal17a` `$T^{0.5}$` and `bolukbasi17a`
 `$<1\%$`. `v62` spot-checks: `coletti17a` shows `$\{Bel_B,\sigma\}$` and
 `bueno17a` still shows `MDPIPs`.
+
+`v76`: Neil approved restoring 14 of the 19 divergent posts to the `.bib`
+text. The 2017-10-13/14 edits had left `<i>`, straight quotes, `--` and
+`~`, and four abstracts still used `<br><br>` instead of the `.bib`
+paragraph breaks. Five posts stay unchanged: `long17a` (restore would
+glue `\]bound`), `bayeh17a` (restore would glue `dimensionand`),
+`ménard17a` (current `$\text{kl-UCB}^{++}$` repairs the `.bib`
+`kl-UC$\text{B}^{++}$`), `maillard17a` (leftover `\texttt`) and `ok17a`
+(leftover `\sf`).
+[v76 #5](https://github.com/mlresearch/v76/pull/5).
+
+`v76` #5 was merged (`b23f166`) and checked live: `reeve17a` shows
+`<em>reach</em>`, `bshouty17a` shows three paragraphs and `$\{0,1\}$`,
+`mourtada17a` shows curly quotes and `<em>specialist</em>`. The five
+left posts are unchanged, including `long17a` `$$ \ldots $$ bound`,
+`bayeh17a` `teaching dimension and`, and `ménard17a`
+`$\text{kl-UCB}^{++}$`. That completes the divergent review of every
+eligible volume. Remaining apply-task leftovers are Open Graph
+`strip_html` and the `v247` list environments.
