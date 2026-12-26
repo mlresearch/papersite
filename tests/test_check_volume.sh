@@ -30,7 +30,8 @@
 #   fixtures/sections_missing/  — Synthetic: sectioned volume, paper missing section=
 #   fixtures/literal_braces/  — Synthetic: valid \{ \} literal braces; must pass
 #   fixtures/clean_volume/    — Synthetic: all checks should pass
-#                               (includes legitimate UTF-8 punctuation)#
+#                               (includes legitimate UTF-8 punctuation)
+#   fixtures/abstract_grouping_ok/ — Synthetic: accent commands convert without leftover braces
 # Usage:
 #   cd ~/mlresearch/papersite
 #   bash tests/test_check_volume.sh
@@ -308,6 +309,13 @@ OUT=$(run_checker 889 "$FIXTURES/literal_braces")
 # only over-escaped conversion artifacts (\\textit\{...\}, ^\{-1\}) are errors.
 assert_no_error "literal-braces: not flagged"   "$OUT" "should be unescaped"
 assert_exit_pass "literal-braces exits zero"    "$FIXTURES/literal_braces" 889
+
+# ---------------------------------------------------------------------------
+section "abstract_grouping_ok — accent commands convert without leftover braces"
+# ---------------------------------------------------------------------------
+OUT=$(run_checker 999 "$FIXTURES/abstract_grouping_ok")
+assert_no_error "grouping-ok: no leftover braces" "$OUT" "leftover TeX grouping"
+assert_exit_pass "grouping-ok exits zero" "$FIXTURES/abstract_grouping_ok" 999
 
 # ---------------------------------------------------------------------------
 section "double_braced_pages — pages = {{4-24}} must be flagged"

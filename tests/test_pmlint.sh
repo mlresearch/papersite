@@ -82,6 +82,26 @@ AFTER=$(checksum_tree "$TMP/v999")
 assert_eq "pmlint --check does not touch tree" "$BEFORE" "$AFTER"
 rm -rf "$TMP"
 
+# --- volume CI installs Ruby only: intake check must load latex-decode ---
+TMP=$(mktemp -d)
+GEMTMP=$(mktemp -d)
+cp -R "$FIXTURES/clean_volume" "$TMP/v999"
+set +e
+(cd "$TMP/v999" && GEM_HOME="$GEMTMP" GEM_PATH="$GEMTMP" "$PMLINT" --check) >/tmp/pmlint_nogems_out.txt 2>&1
+rc=$?
+set -e
+assert_eq "pmlint --check with Ruby-only gems exit" "$rc" "0"
+if grep -q "cannot load such file -- latex/decode" /tmp/pmlint_nogems_out.txt; then
+  FAIL=$((FAIL + 1))
+  ERRORS+=("FAIL [Ruby-only pmlint --check missed latex-decode]")
+  echo "  ✗ FAIL: Ruby-only pmlint --check missed latex-decode"
+  if [[ -n "$VERBOSE" ]]; then cat /tmp/pmlint_nogems_out.txt; fi
+else
+  PASS=$((PASS + 1))
+  if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: Ruby-only pmlint --check installs latex-decode"; fi
+fi
+rm -rf "$TMP" "$GEMTMP"
+
 # --- rerelease id r0 inferred from directory name ---
 TMP=$(mktemp -d)
 cp -R "$FIXTURES/clean_volume" "$TMP/r0"

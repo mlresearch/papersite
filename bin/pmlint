@@ -538,6 +538,14 @@ BIB_PATH="$(find_bib "$VOL_DIR" "$BIBFILE")"
 BIB_BASE="$(basename "$BIB_PATH")"
 echo "  bib:       $BIB_PATH"
 
+# check_volume converts .bib abstracts through detex_abstract, which needs
+# latex-decode. Volume CI installs Ruby only; bibtex-ruby is not present, so
+# the gem is not pulled in as a dependency.
+if ! ruby -e 'require "latex/decode"' >/dev/null 2>&1; then
+  section "Setup: install latex-decode"
+  gem install latex-decode -v '~> 0.4' --no-document
+fi
+
 set +e
 
 if [[ "$MODE" == "fix" ]]; then

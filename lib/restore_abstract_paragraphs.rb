@@ -208,6 +208,7 @@ module AbstractParagraphRestorer
     LaTeX::Decode::Diacritics.decode!(s)
     LaTeX::Decode::Punctuation.decode!(s)
     LaTeX.normalize_C(s)
+    AbstractGroupingBraces.unwrap(s)
   end
 
   def decode_symbols_and_greek(str)
