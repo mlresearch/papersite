@@ -27,7 +27,7 @@ assert_error() {
   local test_name="$1" output="$2" pattern="$3"
   if echo "$output" | grep -qF "$pattern"; then
     PASS=$((PASS + 1))
-    [[ -n "$VERBOSE" ]] && echo "  ✓ PASS: $test_name"
+    if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: $test_name"; fi
   else
     FAIL=$((FAIL + 1))
     ERRORS+=("FAIL [$test_name]: expected to find '${pattern}'")
@@ -40,7 +40,7 @@ assert_exit_fail() {
   local test_name="$1" status="$2"
   if [[ "$status" -ne 0 ]]; then
     PASS=$((PASS + 1))
-    [[ -n "$VERBOSE" ]] && echo "  ✓ PASS: $test_name (correctly exits non-zero)"
+    if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: $test_name (correctly exits non-zero)"; fi
   else
     FAIL=$((FAIL + 1))
     ERRORS+=("FAIL [$test_name]: expected non-zero exit but got 0")
@@ -52,7 +52,7 @@ assert_exit_pass_check() {
   local test_name="$1" status="$2"
   if [[ "$status" -eq 0 ]]; then
     PASS=$((PASS + 1))
-    [[ -n "$VERBOSE" ]] && echo "  ✓ PASS: $test_name"
+    if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: $test_name"; fi
   else
     FAIL=$((FAIL + 1))
     ERRORS+=("FAIL [$test_name]: expected zero exit but got ${status}")
@@ -85,7 +85,7 @@ if [[ -d "$TMP/_posts" ]]; then
   echo "  ✗ FAIL: v328 must not write _posts"
 else
   PASS=$((PASS + 1))
-  [[ -n "$VERBOSE" ]] && echo "  ✓ PASS: v328 did not write _posts"
+  if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: v328 did not write _posts"; fi
 fi
 
 echo
