@@ -2,7 +2,7 @@
 author: "Neil D. Lawrence"
 created: "2026-12-25"
 id: "000E"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 status: "In Progress"
 compressed: false
 related_requirements: ["0003", "0005"]
@@ -141,6 +141,15 @@ is committed separately on `gh-pages` with a message that names the intake
 previews. Add `strip_html` before `normalize_whitespace` there, as
 `paper_twitter_meta.html` already does via `markdownify | strip_html`.
 
+BibTeX exports (`_includes/bibtex_entry` and volume `bibliography.bib`)
+dumped the published `abstract` unchanged, so restored HTML also appeared
+in BibTeX. Convert the known tags back to LaTeX for BibTeX only:
+`<em>` to `\emph`, `<i>` to `\textit`, `<strong>` to `\textbf`,
+small-caps `<span>` to `\textsc`, `<u>` to `\underline`, and
+`<ul>`/`<ol>`/`<li>` to `itemize`/`enumerate`/`\item`. Leave math
+alone, and leave RIS, EndNote, HTML and `citeproc.yaml` on the published
+abstract.
+
 ## Implementation Plan
 
 1. **Pilot (`v65`)**: done ahead of acceptance as a proof of method; see
@@ -158,7 +167,8 @@ previews. Add `strip_html` before `normalize_whitespace` there, as
    divergent posts for manual review.
 5. **Apply**: restore eligible volumes in batches, run `pmlint posts --check`,
    push, and spot-check rendered pages after Pages rebuilds.
-6. **Theme**: add `strip_html` to the Open Graph description.
+6. **Theme**: add `strip_html` to the Open Graph description, and convert
+   restored HTML back to LaTeX in BibTeX exports.
 
 ## Backward Compatibility
 
@@ -166,8 +176,9 @@ Only `abstract` values change, and only where the published text is the
 damaged 2017 output or a hand edit that the `.bib` text subsumes. Restored
 abstracts use LaTeX commands (`\beta`) rather than the Unicode that the 2017
 pipeline produced (`β`) inside math; MathJax renders both. Abstracts that
-gain HTML markup carry it into `citeproc.yaml` and BibTeX exports, as
-existing volumes with `<ul>` or `<br>` in abstracts already do.
+gain HTML markup still carry it into `citeproc.yaml`, RIS and EndNote, as
+existing volumes with `<ul>` or `<br>` in abstracts already do. BibTeX
+exports rewrite the known tags back to LaTeX.
 
 ## Testing Strategy
 
@@ -217,8 +228,20 @@ existing volumes with `<ul>` or `<br>` in abstracts already do.
       divergent posts for review and 1 blocked post (`v54` `wang17e`,
       `\underline`). The `v65` divergent pair are the pilot's macro
       replacements, which the survey runs without `--macros`.
-- [ ] Reviewed, gated restoration across eligible volumes
-- [ ] Open Graph `strip_html` in `jekyll-theme`
+- [x] Reviewed, gated restoration across eligible volumes. Automatic
+      restorations and divergent reviews landed as one PR per volume.
+      Posts whose current text was better than the `.bib` were left
+      unchanged (`v71` ligature repairs, eight `v54` posts, `v62`
+      `bueno17a`, five `v70` posts, five `v76` posts). After theme
+      rebuilds, live BibTeX on `v54`, `v65`, `v70` and `v76` has LaTeX
+      (`\emph`, `\textbf`, `\textsc`, `\underline`, `\textit`, lists)
+      rather than HTML, and `og:description` is plain text.
+- [x] Open Graph `strip_html` in `jekyll-theme`
+      ([#2](https://github.com/mlresearch/jekyll-theme/pull/2), `3891bd5`).
+- [x] BibTeX HTML-to-LaTeX conversion in `jekyll-theme`
+      ([#3](https://github.com/mlresearch/jekyll-theme/pull/3), `6c77f13`).
+- [ ] `v247` `cohen24b` and `esposito24a` list environments
+      ([v247 #14](https://github.com/mlresearch/v247/pull/14)).
 
 ## References
 

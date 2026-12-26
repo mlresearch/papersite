@@ -4,7 +4,7 @@ title: "Apply reviewed brace restoration across eligible volumes"
 status: "In Progress"
 priority: "Medium"
 created: "2026-12-25"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 category: "features"
 related_cips: ["000E"]
 owner: "Neil Lawrence"
@@ -27,11 +27,11 @@ Using the survey, decide which volumes proceed, review the divergent posts (defa
 
 ## Acceptance Criteria
 
-- [ ] Neil approves the list of volumes to proceed
-- [ ] Divergent posts are reviewed and each is restored or deliberately left, with the decision recorded
-- [ ] Each volume is one commit on `gh-pages`, naming the `.bib` and counts per class
-- [ ] `pmlint posts --check` passes on every changed post
-- [ ] After each Pages rebuild, spot-checked pages show no LaTeX commands outside maths
+- [x] Neil approves the list of volumes to proceed
+- [x] Divergent posts are reviewed and each is restored or deliberately left, with the decision recorded
+- [x] Each volume is one commit on `gh-pages`, naming the `.bib` and counts per class
+- [x] `pmlint posts --check` passes on every changed post
+- [x] After each Pages rebuild, spot-checked pages show no LaTeX commands outside maths
 - [ ] `v247` `cohen24b` and `esposito24a` list environments handled (tracked in the `v65` bug task)
 
 ## Implementation Notes
@@ -155,3 +155,18 @@ left posts are unchanged, including `long17a` `$$ \ldots $$ bound`,
 `$\text{kl-UCB}^{++}$`. That completes the divergent review of every
 eligible volume. Remaining apply-task leftovers are Open Graph
 `strip_html` and the `v247` list environments.
+
+### 2026-12-26
+
+Open Graph `strip_html` merged in
+[jekyll-theme #2](https://github.com/mlresearch/jekyll-theme/pull/2).
+BibTeX exports now convert restored HTML back to LaTeX in
+[jekyll-theme #3](https://github.com/mlresearch/jekyll-theme/pull/3).
+After Pages rebuilds of the restored volumes, live checks passed:
+`v65/blum17a` BibTeX has `\emph{weak dependence}` and plain-text OG;
+`v65/chen17a` has `\textsc{Best-Set}`; `v65/cherapanamjeri17a` has
+`\textbf{OR-PCA}`; `v65/locatelli17a` and `v65/david17a` have
+`itemize`/`enumerate`; `v54/wang17e` has `\underline`; `v70/xu17a` has
+`\textbf`; `v76/long17a` has `\textit{standard model}`.
+[v247 #14](https://github.com/mlresearch/v247/pull/14) converts the
+remaining list environments in `cohen24b` and `esposito24a`.

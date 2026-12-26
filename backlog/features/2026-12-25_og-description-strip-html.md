@@ -1,10 +1,10 @@
 ---
 id: "2026-12-25_og-description-strip-html"
 title: "Strip HTML from Open Graph description in jekyll-theme"
-status: "Ready"
+status: "Completed"
 priority: "Low"
 created: "2026-12-25"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 category: "features"
 related_cips: ["000E"]
 owner: "Neil Lawrence"
@@ -26,9 +26,9 @@ tags:
 
 ## Acceptance Criteria
 
-- [ ] `paper_open_graph_meta.html` strips HTML from the description
-- [ ] A page whose abstract contains `<em>` or `<ul>` shows plain text in `og:description` after the theme change
-- [ ] Change merged in `mlresearch/jekyll-theme` before the fleet apply task starts
+- [x] `paper_open_graph_meta.html` strips HTML from the description
+- [x] A page whose abstract contains `<em>` or `<ul>` shows plain text in `og:description` after the theme change
+- [x] Change merged in `mlresearch/jekyll-theme`
 
 ## Implementation Notes
 
@@ -44,3 +44,12 @@ The theme change is in a different repository (`mlresearch/jekyll-theme`), so th
 ### 2026-12-25
 
 Task created with Ready status when CIP-000E was accepted.
+
+### 2026-12-26
+
+Theme change merged after the fleet restorations, in
+[jekyll-theme #2](https://github.com/mlresearch/jekyll-theme/pull/2)
+(`3891bd5`). The include now uses
+`strip_html | normalize_whitespace | truncate: 200`. After Pages rebuilds,
+live `og:description` on `v65/blum17a`, `v65/locatelli17a` and
+`v65/chen17a` is plain text.
