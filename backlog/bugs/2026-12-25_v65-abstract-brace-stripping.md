@@ -4,7 +4,7 @@ title: "Pre-2018 bibtex2yaml.rb stripped LaTeX braces in v65 (and possibly early
 status: "In Progress"
 priority: "Medium"
 created: "2026-12-25"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 category: "bugs"
 related_cips: ["000E"]
 owner: "Neil Lawrence"
@@ -52,7 +52,7 @@ braces may share the same defect.
       `locatelli andrea17a` reviewed individually and restored (`c74701e`);
       the remaining 11 reviewed one by one and restored (`04f9aa5`).
 - [x] Restored posts pass `pmlint posts --check` (31 files, 186 checks).
-- [ ] Wider pre-July-2018 fleet handled under [CIP-000E](../../cip/cip000E.md).
+- [x] Wider pre-July-2018 fleet handled under [CIP-000E](../../cip/cip000E.md).
 - [ ] `v247` `cohen24b` and `esposito24a` raw list environments (not brace
       damage; built with the current pipeline) converted or reviewed.
 
@@ -129,3 +129,10 @@ Testing `lib/restore_abstract_braces.rb` against the live pages showed that
 `andoni17a` (`Lov{á}sz`), `chen17b` (`\]{samples}`) and `gamarnik17a`
 (`Cand{è}s`) kept BibTeX grouping braces outside math, which showed
 literally. Fixed with the tool in `v65` `3731b56` and verified live.
+
+### 2026-12-26
+
+The pre-July-2018 fleet restoration is recorded in CIP-000E. The two
+`v247` list abstracts are converted to HTML in
+[v247 #14](https://github.com/mlresearch/v247/pull/14): `cohen24b` uses
+`<em>` and `<ul>`, and `esposito24a` uses `<ol>`.
