@@ -74,7 +74,7 @@ fi
 rm -rf "$TMP"
 
 # --- soak-learned pass fixtures (LaTeX fold, placeholders, legacy URLs, mononym, special letters, currency \$, von particles) ---
-for fix in posts_title_fold posts_software_placeholder posts_mononym_ok posts_special_letters posts_currency_dollars posts_von_particle posts_mojibake_ok; do
+for fix in posts_title_fold posts_software_placeholder posts_mononym_ok posts_special_letters posts_currency_dollars posts_von_particle posts_mojibake_ok posts_abstract_grouping_ok; do
   TMP=$(mktemp -d)
   cp -R "$FIXTURES/$fix" "$TMP/vol"
   set +e
@@ -120,7 +120,8 @@ for pair in \
   "posts_name_commands:raw LaTeX in author" \
   "posts_mojibake:UTF-8 read as Latin-1" \
   "posts_mojibake:U+FFFD replacement character" \
-  "posts_mojibake:author #1 family: dotless i with combining accent"
+  "posts_mojibake:author #1 family: dotless i with combining accent" \
+  "posts_abstract_grouping_braces:leftover TeX grouping brace"
 do
   fix="${pair%%:*}"
   needle="${pair#*:}"

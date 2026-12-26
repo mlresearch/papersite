@@ -22,6 +22,7 @@ require 'fileutils'
 require 'pandoc-ruby'
 require_relative 'bibtex_keys'
 require_relative 'yaml_date_anchors'
+require_relative 'abstract_grouping_braces'
 
 
 PandocRuby.pandoc_path = '/usr/local/bin/pandoc'
@@ -143,10 +144,10 @@ module MLResearch
     LaTeX::Decode::Punctuation.decode!(string)
     #LaTeX::Decode::Symbols.decode!(string)
     #LaTeX::Decode::Greek.decode!(string)
-    # Don't remove brackets as it messes up maths.
-    
+    # Don't strip every brace: math such as $x^{2}$ must survive. CIP-000F
+    # unwraps leftover grouping braces outside math after accent decode.
     LaTeX.normalize_C(string)
-    # Need to deal with different encodings. Map to utf-8
+    AbstractGroupingBraces.unwrap(string)
   end
 
   def self.detex_tex_title(string)

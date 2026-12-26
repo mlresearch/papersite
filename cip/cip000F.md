@@ -3,7 +3,7 @@ author: "Neil D. Lawrence"
 created: "2026-12-26"
 id: "000F"
 last_updated: "2026-12-26"
-status: "Proposed"
+status: "In Progress"
 compressed: false
 related_requirements: ["0003", "0005"]
 related_cips: ["000C", "000E"]
@@ -25,8 +25,8 @@ title: "Remove leftover TeX grouping braces from published abstracts and stop th
 ## Status
 
 - [x] Proposed - Initial idea documented
-- [ ] Accepted - Approved, ready to start work
-- [ ] In Progress - Actively being implemented
+- [x] Accepted - Approved, ready to start work
+- [x] In Progress - Actively being implemented
 - [ ] Implemented - Work complete, awaiting verification
 - [ ] Closed - Verified and complete
 - [ ] Rejected - Will not be implemented (add reason, use superseded_by if replaced)
@@ -92,26 +92,30 @@ The conversion after accent decode is:
 1. Compose a dotless i followed by combining accents, using the existing
    `TextFieldArtifacts.fix_dotless_i` rule (`ı` + accent → `i` + accent, then
    NFC).
-2. Protect math spans and escaped braces.
-3. Remove remaining unescaped `{` and `}` outside math.
-4. Restore the protected spans.
+2. Protect math spans, escaped braces, undelimited `^{...}` / `_{...}`, and
+   command-argument groups such as `\emph{high}` and `{\em high}`.
+3. Unwrap `{X}` when `X` is a single non-ASCII letter, including combining
+   marks. ASCII groups such as `SQRT{T}` and `{K}` stay braced.
+4. Restore the protected spans, then NFC the result.
 
-That is the same outside-math unwrap already used by
-`AbstractBraceRestorer#text_markup_to_html`. This CIP does not convert
-`\emph`, `{\em}` or list environments to HTML. Those current-pipeline leftovers
-stay out of scope.
+This CIP does not convert `\emph`, `{\em}` or list environments to HTML.
+Those current-pipeline leftovers stay out of scope.
 
-A blind strip of every `{x}` is unsafe. `$x^{2}$` must keep its braces, and a
-decoded command can leave braces next to math. The unwrap therefore uses the
-same math protection as the CIP-000E restore helper.
+A blind strip of every remaining brace outside math is unsafe. The first
+fleet scan flagged 723 posts, including sets such as `{0,1}`, dash groups
+such as `{—}`, abbreviation groups such as `{LLM}`, and undelimited math
+such as `n^{2}` and `SQRT{T}`. The repair therefore unwraps only the
+decoded-letter grouping named in the live examples.
 
 ### Birth path and gates
 
 `MLResearch.detex_abstract` is the write path for new volumes. After the
 existing decode and `normalize_C`, it runs the unwrap above. Titles stay on
-`detex`. `pmlint posts --check` and the intake text-artifact check flag an
-unescaped `{` or `}` outside math in `abstract`, and an uncomposed dotless-i
-accent. A published correction or a new volume then fails closed.
+`detex`. `pmlint posts --check` flags leftover `{X}` grouping around a single
+decoded non-ASCII letter in `abstract`. The intake volume check converts each
+`.bib` abstract through the same published form and flags that residue.
+Uncomposed dotless-i accents remain on the existing text-artifact check. A
+published correction or a new volume then fails closed.
 
 ### Retrospective repair
 
@@ -181,18 +185,145 @@ changes.
 
 ## Implementation Status
 
-- [ ] Shared unwrap helper and unit tests
-- [ ] `detex_abstract` composes dotless-i and unwraps grouping braces
-- [ ] `pmlint` gates for leftover abstract braces and uncomposed dotless-i
-- [ ] Read-only fleet survey
-- [ ] Reviewed fleet repair, Pages rebuilds, and live checks
+- [x] Shared unwrap helper and unit tests
+- [x] `detex_abstract` composes dotless-i and unwraps grouping braces
+- [x] `pmlint` gates for leftover abstract braces and uncomposed dotless-i
+- [x] Read-only fleet survey
+- [x] Reviewed fleet repair, Pages rebuilds, and live checks
+
+### Fleet survey (read-only, 2026-12-26)
+
+Scanned 334 local `v*` / `r*` checkouts from `origin/gh-pages` or `gh-pages`.
+328 volumes had published posts. Six had no `gh-pages`: `v324`, `v338`,
+`v342`, `v345`, `v346`, `v347`.
+
+115 posts in 35 volumes still have a single non-ASCII letter inside grouping
+braces. None were blocked by a math-span change. Named checks are in the
+list: `v80/oglic18a`, `v80/nickel18a`, `v80/shi18a`, `v247/qin24a`,
+`v247/liu24b`.
+
+| Volume | Leftover posts | Posts |
+|---|---|---|
+| r8 | 1 | 88 |
+| r10 | 1 | 95 |
+| r12 | 1 | 95 |
+| r15 | 3 | 87 |
+| r16 | 1 | 104 |
+| v75 | 3 | 94 |
+| v80 | 5 | 621 |
+| v89 | 1 | 360 |
+| v97 | 4 | 773 |
+| v119 | 2 | 1084 |
+| v125 | 1 | 126 |
+| v134 | 1 | 141 |
+| v138 | 1 | 59 |
+| v139 | 9 | 1183 |
+| v151 | 1 | 492 |
+| v162 | 7 | 1233 |
+| v178 | 1 | 163 |
+| v180 | 2 | 230 |
+| v198 | 1 | 57 |
+| v206 | 1 | 496 |
+| v215 | 2 | 43 |
+| v238 | 2 | 547 |
+| v247 | 3 | 170 |
+| v258 | 14 | 583 |
+| v267 | 4 | 3330 |
+| v291 | 4 | 182 |
+| v300 | 17 | 588 |
+| v301 | 2 | 110 |
+| v306 | 7 | 6552 |
+| v313 | 1 | 69 |
+| v315 | 3 | 221 |
+| v336 | 2 | 197 |
+| v337 | 1 | 330 |
+| v343 | 1 | 47 |
+| v362 | 5 | 22 |
+
+Review kept five posts for settlement from the published PDFs rather than
+from automatic unwrap:
+
+- `r8/liu10a`: `naïve`
+- `r15/seita17a`: first-paper abstract ending `speedups over previous work.`
+- `r15/xu17a`: first-paper abstract ending `inherent geometry of the problem.`
+- `v267/soleymani25a`: `Díaz`, keeping `<em>exact</em>`
+- `v306/zhong26l`: `DropoutTS` and `plugin`
+
+The other 110 posts unwrap automatically. Dash groups, abbreviation groups,
+sets and leftover LaTeX such as `Nystr\"{}om` stay outside this unwrap.
+
+### Fleet repair, Pages rebuilds, and live checks (2026-12-26)
+
+The five settled abstracts landed first:
+
+- [r8 #4](https://github.com/mlresearch/r8/pull/4)
+- [r15 #3](https://github.com/mlresearch/r15/pull/3)
+- [v267 #9](https://github.com/mlresearch/v267/pull/9)
+- [v306 #15](https://github.com/mlresearch/v306/pull/15)
+
+The remaining unwraps landed as one `gh-pages` pull request per volume.
+Changed posts passed `pmlint posts --check`:
+
+- [r10 #2](https://github.com/mlresearch/r10/pull/2),
+  [r12 #3](https://github.com/mlresearch/r12/pull/3),
+  [r15 #4](https://github.com/mlresearch/r15/pull/4),
+  [r16 #4](https://github.com/mlresearch/r16/pull/4)
+- [v75 #2](https://github.com/mlresearch/v75/pull/2),
+  [v80 #22](https://github.com/mlresearch/v80/pull/22),
+  [v89 #14](https://github.com/mlresearch/v89/pull/14),
+  [v97 #28](https://github.com/mlresearch/v97/pull/28),
+  [v119 #14](https://github.com/mlresearch/v119/pull/14)
+- [v125 #4](https://github.com/mlresearch/v125/pull/4),
+  [v134 #11](https://github.com/mlresearch/v134/pull/11),
+  [v138 #3](https://github.com/mlresearch/v138/pull/3),
+  [v139 #26](https://github.com/mlresearch/v139/pull/26),
+  [v151 #15](https://github.com/mlresearch/v151/pull/15)
+- [v162 #39](https://github.com/mlresearch/v162/pull/39),
+  [v178 #10](https://github.com/mlresearch/v178/pull/10),
+  [v180 #5](https://github.com/mlresearch/v180/pull/5),
+  [v198 #5](https://github.com/mlresearch/v198/pull/5),
+  [v206 #10](https://github.com/mlresearch/v206/pull/10)
+- [v215 #4](https://github.com/mlresearch/v215/pull/4),
+  [v238 #21](https://github.com/mlresearch/v238/pull/21),
+  [v247 #15](https://github.com/mlresearch/v247/pull/15),
+  [v258 #8](https://github.com/mlresearch/v258/pull/8),
+  [v267 #10](https://github.com/mlresearch/v267/pull/10)
+- [v291 #9](https://github.com/mlresearch/v291/pull/9),
+  [v300 #12](https://github.com/mlresearch/v300/pull/12),
+  [v301 #7](https://github.com/mlresearch/v301/pull/7),
+  [v306 #16](https://github.com/mlresearch/v306/pull/16),
+  [v313 #3](https://github.com/mlresearch/v313/pull/3)
+- [v315 #6](https://github.com/mlresearch/v315/pull/6),
+  [v336 #7](https://github.com/mlresearch/v336/pull/7),
+  [v337 #6](https://github.com/mlresearch/v337/pull/6),
+  [v343 #3](https://github.com/mlresearch/v343/pull/3),
+  [v362 #2](https://github.com/mlresearch/v362/pull/2)
+
+All 38 volume pull requests are merged. GitHub Pages rebuilt each volume
+from `gh-pages` without a separate trigger. The latest Pages build on every
+repaired volume is `built` and matches the current `gh-pages` HEAD. The
+`v306` build after hold #15 failed; the following build after unwrap #16
+succeeded.
+
+Live HTML and BibTeX no longer show the grouping braces. Named checks:
+
+- `v80/oglic18a`: `Kreĭn`
+- `v80/nickel18a`: `Poincaré-ball`
+- `v80/shi18a`: `Nyström`
+- `v247/qin24a`: `Poincaré`
+- `v247/liu24b`: `Pólya`
+
+A scan of all 115 repaired live abstracts found no remaining `{X}` grouping
+around a decoded letter. `v139/gorbunov21a` still shows `{–}`, which is a
+dash group and stays out of scope.
 
 ## References
 
 - [v80 `40e1f0e`](https://github.com/mlresearch/v80/commit/40e1f0ee7ba77eadd08ea208078e4d881eda1e1f):
   CIP-000C dotless-i composition on `oglic18a`
-- Live examples: `v80/oglic18a` (`Kre{ĭ}n`), `v80/nickel18a` (`Poincar{é}`),
-  `v80/shi18a` (`Nystr{ö}m`), `v247/qin24a` (`Poincar{é}`)
+- Live examples, now unwrapped: `v80/oglic18a` (`Kreĭn`),
+  `v80/nickel18a` (`Poincaré-ball`), `v80/shi18a` (`Nyström`),
+  `v247/qin24a` (`Poincaré`)
 - [CIP-000C](cip000C.md) (dotless-i composition)
 - [CIP-000E](cip000E.md) (pre-July-2018 brace restoration; leftover text-mode
   braces cleaned only on restored volumes)

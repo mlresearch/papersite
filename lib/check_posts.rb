@@ -13,6 +13,7 @@
 #   5. PDF / conversion artifacts in abstract, title, tex_title, bibtex_author
 #      (wrap hyphens, \textbackslash, ligatures, escaped \$\{ \}, \\\\ ) —
 #      same classes as check_volume on .bib abstracts/titles
+#   5b. Leftover TeX grouping braces outside math in abstract (CIP-000F)
 #   6. Sectioned volumes: when _config.yml declares sections, every paper post
 #      must have section matching a declared name exactly (site filter)
 #
@@ -34,6 +35,7 @@ rescue LoadError
   # Optional until bin/pmlint / CI installs bibtex-ruby; parse_bibtex_authors handles nil.
 end
 require_relative 'text_field_artifacts'
+require_relative 'abstract_grouping_braces'
 
 module Colour
   def self.red(s)    "\e[31m#{s}\e[0m" end
@@ -149,6 +151,7 @@ class PostsChecker
     check_consistency(data, rel)
     check_strings_for_controls(data, rel, [])
     check_text_field_artifacts(data, rel)
+    check_abstract_grouping_braces(data, rel)
     check_name_commands(data)
   end
 
@@ -551,6 +554,15 @@ class PostsChecker
       end
     end
     ok '  no PDF/conversion artifacts in abstract/title/author text' unless found
+  end
+
+  def check_abstract_grouping_braces(data, rel)
+    value = data['abstract']
+    return unless value.is_a?(String) && !value.strip.empty?
+
+    issues = AbstractGroupingBraces.leftover_issues(value, field: 'abstract')
+    issues.each { |msg| error "  #{msg}" }
+    ok '  abstract has no leftover grouping braces' if issues.empty?
   end
 
   # Published-post counterpart of check_volume's name control-sequence check.

@@ -34,6 +34,8 @@
 #      unbraced special-letter command such as P\lo\'nska reads as the unknown
 #      command \lo and leaks into the site as "P\lońska" (v358); write
 #      P{\l}o{\'n}ska
+#  17. After detex_abstract, abstracts contain no leftover TeX grouping braces
+#      outside math (CIP-000F)
 #
 # Usage:
 #   ruby check_volume.rb -v VOLUME -d DIRECTORY [-b BIBFILE] [--add-proper-names]
@@ -44,6 +46,7 @@ require 'yaml'
 require_relative 'bibtex_keys'
 require_relative 'pdf_wrap_hyphens'
 require_relative 'text_field_artifacts'
+require_relative 'abstract_grouping_braces'
 
 # =============================================================================
 # Colours
@@ -122,6 +125,7 @@ class VolumeChecker
     check_double_braced_pages(content)
     check_non_printable_characters(content)
     check_mojibake(content)
+    check_abstract_grouping_braces(content)
     check_pdf_extraction_ligatures(content)
     check_pdf_wrap_hyphens(content)
     check_proper_name_bracing(content)
@@ -643,6 +647,76 @@ class VolumeChecker
     else
       issues.uniq.each { |i| error i }
     end
+  end
+
+  def check_abstract_grouping_braces(content)
+    section "Leftover TeX grouping braces in abstracts"
+
+    issues = []
+    current_key = nil
+    in_abstract = false
+    field_lines = []
+    entry_re = /(@\w+)\s*\{\s*([\w-]+)\s*,/i
+
+    flush_abstract = lambda do
+      next if field_lines.empty?
+
+      raw = field_lines.join
+      field_lines.clear
+      abstract = extract_bib_field_value(raw)
+      next if abstract.nil? || abstract.strip.empty?
+
+      converted = AbstractGroupingBraces.published_form(abstract)
+      AbstractGroupingBraces.leftover_issues(converted, field: 'abstract').each do |msg|
+        issues << "  [#{current_key || '?'}] #{msg}"
+      end
+    end
+
+    content.each_line do |line|
+      if (m = line.match(entry_re))
+        flush_abstract.call
+        in_abstract = false
+        current_key = m[2]
+      end
+
+      if line =~ /^\s*abstract\s*=/i
+        flush_abstract.call
+        in_abstract = true
+      end
+
+      next unless in_abstract
+
+      field_lines << line
+      if line.strip.end_with?('},')
+        in_abstract = false
+        flush_abstract.call
+      end
+    end
+    flush_abstract.call
+
+    if issues.empty?
+      ok "  No leftover grouping braces in converted abstracts"
+    else
+      issues.uniq.each { |i| error i }
+    end
+  end
+
+  def extract_bib_field_value(raw)
+    s = raw.to_s
+    eq = s.index('=')
+    return s unless eq
+
+    rest = s[(eq + 1)..].to_s.lstrip
+    return rest[1..]&.sub(/"\s*,?\s*\z/, '') if rest.start_with?('"')
+    return s unless rest.start_with?('{')
+
+    depth = 0
+    rest.chars.each_with_index do |ch, i|
+      depth += 1 if ch == '{'
+      depth -= 1 if ch == '}'
+      return rest[1...i] if depth.zero?
+    end
+    rest
   end
 
   def check_non_ascii_keys(content)
