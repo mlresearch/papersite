@@ -52,4 +52,7 @@ Theme change merged after the fleet restorations, in
 (`3891bd5`). The include now uses
 `strip_html | normalize_whitespace | truncate: 200`. After Pages rebuilds,
 live `og:description` on `v65/blum17a`, `v65/locatelli17a` and
-`v65/chen17a` is plain text.
+`v65/chen17a` is plain text. After the fleet Pages rebuild that picked up
+jekyll-theme `#3`, live `og:description` on scanned restored volumes,
+`v80`, `v202`, `v247` and `v349` remains plain text. `v1` is still on
+the previous theme build.

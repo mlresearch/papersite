@@ -240,8 +240,23 @@ exports rewrite the known tags back to LaTeX.
       ([#2](https://github.com/mlresearch/jekyll-theme/pull/2), `3891bd5`).
 - [x] BibTeX HTML-to-LaTeX conversion in `jekyll-theme`
       ([#3](https://github.com/mlresearch/jekyll-theme/pull/3), `6c77f13`).
-- [ ] `v247` `cohen24b` and `esposito24a` list environments
-      ([v247 #14](https://github.com/mlresearch/v247/pull/14)).
+- [x] `v247` `cohen24b` and `esposito24a` list environments
+      ([v247 #14](https://github.com/mlresearch/v247/pull/14), `0318504`).
+      Live pages render `<em>`/`<ul>` and `<ol>`; BibTeX has `\emph`,
+      `\begin{itemize}` and `\begin{enumerate}`; `og:description` is
+      plain text.
+- [x] Fleet Pages rebuild after jekyll-theme `#3` (`6c77f13`). Volumes
+      load `remote_theme` from the default branch, so published BibTeX
+      and Open Graph pick up the conversion only at the next Pages
+      build. Rebuilt every volume with a legacy Pages site, including
+      `v349`, `v358` and `v359`, which are live but absent from
+      `proceedings.yaml`. Live scans of the restored volumes, `v80`,
+      `v202`, `v247` and `v349` find LaTeX in BibTeX and plain-text
+      `og:description`. `v1` still serves the previous theme: its Pages
+      site deploys from a GitHub Actions workflow, and a rebuild on
+      2026-12-26 failed because the workflow pins Ruby `3.2.2` on
+      `ubuntu-26.04`. Live `v1/archambeau07a` BibTeX still contains
+      `<em>`.
 
 ## References
 

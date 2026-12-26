@@ -1,7 +1,7 @@
 ---
 id: "2026-12-25_v65-abstract-brace-stripping"
 title: "Pre-2018 bibtex2yaml.rb stripped LaTeX braces in v65 (and possibly early volumes) abstracts"
-status: "In Progress"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-25"
 last_updated: "2026-12-26"
@@ -53,7 +53,7 @@ braces may share the same defect.
       the remaining 11 reviewed one by one and restored (`04f9aa5`).
 - [x] Restored posts pass `pmlint posts --check` (31 files, 186 checks).
 - [x] Wider pre-July-2018 fleet handled under [CIP-000E](../../cip/cip000E.md).
-- [ ] `v247` `cohen24b` and `esposito24a` raw list environments (not brace
+- [x] `v247` `cohen24b` and `esposito24a` raw list environments (not brace
       damage; built with the current pipeline) converted or reviewed.
 
 ## Implementation Notes
@@ -136,3 +136,12 @@ The pre-July-2018 fleet restoration is recorded in CIP-000E. The two
 `v247` list abstracts are converted to HTML in
 [v247 #14](https://github.com/mlresearch/v247/pull/14): `cohen24b` uses
 `<em>` and `<ul>`, and `esposito24a` uses `<ol>`.
+
+`v247` #14 was merged (`0318504`). Live `cohen24b` renders the list and
+emphasis; live `esposito24a` renders the numbered list. BibTeX on both
+pages converts the HTML back to LaTeX.
+
+After the jekyll-theme BibTeX conversion merged, proceedings volumes
+needed a Pages rebuild to pick up the new `remote_theme`. Those
+rebuilds are recorded on the fleet apply task. Live restored-volume
+BibTeX now has LaTeX.

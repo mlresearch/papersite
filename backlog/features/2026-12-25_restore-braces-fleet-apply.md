@@ -1,7 +1,7 @@
 ---
 id: "2026-12-25_restore-braces-fleet-apply"
 title: "Apply reviewed brace restoration across eligible volumes"
-status: "In Progress"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-25"
 last_updated: "2026-12-26"
@@ -32,7 +32,7 @@ Using the survey, decide which volumes proceed, review the divergent posts (defa
 - [x] Each volume is one commit on `gh-pages`, naming the `.bib` and counts per class
 - [x] `pmlint posts --check` passes on every changed post
 - [x] After each Pages rebuild, spot-checked pages show no LaTeX commands outside maths
-- [ ] `v247` `cohen24b` and `esposito24a` list environments handled (tracked in the `v65` bug task)
+- [x] `v247` `cohen24b` and `esposito24a` list environments handled (tracked in the `v65` bug task)
 
 ## Implementation Notes
 
@@ -170,3 +170,19 @@ After Pages rebuilds of the restored volumes, live checks passed:
 `\textbf`; `v76/long17a` has `\textit{standard model}`.
 [v247 #14](https://github.com/mlresearch/v247/pull/14) converts the
 remaining list environments in `cohen24b` and `esposito24a`.
+
+`v247` #14 was merged (`0318504`) and checked live: `cohen24b` shows
+`<em>private counter problem</em>` and a `<ul>`; `esposito24a` shows an
+`<ol>`; BibTeX has `\emph`, `\begin{itemize}` and `\begin{enumerate}`;
+`og:description` is plain text.
+
+Volumes consume `remote_theme: mlresearch/jekyll-theme` with no branch
+pin, so the Open Graph and BibTeX theme changes appear only after a
+Pages rebuild. Triggered rebuilds for every volume with a legacy Pages
+site after `#3` (`6c77f13`), including live volumes missing from
+`proceedings.yaml` (`v349`, `v358`, `v359`). Live scans of the restored
+volumes, `v80`, `v202`, `v247` and `v349` find LaTeX in BibTeX
+(`v80/mhamdi18a` has `\emph`; `v349/seymour26a` has `\emph`) and
+plain-text `og:description`. `v1` deploys through GitHub Actions; a
+rebuild on 2026-12-26 failed on the workflow Ruby `3.2.2` pin, and live
+`v1/archambeau07a` BibTeX still contains `<em>`.
