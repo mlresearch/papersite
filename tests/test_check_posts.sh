@@ -73,6 +73,28 @@ else
 fi
 rm -rf "$TMP"
 
+# --- grouping-brace check loads without latex-decode (published Unicode posts) ---
+TMP=$(mktemp -d)
+GEMTMP=$(mktemp -d)
+cp -R "$FIXTURES/posts_abstract_grouping_ok" "$TMP/vol"
+set +e
+GEM_HOME="$GEMTMP" GEM_PATH="$GEMTMP" ruby "$CHECK" -d "$TMP/vol" >/tmp/check_posts_nogems.txt 2>&1
+set -e
+if grep -q "cannot load such file -- latex/decode" /tmp/check_posts_nogems.txt; then
+  FAIL=$((FAIL + 1))
+  ERRORS+=("FAIL [check_posts required latex-decode for published abstracts]")
+  echo "  ✗ FAIL: check_posts required latex-decode for published abstracts"
+elif grep -q "abstract has no leftover grouping braces" /tmp/check_posts_nogems.txt; then
+  PASS=$((PASS + 1))
+  if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: check_posts grouping-ok without latex-decode"; fi
+else
+  FAIL=$((FAIL + 1))
+  ERRORS+=("FAIL [check_posts grouping-ok without latex-decode did not run]")
+  echo "  ✗ FAIL: check_posts grouping-ok without latex-decode did not run"
+  if [[ -n "$VERBOSE" ]]; then cat /tmp/check_posts_nogems.txt; fi
+fi
+rm -rf "$TMP" "$GEMTMP"
+
 # --- soak-learned pass fixtures (LaTeX fold, placeholders, legacy URLs, mononym, special letters, currency \$, von particles) ---
 for fix in posts_title_fold posts_software_placeholder posts_mononym_ok posts_special_letters posts_currency_dollars posts_von_particle posts_mojibake_ok posts_abstract_grouping_ok; do
   TMP=$(mktemp -d)

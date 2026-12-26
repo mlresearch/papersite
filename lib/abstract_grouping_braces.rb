@@ -1,10 +1,5 @@
 # frozen_string_literal: true
 
-require 'latex/decode'
-require 'latex/decode/base'
-require 'latex/decode/accents'
-require 'latex/decode/diacritics'
-require 'latex/decode/punctuation'
 require_relative 'text_field_artifacts'
 
 # CIP-000F: leftover TeX grouping braces in published abstracts.
@@ -30,7 +25,10 @@ module AbstractGroupingBraces
 
   # Same decode as detex_abstract, without the ASCII-only guard, then unwrap.
   # Intake BibTeX may still contain Unicode punctuation before tidy_bib_unicode.
+  # latex-decode is loaded here so check_posts can flag published Unicode
+  # abstracts without that gem; intake conversion still needs it.
   def published_form(raw)
+    require_latex_decode!
     s = raw.to_s.dup.force_encoding('UTF-8')
     s = s.gsub(/\r\n?/, "\n")
     s = s.split(/(?<!\\)\\par(?:\{\}|(?![a-zA-Z]))|\n(?:[ \t]*\n)+/).map do |para|
@@ -42,6 +40,17 @@ module AbstractGroupingBraces
     LaTeX::Decode::Punctuation.decode!(s)
     LaTeX.normalize_C(s)
     unwrap(s)
+  end
+
+  def require_latex_decode!
+    return if @latex_decode_loaded
+
+    require 'latex/decode'
+    require 'latex/decode/base'
+    require 'latex/decode/accents'
+    require 'latex/decode/diacritics'
+    require 'latex/decode/punctuation'
+    @latex_decode_loaded = true
   end
 
   def unwrap(text)
