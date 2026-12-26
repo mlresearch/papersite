@@ -12,6 +12,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# The check only reads the volume and papersite.
+permissions:
+  contents: read
+
 jobs:
   check:
     if: >
