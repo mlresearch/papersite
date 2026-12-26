@@ -24,7 +24,7 @@
 #   - Main branch serves PDFs via raw.githubusercontent.com URLs
 #   - Keeps repository sizes manageable and hosting efficient
 #   - At publish time the intake PR template is replaced by the Paper Edit
-#     template on both branches (see papersite/pull_request_template.md)
+#     template on both branches (see papersite/templates/pull_request_template.md)
 #
 # REQUIREMENTS:
 #   - Must be run from a volume directory (e.g., v278/)
@@ -107,7 +107,7 @@ echo "Deploying volume $VOLUME_NUMBER..."
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PAPERSITE_ROOT="${PAPERSITE_ROOT:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
-EDIT_PR_TEMPLATE="${PAPERSITE_ROOT}/pull_request_template.md"
+EDIT_PR_TEMPLATE="${PAPERSITE_ROOT}/templates/pull_request_template.md"
 
 # ============================================================================
 # Phase 1: Commit Everything to Main Branch
