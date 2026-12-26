@@ -12,6 +12,7 @@ The repository is structured as follows:
 
 - **lib/**: Contains Ruby scripts for managing the Jekyll site and processing BibTeX files.
 - **bin/**: Contains shell scripts for various tasks related to the repository.
+- **templates/**: Pull request templates copied into volume repositories.
 - **backlog/**: Task management system for tracking improvements and features.
 - **cip/**: Code Improvement Plans for documenting architectural changes.
 

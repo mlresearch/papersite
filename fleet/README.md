@@ -52,16 +52,19 @@ Classifiers: `missing` \| `match` \| `custom` \| `skip`.
 |---|---|---|
 | `proceedings-template` | both workflows + **intake PR template** | GitHub template repo; PR template = Initial Submission |
 | `create_volume.rb` (unpublished) | intake `pmlint.yml` | `bin/install_volume_workflows.sh intake` |
-| `deploy_volume.sh` → publish | posts `pmlint-posts.yml` + **Paper Edit PR template** on `main` and `gh-pages` | `bin/install_volume_workflows.sh posts`; copies `pull_request_template.md` |
+| `deploy_volume.sh` → publish | posts `pmlint-posts.yml` + **Paper Edit PR template** on `main` and `gh-pages` | `bin/install_volume_workflows.sh posts`; copies `templates/pull_request_template.md` |
 
 PR templates (do not conflate):
 
 | Stage | Template | Canonical file |
 |---|---|---|
-| Unpublished / birth | Initial Submission | `proceedings-template` and `papersite/pull_request_template_intake.md` |
-| Published | Paper Edit | `papersite/pull_request_template.md` |
+| Unpublished / birth | Initial Submission | `proceedings-template` and `papersite/templates/pull_request_template_intake.md` |
+| Published | Paper Edit | `papersite/templates/pull_request_template.md` |
 
 `bin/update_pr_template.sh` picks by whether `gh-pages` exists. Never push Paper Edit onto unpublished volumes.
+
+Keep these files under `templates/`. GitHub applies a `pull_request_template.md`
+in the root, `docs/` or `.github/` to papersite's own pull requests.
 
 On the template, intake runs for initial BibTeX/PDF PRs; posts is path-filtered to `_posts/**` so it stays quiet until corrections exist.
 

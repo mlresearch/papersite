@@ -5,10 +5,10 @@
 #
 # Two templates, two life stages:
 #   unpublished (no gh-pages): Initial Submission on main
-#     ← papersite/pull_request_template_intake.md
+#     ← papersite/templates/pull_request_template_intake.md
 #       (same content as proceedings-template/.github/pull_request_template.md)
 #   published (has gh-pages): Paper Edit on main and gh-pages
-#     ← papersite/pull_request_template.md
+#     ← papersite/templates/pull_request_template.md
 #
 # Usage:
 #   bin/update_pr_template.sh [--dry-run] [--clones-dir DIR] [VOLUME...]
@@ -25,8 +25,8 @@ CLONES_DIR="$(cd "${PAPERSITE_ROOT}/.." && pwd)"
 DRY_RUN=0
 VOLUMES=()
 
-EDIT_TEMPLATE="${PAPERSITE_ROOT}/pull_request_template.md"
-INTAKE_TEMPLATE="${PAPERSITE_ROOT}/pull_request_template_intake.md"
+EDIT_TEMPLATE="${PAPERSITE_ROOT}/templates/pull_request_template.md"
+INTAKE_TEMPLATE="${PAPERSITE_ROOT}/templates/pull_request_template_intake.md"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
