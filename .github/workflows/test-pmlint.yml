@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ main ]
 
+# Every job only reads the repository.
+permissions:
+  contents: read
+
 jobs:
   pmlint:
     runs-on: ubuntu-latest
@@ -48,6 +52,72 @@ jobs:
       - name: Run check_posts / pmlint posts smoke tests
         run: |
           bash tests/test_check_posts.sh --verbose
+
+  # Everything that loads lib/mlresearch.rb or create_volume.rb needs the full
+  # publishing gem set. Kept apart from the pmlint job, which must keep working
+  # with only the gems pmlint installs.
+  publishing-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout papersite
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Install publishing gems
+        # Same version constraints as the Gemfile.
+        run: |
+          gem install test-unit --no-document
+          gem install bibtex-ruby -v '~> 6.0' --no-document
+          gem install facets -v '~> 3.1' --no-document
+          gem install pandoc-ruby -v '~> 2.1' --no-document
+          gem install activerecord -v '~> 7.0' --no-document
+          gem install unicode-name --no-document
+
+      - name: Run BibTeX key, Unicode and date-anchor tests
+        run: |
+          ruby test/test_bibtex_keys.rb
+          ruby test/test_tidy_bib_unicode.rb
+          ruby tests/test_yaml_date_anchors.rb
+
+      - name: Run abstract conversion and restoration tests
+        run: |
+          ruby test/test_abstract_paragraphs.rb
+          ruby test/test_abstract_grouping_braces.rb
+          ruby test/test_restore_abstract_paragraphs.rb
+          ruby test/test_restore_abstract_braces.rb
+
+      - name: Run check_volume regression tests
+        run: |
+          bash tests/test_check_volume.sh --verbose
+
+      - name: Run create_volume invalid-key tests
+        run: |
+          bash tests/test_create_volume_keys.sh --verbose
+
+  # Offline only. The citeproc tests in tests/python need the live site or a
+  # jekyll-theme checkout, so they stay out of CI (see tests/python/README.md).
+  pmfleet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout papersite
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test requirements
+        run: |
+          python -m pip install -r tests/python/requirements.txt
+
+      - name: Run pmfleet tests
+        run: |
+          python -m pytest tests/python/test_pmfleet.py -v
 
   # Example volume-repo style gate: checkout papersite as tooling, lint a fixture volume
   volume-style-check:

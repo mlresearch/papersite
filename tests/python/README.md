@@ -81,7 +81,7 @@ pytest tests/python/test_citeproc_yaml.py -q
 - This suite is **not** wired into `test/run_tests.rb` or the bash
   regression suite in `tests/`, since it requires network access and can
   take a couple of minutes (it currently checks ~330 volumes).
-- It is also not yet part of CI. See
+- It is also not yet part of CI, apart from the offline `test_pmfleet.py`. See
   [CIP-0006](../../cip/cip0006.md) for a proposal to move self-validation
   like this closer to each volume (e.g. as part of the shared theme or
   volume-creation workflow) rather than checking every volume centrally
