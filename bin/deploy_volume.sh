@@ -14,6 +14,8 @@
 #   ../papersite/bin/deploy_volume.sh NNN
 #
 # WHAT THIS SCRIPT DOES:
+#   0. Removes signed permission forms from both branches, moving any on disk
+#      to ../vNNNpermissions, and stops if other files look like forms
 #   1. Commits all generated files (Jekyll + assets) to main branch
 #   2. Creates/updates gh-pages branch with Jekyll files (removes assets)
 #   3. Cleans main branch to keep assets, README.md, and the Paper Edit PR template
@@ -89,6 +91,7 @@ echo "Directory: $(pwd)"
 echo "Remote: $(git remote get-url origin)"
 echo ""
 echo "This will:"
+echo "  0. Move permission forms out of the repository, to ../vNNNpermissions"
 echo "  1. Commit Jekyll files and assets to main"
 echo "  2. Create/update gh-pages with Jekyll files only"
 echo "  3. Clean main to keep only assets and README"
@@ -110,8 +113,80 @@ PAPERSITE_ROOT="${PAPERSITE_ROOT:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
 EDIT_PR_TEMPLATE="${PAPERSITE_ROOT}/templates/pull_request_template.md"
 
 # ============================================================================
+# Permission forms
+# ============================================================================
+# Signed author agreements must never reach a published branch. gh-pages is
+# created from main, so any form tracked on main would be published with it.
+# Deleting the folder by hand is not enough: the deletion has to be committed.
+#
+# Keep these patterns in step with PERMISSION_* in lib/check_volume.rb.
+
+FORMS_DIR="../v${VOLUME_NUMBER#v}permissions"
+
+PERMISSION_FORM_PATHS=(
+    ':(top,icase,glob)*permission*/**'
+    ':(top,icase,glob)*consent*/**'
+    ':(top,icase,glob)*agreement*/**'
+    ':(top,icase,glob)copyright*/**'
+    ':(top,icase,glob)**/*permission.*'
+    ':(top,icase,glob)**/*permissions.*'
+    ':(top,exclude,glob)_posts/**'
+)
+
+# Anything else that looks like a form stops the deployment for a person to check.
+SUSPECT_FORM_PATHS=(
+    ':(top,icase)*permission*'
+    ':(top,icase)*consent*'
+    ':(top,icase)*agreement*'
+    ':(top,icase)*copyright*'
+    ':(top,exclude,glob)_posts/**'
+    ':(top,exclude,glob)assets/**'
+)
+
+# Stop tracking forms on the current branch, moving any still on disk to
+# FORMS_DIR (outside the repository) so that no signed copy is lost.
+strip_permission_forms() {
+    local path dest count=0 suspects
+    while IFS= read -r -d '' path; do
+        if [ -f "$path" ]; then
+            mkdir -p "$FORMS_DIR"
+            dest="$FORMS_DIR/$(basename "$path")"
+            if [ -e "$dest" ] && ! cmp -s "$path" "$dest"; then
+                # A different form of the same name: keep both
+                dest="$FORMS_DIR/$(git hash-object "$path" | cut -c1-12)-$(basename "$path")"
+            fi
+            cp -p "$path" "$dest"
+            cmp -s "$path" "$dest"
+            rm "$path"
+        fi
+        git rm -q --cached -- "$path"
+        count=$((count + 1))
+    done < <(git ls-files -z -- "${PERMISSION_FORM_PATHS[@]}")
+
+    if [ "$count" -gt 0 ]; then
+        echo "  → Removed $count permission form file(s) from this branch"
+        echo "    Files that were on disk are now in $FORMS_DIR"
+    else
+        echo "  → No permission forms tracked"
+    fi
+
+    suspects=$(git ls-files -- "${SUSPECT_FORM_PATHS[@]}")
+    if [ -n "$suspects" ]; then
+        echo "Error: these tracked files may be permission forms:"
+        echo "$suspects" | sed 's/^/  /'
+        echo "Remove or rename them, commit, and deploy again."
+        echo "This branch ($(git symbolic-ref --short HEAD)) has not been pushed."
+        exit 1
+    fi
+}
+
+# ============================================================================
 # Phase 1: Commit Everything to Main Branch
 # ============================================================================
+
+# Step 0: Remove permission forms before anything is committed or branched
+echo "Step 0: Removing permission forms from main..."
+strip_permission_forms
 
 # Step 1: Stage all generated files (Jekyll + assets + BibTeX)
 echo "Step 1: Staging generated files on main branch..."
@@ -146,6 +221,10 @@ fi
 echo "Step 5: Removing assets from gh-pages..."
 echo "  → PDFs will be served from main branch only"
 git rm -r assets/ 2>/dev/null || true
+
+# Step 5a: Apply the same check to gh-pages, which may be an existing branch
+echo "Step 5a: Removing permission forms from gh-pages..."
+strip_permission_forms
 
 # Step 5b: CIP-000A — posts lint workflow on gh-pages (where _posts live)
 # Source of truth: papersite .github/workflows/pmlint-posts-volume-example.yml
