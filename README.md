@@ -188,6 +188,10 @@ ruby lib/create_volume.rb -v 304 -b proceedings.bib --skip-pdf-check
 ### Step 4 — Deployment
 
 ```bash
+# Show the plan and per-letter counts without changing anything:
+cd ~/mlresearch/v304
+bash ../papersite/bin/deploy_volume.sh 304 --dry-run
+
 # Non-interactive (for scripted/automated use):
 cd ~/mlresearch/v304
 SKIP_CONFIRM=1 bash ../papersite/bin/deploy_volume.sh 304
