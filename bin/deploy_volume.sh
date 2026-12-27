@@ -16,9 +16,9 @@
 #
 # FLAGS (CIP-0007):
 #   --dry-run             Print the plan and per-letter counts; no commits or pushes
-#   --batched             Deploy in letter batches (dry-run only for now)
+#   --batched             Deploy in letter batches, one commit and push per letter
 #   --batch-threshold N   Batch when max(assets, posts) > N (default 500)
-#   --from-letter X       Resume a batched deploy at letter X (implies --batched)
+#   --from-letter X       Resume pushing assets at letter X (implies --batched)
 #
 # WHAT THIS SCRIPT DOES:
 #   0. Removes signed permission forms from both branches, moving any on disk
@@ -53,9 +53,9 @@ usage() {
     echo ""
     echo "Flags:"
     echo "  --dry-run             Print the plan and per-letter counts; change nothing"
-    echo "  --batched             Deploy in letter batches (dry-run only for now)"
+    echo "  --batched             Deploy in letter batches, one commit and push per letter"
     echo "  --batch-threshold N   Batch when max(assets, posts) > N (default 500)"
-    echo "  --from-letter X       Resume a batched deploy at letter X (implies --batched)"
+    echo "  --from-letter X       Resume pushing assets at letter X (implies --batched)"
     echo ""
     echo "This script must be run from the volume directory:"
     echo "  cd ~/mlresearch/v278"
@@ -175,14 +175,11 @@ print_plan() {
     echo "  steps:"
     echo "    0. main:     remove permission forms"
     if [ "$DEPLOY_MODE" = batched ]; then
-        local range="${FROM_LETTER:-a}-z"
-        echo "    1. main:     commit and push assets, one push per letter ($range)"
-        echo "    2. gh-pages: commit and push site files"
-        echo "    3. gh-pages: commit and push posts, one push per letter ($range)"
-        echo "    4. gh-pages: remove .bib files if present"
-        echo "    5. main:     remove site files; keep assets and README"
-        echo ""
-        echo "  Batched deployment is not available yet; this shows what it will do."
+        echo "    1. main:     commit and push assets, one push per letter (${FROM_LETTER:-a}-z)"
+        echo "    2. gh-pages: commit and push site files, without assets or .bib files"
+        echo "    3. gh-pages: commit and push posts, one push per letter (a-z)"
+        echo "    4. main:     remove site and .bib files; keep assets and README; push"
+        echo "  Anything already pushed is skipped."
     else
         echo "    1. main:     commit all files"
         echo "    2. gh-pages: remove assets and permission forms; push"
@@ -194,11 +191,6 @@ print_plan() {
 if [ "$DRY_RUN" = 1 ]; then
     print_plan
     exit 0
-fi
-
-if [ "$FORCE_BATCHED" = 1 ]; then
-    echo "Error: batched deployment is not available yet. Use --dry-run to see the plan."
-    exit 1
 fi
 
 echo "=========================================="
@@ -216,9 +208,8 @@ echo "  3. Clean main to keep only assets and README"
 echo "  4. PUSH both branches to GitHub"
 echo ""
 if [ "$DEPLOY_MODE" = batched ]; then
-    echo "Warning: this volume is over the batch threshold ($BATCH_THRESHOLD), but batched"
-    echo "deployment is not available yet. It will be pushed as single commits, which"
-    echo "GitHub may reject or time out."
+    echo "Assets and posts will be pushed in letter batches ($MODE_REASON)."
+    echo "Use --dry-run to see the counts and steps."
     echo ""
 fi
 if [[ "${SKIP_CONFIRM:-}" != "1" ]]; then
@@ -245,7 +236,7 @@ EDIT_PR_TEMPLATE="${PAPERSITE_ROOT}/templates/pull_request_template.md"
 #
 # Keep these patterns in step with PERMISSION_* in lib/check_volume.rb.
 
-FORMS_DIR="../v${VOLUME_NUMBER#v}permissions"
+FORMS_DIR="$(cd .. && pwd)/v${VOLUME_NUMBER#v}permissions"
 
 PERMISSION_FORM_PATHS=(
     ':(top,icase,glob)*permission*/**'
@@ -268,7 +259,8 @@ SUSPECT_FORM_PATHS=(
 )
 
 # Stop tracking forms on the current branch, moving any still on disk to
-# FORMS_DIR (outside the repository) so that no signed copy is lost.
+# FORMS_DIR (outside the repository) so that no signed copy is lost. Untracked
+# forms are moved too, or a later "git add assets/" would pick them up.
 strip_permission_forms() {
     local path dest count=0 suspects
     while IFS= read -r -d '' path; do
@@ -283,15 +275,15 @@ strip_permission_forms() {
             cmp -s "$path" "$dest"
             rm "$path"
         fi
-        git rm -q --cached -- "$path"
+        git rm -q --cached --ignore-unmatch -- "$path"
         count=$((count + 1))
-    done < <(git ls-files -z -- "${PERMISSION_FORM_PATHS[@]}")
+    done < <(git ls-files -z --cached --others -- "${PERMISSION_FORM_PATHS[@]}")
 
     if [ "$count" -gt 0 ]; then
         echo "  → Removed $count permission form file(s) from this branch"
         echo "    Files that were on disk are now in $FORMS_DIR"
     else
-        echo "  → No permission forms tracked"
+        echo "  → No permission forms found"
     fi
 
     suspects=$(git ls-files -- "${SUSPECT_FORM_PATHS[@]}")
@@ -303,6 +295,214 @@ strip_permission_forms() {
         exit 1
     fi
 }
+
+# ============================================================================
+# Batched deployment (CIP-0007)
+# ============================================================================
+# main and gh-pages end up as in the single-commit path below, but assets and
+# posts are committed and pushed one letter at a time, and posts never go on
+# main. gh-pages is built in a temporary worktree, so the generated files stay
+# in place here until everything has been pushed. Every step skips work that is
+# already done, so a deployment that stops can be run again.
+
+BATCH_LETTERS="a b c d e f g h i j k l m n o p q r s t u v w x y z other"
+SITE_FILES="Gemfile _config.yml index.html README.md"
+PAGES_DIR=""
+RESUME_HINT=""
+
+batched_exit() {
+    local status=$?
+    if [ -n "$PAGES_DIR" ]; then
+        git worktree remove --force "$PAGES_DIR" 2>/dev/null || true
+        rm -rf "$(dirname "$PAGES_DIR")"
+        git worktree prune
+    fi
+    if [ "$status" -ne 0 ]; then
+        echo ""
+        echo "Deployment of volume $VOLUME_NUMBER stopped before it was complete."
+        [ -z "$RESUME_HINT" ] || echo "Once the problem is fixed, continue with: $RESUME_HINT"
+    fi
+}
+
+# Read paths on stdin and print those whose paper id starts with letter $1
+paths_for_letter() {
+    LC_ALL=C awk -v want="$1" '
+        { id = $0; sub(/^.*\//, "", id); sub(/^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-/, "", id)
+          c = tolower(substr(id, 1, 1)); if (c !~ /[a-z]/) c = "other"
+          if (c == want) print }'
+}
+
+# commit_and_push DIR BRANCH MESSAGE: commit what is staged, if anything, and
+# push unless origin already has it
+commit_and_push() {
+    if ! git -C "$1" diff --cached --quiet; then
+        git -C "$1" commit -q -m "$3"
+    fi
+    local head
+    head=$(git -C "$1" rev-parse HEAD)
+    # Push from the volume directory: a relative origin would not resolve in DIR
+    if [ "$head" != "$(git rev-parse -q --verify "refs/remotes/origin/$2")" ]; then
+        git push -q origin "$head:refs/heads/$2"
+    fi
+}
+
+# push_letter DIR BRANCH LETTER WHAT PATHS: stage PATHS (one per line) and push
+push_letter() {
+    local count
+    [ -n "$5" ] || return 0
+    count=$(printf '%s\n' "$5" | wc -l | tr -d ' ')
+    echo "=== $3: $count $4 ==="
+    printf '%s\n' "$5" | git -C "$1" --literal-pathspecs add -A --pathspec-from-file=-
+    commit_and_push "$1" "$2" "Add $3 $4 for volume $VOLUME_NUMBER"
+    echo "OK $3"
+}
+
+# Open gh-pages in a temporary worktree, creating the branch if needed
+open_pages_worktree() {
+    PAGES_DIR="$(mktemp -d)/gh-pages"
+    if git show-ref -q --verify refs/remotes/origin/gh-pages; then
+        if ! git show-ref -q --verify refs/heads/gh-pages; then
+            git branch -q --track gh-pages origin/gh-pages
+        elif git merge-base --is-ancestor gh-pages origin/gh-pages; then
+            git update-ref refs/heads/gh-pages origin/gh-pages
+        elif ! git merge-base --is-ancestor origin/gh-pages gh-pages; then
+            echo "Error: local gh-pages and origin/gh-pages have diverged"
+            exit 1
+        fi
+    fi
+    if git show-ref -q --verify refs/heads/gh-pages; then
+        echo "  → Using existing gh-pages branch"
+        git worktree add -q "$PAGES_DIR" gh-pages
+    else
+        echo "  → Creating new gh-pages branch"
+        git worktree add -q --no-checkout -b gh-pages "$PAGES_DIR" main
+        git -C "$PAGES_DIR" read-tree --empty
+    fi
+}
+
+# Published posts may have been corrected since they were generated, so never
+# replace a file on gh-pages with a different one
+check_no_overwrites() {
+    local differing file
+    differing=$(diff -rq _posts "$PAGES_DIR/_posts" 2>/dev/null | sed -n 's/^Files \(.*\) and .* differ$/\1/p' || true)
+    for file in $SITE_FILES; do
+        if [ -e "$PAGES_DIR/$file" ] && ! cmp -s "$file" "$PAGES_DIR/$file"; then
+            differing="$differing${differing:+
+}$file"
+        fi
+    done
+    if [ -n "$differing" ]; then
+        echo "Error: these files are already on gh-pages with different content:"
+        printf '%s\n' "$differing" | head -20 | sed 's/^/  /'
+        echo "They may have been corrected since. Make both copies the same, then deploy again."
+        exit 1
+    fi
+}
+
+deploy_batched() {
+    local letter started=0 paths file main_dir
+    main_dir=$(pwd)
+    trap batched_exit EXIT
+
+    if [ "$(git symbolic-ref -q --short HEAD)" != main ]; then
+        echo "Error: batched deployment must start on the main branch"
+        exit 1
+    fi
+    for file in $SITE_FILES; do
+        if [ ! -f "$file" ]; then
+            echo "Error: missing $file. Have you run create_volume.rb?"
+            exit 1
+        fi
+    done
+    git fetch -q origin
+    if git show-ref -q --verify refs/remotes/origin/main &&
+       ! git merge-base --is-ancestor origin/main HEAD; then
+        echo "Error: origin/main has commits that are not in local main. Update main first."
+        exit 1
+    fi
+
+    # Unstage what create_volume.rb staged, so that each letter is committed alone
+    git reset -q
+
+    echo "Step 0: Removing permission forms from main..."
+    strip_permission_forms
+
+    echo "Step 1: Pushing assets to main..."
+    RESUME_HINT="$0 $VOLUME_NUMBER --batched"
+    for file in *.bib; do
+        # Kept in the history of main; removed from the branch in step 4
+        if [ -f "$file" ]; then git add "$file"; fi
+    done
+    git add README.md
+    if ! git diff --cached --quiet; then
+        git commit -q -m "Add README and bibliography for volume $VOLUME_NUMBER"
+    fi
+    [ -n "$FROM_LETTER" ] || started=1
+    for letter in $BATCH_LETTERS; do
+        [ "$letter" != "$FROM_LETTER" ] || started=1
+        [ "$started" = 1 ] || continue
+        [ "$letter" = other ] || RESUME_HINT="$0 $VOLUME_NUMBER --from-letter $letter"
+        # An asset moved from the root is committed with the removal of the original
+        paths=$({ list_asset_ids | sed 's|^|assets/|'
+                  git -c core.quotepath=off ls-files --deleted | grep -E '^[^/]+\.(pdf|zip|gz|tgz)$' || true
+                } | paths_for_letter "$letter")
+        push_letter "$main_dir" main "$letter" assets "$paths"
+    done
+    RESUME_HINT="$0 $VOLUME_NUMBER --batched"
+    if [ -n "$(git status --porcelain -- assets)" ]; then
+        echo "Error: some assets have not been committed:"
+        git status --porcelain -- assets | head -20
+        exit 1
+    fi
+
+    echo "Step 2: Pushing site files to gh-pages..."
+    open_pages_worktree
+    git -C "$PAGES_DIR" rm -rq --ignore-unmatch -- assets ':(glob)*.bib'
+    (cd "$PAGES_DIR" && strip_permission_forms)
+    check_no_overwrites
+    for file in $SITE_FILES; do
+        /bin/cp -f "$file" "$PAGES_DIR/$file"
+        git -C "$PAGES_DIR" add "$file"
+    done
+    bash "${PAPERSITE_ROOT}/bin/install_volume_workflows.sh" posts "$PAGES_DIR"
+    /bin/cp -f "$EDIT_PR_TEMPLATE" "$PAGES_DIR/.github/pull_request_template.md"
+    git -C "$PAGES_DIR" add .github
+    commit_and_push "$PAGES_DIR" gh-pages "Add site files for volume $VOLUME_NUMBER; add pmlint posts CI"
+
+    echo "Step 3: Pushing posts to gh-pages..."
+    mkdir -p "$PAGES_DIR/_posts"
+    /bin/cp -Rf _posts/. "$PAGES_DIR/_posts/"
+    for letter in $BATCH_LETTERS; do
+        paths=$(ls _posts | sed 's|^|_posts/|' | paths_for_letter "$letter")
+        push_letter "$PAGES_DIR" gh-pages "$letter" posts "$paths"
+    done
+    if [ -n "$(git -C "$PAGES_DIR" status --porcelain)" ] || ! diff -r _posts "$PAGES_DIR/_posts" | (! grep -v "^Only in $PAGES_DIR") ; then
+        echo "Error: gh-pages does not match the generated posts:"
+        git -C "$PAGES_DIR" status --porcelain | head -20
+        exit 1
+    fi
+
+    # Everything generated is now on origin/gh-pages, so the local copies can go
+    echo "Step 4: Cleaning main branch..."
+    git rm -rq --cached --ignore-unmatch -- _posts Gemfile _config.yml index.html
+    git rm -rqf --ignore-unmatch -- .github
+    git rm -q --ignore-unmatch -- ':(glob)*.bib'
+    mkdir -p .github
+    /bin/cp -f "$EDIT_PR_TEMPLATE" .github/pull_request_template.md
+    git add .github/pull_request_template.md
+    git add -u
+    commit_and_push "$main_dir" main "Clean main branch - keep assets, README, and Paper Edit PR template for volume $VOLUME_NUMBER"
+    rm -rf _posts Gemfile _config.yml index.html
+}
+
+if [ "$DEPLOY_MODE" = batched ]; then
+    deploy_batched
+    echo ""
+    echo "✓ Volume $VOLUME_NUMBER deployed in letter batches"
+    echo "  main: assets, README.md and PR template. gh-pages: site files and posts."
+    echo "  https://proceedings.mlr.press/v${VOLUME_NUMBER#v}/ updates when GitHub Pages rebuilds."
+    exit 0
+fi
 
 # ============================================================================
 # Phase 1: Commit Everything to Main Branch

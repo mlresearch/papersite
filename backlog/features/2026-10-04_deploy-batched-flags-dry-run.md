@@ -1,7 +1,7 @@
 ---
 id: "2026-10-04_deploy-batched-flags-dry-run"
 title: "Add deploy_volume.sh batched flags and dry-run letter counts"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-10-04"
 last_updated: "2026-12-27"
@@ -70,3 +70,7 @@ Flags, mode selection and `--dry-run` added, with tests in
 - Both branches need `strip_permission_forms` in the batched path as well.
 
 To be marked Completed when merged.
+
+### 2026-12-27
+
+Merged in PR #29. Status → Completed.

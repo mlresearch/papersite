@@ -99,6 +99,8 @@ check "no forms folder created" test ! -e "$FORMS"
 run_flags() { SKIP_CONFIRM=1 bash "$ROOT/bin/deploy_volume.sh" "$@" > "$TMP/out.txt" 2>&1; }
 flags_fail() { ! run_flags "$@"; }
 says() { grep -qE -- "$1" "$TMP/out.txt"; }
+not() { ! "$@"; }
+says_not() { ! says "$@"; }
 state() { git for-each-ref; git -C "$ORIGIN" for-each-ref; git status --porcelain; git symbolic-ref HEAD; }
 
 echo "── dry run and mode selection"
@@ -123,16 +125,109 @@ run_flags 999 --dry-run --batch-threshold 4
 check "at threshold stays single" says 'mode: +single'
 run_flags 999 --dry-run --from-letter M
 check "--from-letter reported" says 'resume: from letter m$'
-check "real batched deploy refused" flags_fail 999 --batched
-check "refusal changes nothing" test "$(state)" = "$BEFORE"
 check "bad letter rejected" flags_fail 999 --dry-run --from-letter mm
 check "missing letter rejected" flags_fail 999 --from-letter
 check "bad threshold rejected" flags_fail 999 --dry-run --batch-threshold x
 check "unknown flag rejected" flags_fail 999 --dryrun
 check "missing volume rejected" flags_fail --dry-run
-check "over threshold still deploys as single commits" run_flags 999 --batch-threshold 1
-check "and warns" says 'Warning: this volume is over the batch threshold'
-check "gh-pages pushed" has_file gh-pages _posts/2026-01-01-doe26a.md
+check "still nothing changed" test "$(state)" = "$BEFORE"
+
+echo "── untracked form inside assets"
+new_volume in_assets; commit_push
+echo signed > assets/doe26a/doe26aPermission.pdf
+check "deploys" deploy_ok
+check "no forms on main" no_forms main
+check "form kept outside the repo" grep -q signed "$FORMS/doe26aPermission.pdf"
+
+# generated_volume CASE — as create_volume.rb leaves it: PDFs moved from the
+# root with git mv, everything else generated and not committed
+generated_volume() {
+  new_volume "$1"
+  rm -r assets _posts Gemfile _config.yml index.html
+  mkdir -p .github/workflows v999permissions
+  echo template > README.md; echo intake > .github/workflows/pmlint.yml
+  echo signed > v999permissions/adams26aPermission.pdf
+  for id in adams26a baker26a brown26a Moore26a 3dvision26a; do echo "$id" > "$id.pdf"; done
+  echo supp > baker26a-supp.zip
+  commit_push
+  mkdir _posts
+  for id in adams26a baker26a brown26a Moore26a 3dvision26a; do
+    mkdir -p "assets/$id"; git mv "$id.pdf" "assets/$id/$id.pdf"; echo "post $id" > "_posts/2026-01-01-$id.md"
+  done
+  git mv baker26a-supp.zip assets/baker26a/baker26a-supp.zip
+  echo "# PMLR 999" > README.md
+  for f in Gemfile _config.yml index.html proceedings_cleaned.bib; do echo "$f" > "$f"; done
+}
+# Contents of a pushed branch. The single-commit path leaves the intake workflow
+# on gh-pages, where it only skips; batched deployment does not copy it there.
+tree() { git -C "$ORIGIN" ls-tree -r "$1" | grep -v '\.github/workflows/pmlint\.yml$'; }
+subjects() { git -C "$ORIGIN" log --format=%s "$1"; }
+once() { [ "$(subjects "$1" | grep -cxF "$2")" = 1 ]; }
+ever_on_main() { git -C "$ORIGIN" log --format= --name-only main | grep -c "$1" > /dev/null; }
+clean() { [ -z "$(git status --porcelain)" ] && [ "$(git worktree list | wc -l | tr -d ' ')" = 1 ]; }
+batched_ok() { run_flags "$@" || { cat "$TMP/out.txt"; return 1; }; }
+# reject SUBJECT — make origin refuse a push whose last commit is SUBJECT
+reject() {
+  printf '#!/bin/sh\ncase "$(git log -1 --format=%%s "$3")" in "%s") exit 1;; esac\n' "$1" > "$ORIGIN/hooks/update"
+  chmod +x "$ORIGIN/hooks/update"
+}
+
+echo "── batched: same result as single commits"
+generated_volume single
+check "single deploys" batched_ok 999
+SINGLE_MAIN="$(tree main)"; SINGLE_PAGES="$(tree gh-pages)"
+generated_volume batched
+git remote set-url origin ../origin.git
+check "over threshold deploys in batches" batched_ok 999 --batch-threshold 4
+check "main matches" test "$(tree main)" = "$SINGLE_MAIN"
+check "gh-pages matches" test "$(tree gh-pages)" = "$SINGLE_PAGES"
+check "one commit per letter of assets" once main "Add b assets for volume 999"
+check "one commit per letter of posts" once gh-pages "Add b posts for volume 999"
+check "upper case id in its letter" once main "Add m assets for volume 999"
+check "non-letter ids pushed" once main "Add other assets for volume 999"
+check "empty letters skipped" says_not '=== c:'
+check "posts never on main" not ever_on_main '^_posts/'
+check "forms not on either branch" no_forms main
+check "bibliography kept in main history" ever_on_main 'proceedings_cleaned.bib'
+check "moves recorded as renames" test -n "$(git -C "$ORIGIN" log -M --diff-filter=R --format= --name-only main | grep baker26a-supp.zip)"
+check "checkout left clean" clean
+
+echo "── batched: push fails while pushing assets"
+generated_volume fail_assets; reject "Add b assets for volume 999"
+check "stops" flags_fail 999 --batched
+check "says how to resume" says '--from-letter b$'
+check "gh-pages not started" no_branch gh-pages
+rm "$ORIGIN/hooks/update"
+check "resuming too late stops" flags_fail 999 --from-letter n
+check "and names what is missing" says 'assets/Moore26a'
+check "and does not start gh-pages" no_branch gh-pages
+check "resumes" batched_ok 999 --from-letter b
+check "main matches" test "$(tree main)" = "$SINGLE_MAIN"
+check "gh-pages matches, with earlier letters" test "$(tree gh-pages)" = "$SINGLE_PAGES"
+check "no letter committed twice" once main "Add b assets for volume 999"
+check "checkout left clean" clean
+
+echo "── batched: push fails while pushing posts"
+generated_volume fail_posts; reject "Add m posts for volume 999"
+check "stops" flags_fail 999 --batched
+check "says how to resume" says '999 --batched$'
+check "generated posts kept" test -f _posts/2026-01-01-Moore26a.md
+rm "$ORIGIN/hooks/update"
+check "resumes" batched_ok 999 --batched
+check "gh-pages matches" test "$(tree gh-pages)" = "$SINGLE_PAGES"
+check "main matches" test "$(tree main)" = "$SINGLE_MAIN"
+check "no letter committed twice" once gh-pages "Add b posts for volume 999"
+
+echo "── batched: guards"
+generated_volume corrected
+git clone -q -b main "$ORIGIN" "$TMP/other"
+( cd "$TMP/other"; git checkout -q -b gh-pages; git rm -rq .; mkdir _posts
+  echo corrected > _posts/2026-01-01-baker26a.md; git add _posts; git commit -q -m fix; git push -q origin gh-pages )
+check "corrected post stops the deploy" flags_fail 999 --batched
+check "and is named" says '_posts/2026-01-01-baker26a.md'
+check "and is not overwritten" test "$(git -C "$ORIGIN" show gh-pages:_posts/2026-01-01-baker26a.md)" = corrected
+generated_volume wrong_branch; git checkout -q -b other
+check "must start on main" flags_fail 999 --batched
 
 echo
 echo "  Results: ${PASS} passed, ${FAIL} failed"
