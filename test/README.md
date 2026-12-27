@@ -22,6 +22,10 @@ test/
 
 ## Running Tests
 
+### Continuous Integration
+`.github/workflows/test-bibtex-cleaner.yml` runs `test/test_bibtex_cleaner.rb` and
+end-to-end checks of `lib/tidy_bibtex.rb` on every push and pull request to `main`.
+
 ### Automated Test Suite
 ```bash
 # Run all tests

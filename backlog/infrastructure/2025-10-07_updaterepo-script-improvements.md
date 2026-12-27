@@ -3,11 +3,11 @@ category: infrastructure
 created: '2025-10-07'
 dependencies: []
 id: 2025-10-07_updaterepo-script-improvements
-last_updated: '2025-10-07'
+last_updated: '2026-12-27'
 owner: Development Team
 priority: High
 related_cips: []
-status: Proposed
+status: Abandoned
 title: Improve updaterepo.sh script for better volume deployment
 ---
 
@@ -108,3 +108,8 @@ Task created with Proposed status. Identified key issues with current script:
 - Pull request template not copied to both branches
 - Branch management issues
 - Repository naming problems
+
+### 2026-12-27
+Abandoned as superseded. `bin/updaterepo.sh` was removed in `66a7b3f` and replaced by
+`bin/deploy_volume.sh` (see `backlog/features/2025-10-07_new-deploy-script.md`), so
+the improvements listed here no longer have a script to apply to.

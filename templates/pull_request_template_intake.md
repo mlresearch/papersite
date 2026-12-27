@@ -1,6 +1,6 @@
 ## PMLR Proceedings Initial Submission
 
-> **Note**: GitHub Actions runs `pmlint` (BibTeX/PDF intake) on initial submission pull requests. Wait for that check to be green, or run `pmlint --check` locally first. The separate `pmlint-posts` check only runs if `_posts/` files change and does not apply to this initial submission.
+> **Note**: GitHub Actions runs `pmlint` (BibTeX/PDF intake) on initial submission pull requests. Wait for that check to be green, or run `pmlint --check` locally first (install: see [FAQ — How do I check my submission with pmlint?](https://proceedings.mlr.press/faq.html)). The separate `pmlint-posts` check only runs if `_posts/` files change and does not apply to this initial submission.
 
 ### Conference Information
 - **Conference Name**: 
@@ -36,7 +36,7 @@ Please confirm that you have completed the following requirements by checking al
   - [ ] Validating the BibTeX file syntax
   - [ ] Ensuring all required metadata is present and correctly formatted
   - [ ] Confirming all paper identifiers are unique and follow the naming convention
-  - [ ] `pmlint --check` passes locally, or wait for the GitHub Actions pmlint check to be green
+  - [ ] `pmlint --check` passes locally ([install / how-to](https://proceedings.mlr.press/faq.html)), or wait for the GitHub Actions pmlint check to be green
 
 - [ ] Permission forms:
   - [ ] Collected from all authors

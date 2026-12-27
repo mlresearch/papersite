@@ -24,10 +24,18 @@ tidy + `check_volume` checks.
 
 ### Install `pmlint` (once)
 
+Volume editors can install without a prior papersite checkout (needs Git and Ruby 3.x):
+
 ```bash
-# From a papersite checkout:
+bash <(curl -fsSL https://raw.githubusercontent.com/mlresearch/papersite/main/bin/install-pmlint)
+export PATH="$HOME/.local/bin:$PATH"
+pmlint --help
+```
+
+Or from a papersite checkout:
+
+```bash
 bash bin/install-pmlint
-# Ensure ~/.local/bin is on PATH
 export PATH="$HOME/.local/bin:$PATH"
 pmlint --help
 ```
@@ -39,6 +47,8 @@ cd ~/mlresearch/v304
 ../papersite/bin/pmlint --check          # id inferred from directory name (v304)
 ../papersite/bin/pmlint --check r0       # rerelease repos use rNNN
 ```
+
+Editor-facing install and bracing notes: [PMLR FAQ — pmlint](https://proceedings.mlr.press/faq.html) and [SPEC](https://proceedings.mlr.press/spec.html).
 
 ### Lint a volume
 

@@ -1,7 +1,7 @@
 ---
 id: "2026-12-27_deploy-permission-form-handling"
 title: "deploy_volume.sh does not remove permission forms as the README says"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-12-27"
 last_updated: "2026-12-27"
@@ -40,7 +40,7 @@ volume editors when a submission contains signed forms.
 - [x] `pmlint` warns when a volume directory contains forms
 - [x] README describes the actual behaviour
 - [x] Regression tests cover the script and run in CI
-- [ ] Merged to `main`
+- [x] Merged to `main`
 
 ## Implementation Notes
 
@@ -59,3 +59,5 @@ volume editors when a submission contains signed forms.
 ### 2026-12-27
 
 Task created. Script, `pmlint` warning, README and tests written.
+
+Merged in PR #27. Status → Completed.

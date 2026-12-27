@@ -3,11 +3,11 @@ category: infrastructure
 created: '2025-10-05'
 dependencies: []
 id: 2025-10-05_github-action-bibtex-testing
-last_updated: '2025-10-05'
+last_updated: '2026-12-27'
 owner: Neil D. Lawrence
 priority: Medium
 related_cips: []
-status: Ready
+status: Completed
 title: GitHub Action for BibTeX Cleaner Script Testing
 ---
 
@@ -19,16 +19,16 @@ Create a GitHub Action workflow that automatically runs the comprehensive test s
 This backlog item implements the testing framework requirements from **CIP-0002** by providing automated CI/CD integration for the testing framework established in **CIP-0003**. It addresses CIP-0002's goal of "integrating testing into development workflow" and CIP-0003's requirement for comprehensive testing of the BibTeX cleaning script.
 
 ## Acceptance Criteria
-- [ ] GitHub Action workflow file created in `.github/workflows/`
-- [ ] Workflow triggers on push to main/gh-pages branches
-- [ ] Workflow triggers on pull requests to main/gh-pages branches
-- [ ] Workflow runs the BibTeX cleaner test suite (`test/test_bibtex_cleaner.rb`)
-- [ ] Workflow runs manual validation tests (`test/manual_test.rb`)
-- [ ] Workflow fails if any tests fail
-- [ ] Workflow provides clear output showing test results
-- [ ] Workflow runs on Ubuntu latest with Ruby 3.0+
-- [ ] Workflow installs required dependencies (test-unit gem)
-- [ ] Workflow is documented in the test README
+- [x] GitHub Action workflow file created in `.github/workflows/`
+- [x] Workflow triggers on push to main/gh-pages branches
+- [x] Workflow triggers on pull requests to main/gh-pages branches
+- [x] Workflow runs the BibTeX cleaner test suite (`test/test_bibtex_cleaner.rb`)
+- [x] Workflow runs manual validation tests (as workflow steps, not `test/manual_test.rb`; see 2026-12-27)
+- [x] Workflow fails if any tests fail
+- [x] Workflow provides clear output showing test results
+- [x] Workflow runs on Ubuntu latest with Ruby 3.0+
+- [x] Workflow installs required dependencies (test-unit gem)
+- [x] Workflow is documented in the test README
 
 ## Implementation Notes
 The GitHub Action should:
@@ -82,3 +82,9 @@ Comprehensive test suite validated locally:
 - ✅ End-to-end: Complete workflow functioning
 
 Ready for GitHub Action implementation. Test suite is comprehensive and reliable.
+
+### 2026-12-27
+Completed. `.github/workflows/test-bibtex-cleaner.yml` has been running on pushes and
+pull requests. It covers the scenarios in `test/manual_test.rb` as its own steps, which
+fail the build, instead of running that script. The workflow is now described in
+`test/README.md`.

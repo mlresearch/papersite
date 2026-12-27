@@ -2,7 +2,7 @@
 author: "Neil D. Lawrence"
 created: "2026-10-04"
 id: "000B"
-last_updated: "2026-10-04"
+last_updated: "2026-11-21"
 status: "In Progress"
 compressed: false
 related_requirements: ["0003"]
@@ -212,7 +212,7 @@ not a silent global require-brace-all-acronyms rule.
 - [x] Phase 1: curated YAML — [`lib/proper_names.yml`](../lib/proper_names.yml) / [`2026-10-04_proper-names-yml`](../backlog/features/2026-10-04_proper-names-yml.md)
 - [x] Phase 2: checker — [`2026-10-04_proper-names-checker`](../backlog/features/2026-10-04_proper-names-checker.md)
 - [ ] Phase 2: fixtures + soak — [`2026-10-04_proper-names-tests-soak`](../backlog/features/2026-10-04_proper-names-tests-soak.md) (fixtures done; broader soak optional)
-- [ ] Editor-facing note — [`2026-10-04_proper-names-editor-note`](../backlog/documentation/2026-10-04_proper-names-editor-note.md)
+- [x] Editor-facing note — [`2026-10-04_proper-names-editor-note`](../backlog/documentation/2026-10-04_proper-names-editor-note.md) (FAQ/SPEC + README, 2026-11-21; with [`2026-11-21_pmlint-faq-spec-install`](../backlog/documentation/2026-11-21_pmlint-faq-spec-install.md))
 
 ## References
 
