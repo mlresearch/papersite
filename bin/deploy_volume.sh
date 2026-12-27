@@ -12,6 +12,13 @@
 # USAGE:
 #   cd ~/mlresearch/vNNN        # MUST run from volume directory
 #   ../papersite/bin/deploy_volume.sh NNN
+#   ../papersite/bin/deploy_volume.sh NNN --dry-run   # plan only, changes nothing
+#
+# FLAGS (CIP-0007):
+#   --dry-run             Print the plan and per-letter counts; no commits or pushes
+#   --batched             Deploy in letter batches (dry-run only for now)
+#   --batch-threshold N   Batch when max(assets, posts) > N (default 500)
+#   --from-letter X       Resume a batched deploy at letter X (implies --batched)
 #
 # WHAT THIS SCRIPT DOES:
 #   0. Removes signed permission forms from both branches, moving any on disk
@@ -40,20 +47,57 @@
 
 set -e  # Exit on any error
 
-VOLUME_NUMBER=$1
-
-# Check if volume number is provided
-if [ -z "$VOLUME_NUMBER" ]; then
-    echo "Error: Volume number required"
+usage() {
+    echo "Usage: $0 <volume_number> [flags]"
+    echo "Example: $0 278 --dry-run"
     echo ""
-    echo "Usage: $0 <volume_number>"
-    echo "Example: $0 278"
+    echo "Flags:"
+    echo "  --dry-run             Print the plan and per-letter counts; change nothing"
+    echo "  --batched             Deploy in letter batches (dry-run only for now)"
+    echo "  --batch-threshold N   Batch when max(assets, posts) > N (default 500)"
+    echo "  --from-letter X       Resume a batched deploy at letter X (implies --batched)"
     echo ""
     echo "This script must be run from the volume directory:"
     echo "  cd ~/mlresearch/v278"
     echo "  ../papersite/bin/deploy_volume.sh 278"
+}
+
+usage_error() {
+    echo "Error: $1"
+    echo ""
+    usage
     exit 1
-fi
+}
+
+VOLUME_NUMBER=""
+DRY_RUN=0
+FORCE_BATCHED=0
+BATCH_THRESHOLD=500
+FROM_LETTER=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --dry-run) DRY_RUN=1 ;;
+        --batched) FORCE_BATCHED=1 ;;
+        --batch-threshold)
+            [[ "${2:-}" =~ ^[0-9]+$ ]] || usage_error "--batch-threshold needs a whole number"
+            BATCH_THRESHOLD=$2
+            shift ;;
+        --from-letter)
+            FROM_LETTER=$(printf '%s' "${2:-}" | tr '[:upper:]' '[:lower:]')
+            [[ "$FROM_LETTER" =~ ^[abcdefghijklmnopqrstuvwxyz]$ ]] || usage_error "--from-letter needs a single letter, a to z"
+            FORCE_BATCHED=1
+            shift ;;
+        -h|--help) usage; exit 0 ;;
+        -*) usage_error "Unknown flag: $1" ;;
+        *)
+            [ -z "$VOLUME_NUMBER" ] || usage_error "Unexpected argument: $1"
+            VOLUME_NUMBER=$1 ;;
+    esac
+    shift
+done
+
+[ -n "$VOLUME_NUMBER" ] || usage_error "Volume number required"
 
 # Safety Check 1: Verify we're in a git repository
 if [ ! -d ".git" ]; then
@@ -83,6 +127,80 @@ if ! git remote get-url origin &>/dev/null; then
     exit 1
 fi
 
+# ============================================================================
+# Deploy plan: single commit or letter batches (CIP-0007)
+# ============================================================================
+
+# Paper ids, one per line. An asset is a paper's entry in assets/; a post is
+# _posts/YYYY-MM-DD-<paper id>.md. Both start with the same letter for a paper.
+list_asset_ids() { ls assets; }
+list_post_ids() { ls _posts | sed -nE 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}-//p'; }
+
+# Read ids on stdin and print "<letter> <count>" for a to z, then "other" for
+# ids that start with anything else.
+count_by_letter() {
+    LC_ALL=C awk '
+        { c = tolower(substr($0, 1, 1)); if (c !~ /[a-z]/) c = "other"; n[c]++ }
+        END {
+            for (i = 1; i <= 26; i++) { c = substr("abcdefghijklmnopqrstuvwxyz", i, 1); print c, n[c] + 0 }
+            print "other", n["other"] + 0
+        }'
+}
+
+ASSET_COUNT=$(list_asset_ids | wc -l | tr -d ' ')
+POST_COUNT=$(list_post_ids | wc -l | tr -d ' ')
+
+if [ "$FORCE_BATCHED" = 1 ]; then
+    DEPLOY_MODE=batched
+    MODE_REASON="requested"
+elif [ "$ASSET_COUNT" -gt "$BATCH_THRESHOLD" ] || [ "$POST_COUNT" -gt "$BATCH_THRESHOLD" ]; then
+    DEPLOY_MODE=batched
+    MODE_REASON="over threshold $BATCH_THRESHOLD"
+else
+    DEPLOY_MODE=single
+    MODE_REASON="threshold $BATCH_THRESHOLD"
+fi
+
+print_plan() {
+    echo "Volume $VOLUME_NUMBER deploy plan (dry run: nothing is changed)"
+    echo "  assets: $ASSET_COUNT"
+    echo "  posts:  $POST_COUNT"
+    echo "  mode:   $DEPLOY_MODE ($MODE_REASON)"
+    [ -z "$FROM_LETTER" ] || echo "  resume: from letter $FROM_LETTER"
+    echo ""
+    printf '  %-6s  %6s  %6s\n' letter assets posts
+    paste -d' ' <(list_asset_ids | count_by_letter) <(list_post_ids | count_by_letter) |
+        awk '$2 + $4 > 0 { printf "  %-6s  %6d  %6d%s\n", $1, $2, $4, ($2 != $4 ? "  (differ)" : "") }'
+    echo ""
+    echo "  steps:"
+    echo "    0. main:     remove permission forms"
+    if [ "$DEPLOY_MODE" = batched ]; then
+        local range="${FROM_LETTER:-a}-z"
+        echo "    1. main:     commit and push assets, one push per letter ($range)"
+        echo "    2. gh-pages: commit and push site files"
+        echo "    3. gh-pages: commit and push posts, one push per letter ($range)"
+        echo "    4. gh-pages: remove .bib files if present"
+        echo "    5. main:     remove site files; keep assets and README"
+        echo ""
+        echo "  Batched deployment is not available yet; this shows what it will do."
+    else
+        echo "    1. main:     commit all files"
+        echo "    2. gh-pages: remove assets and permission forms; push"
+        echo "    3. gh-pages: remove .bib files if present; push"
+        echo "    4. main:     remove site files; keep assets and README; push"
+    fi
+}
+
+if [ "$DRY_RUN" = 1 ]; then
+    print_plan
+    exit 0
+fi
+
+if [ "$FORCE_BATCHED" = 1 ]; then
+    echo "Error: batched deployment is not available yet. Use --dry-run to see the plan."
+    exit 1
+fi
+
 echo "=========================================="
 echo "PMLR Volume Deployment"
 echo "=========================================="
@@ -97,6 +215,12 @@ echo "  2. Create/update gh-pages with Jekyll files only"
 echo "  3. Clean main to keep only assets and README"
 echo "  4. PUSH both branches to GitHub"
 echo ""
+if [ "$DEPLOY_MODE" = batched ]; then
+    echo "Warning: this volume is over the batch threshold ($BATCH_THRESHOLD), but batched"
+    echo "deployment is not available yet. It will be pushed as single commits, which"
+    echo "GitHub may reject or time out."
+    echo ""
+fi
 if [[ "${SKIP_CONFIRM:-}" != "1" ]]; then
     read -p "Continue? (yes/no): " -r
     if [[ ! $REPLY =~ ^[Yy][Ee][Ss]$ ]]; then

@@ -1,6 +1,6 @@
 #!/bin/bash
 # =============================================================================
-# test_deploy_volume.sh — permission forms must never reach a pushed branch
+# test_deploy_volume.sh — deploy plan, and permission forms never being pushed
 # =============================================================================
 # Runs bin/deploy_volume.sh against throwaway repositories with a local bare
 # "origin". Nothing leaves the temporary directory.
@@ -95,6 +95,44 @@ echo "── no forms"
 new_volume clean; commit_push
 check "deploys" deploy_ok
 check "no forms folder created" test ! -e "$FORMS"
+
+run_flags() { SKIP_CONFIRM=1 bash "$ROOT/bin/deploy_volume.sh" "$@" > "$TMP/out.txt" 2>&1; }
+flags_fail() { ! run_flags "$@"; }
+says() { grep -qE -- "$1" "$TMP/out.txt"; }
+state() { git for-each-ref; git -C "$ORIGIN" for-each-ref; git status --porcelain; git symbolic-ref HEAD; }
+
+echo "── dry run and mode selection"
+new_volume plan
+mkdir assets/dang26a assets/Smith26a assets/3dvision26a
+echo post > _posts/2026-01-01-doe26a.md
+commit_push
+echo untracked > new.txt
+BEFORE="$(state)"
+check "dry run exits 0" run_flags 999 --dry-run
+check "changes nothing" test "$(state)" = "$BEFORE"
+check "totals" says 'assets: 4$'
+check "single mode under threshold" says 'mode: +single'
+check "letter d counted" says '^  d +2 +1  \(differ\)$'
+check "upper case folded" says '^  s +1 +0'
+check "non-letter ids reported" says '^  other +1 +0'
+check "flags before the volume number" run_flags --dry-run --batched 999
+check "--batched selects batched" says 'mode: +batched \(requested\)'
+run_flags 999 --dry-run --batch-threshold 3
+check "over threshold selects batched" says 'mode: +batched \(over threshold 3\)'
+run_flags 999 --dry-run --batch-threshold 4
+check "at threshold stays single" says 'mode: +single'
+run_flags 999 --dry-run --from-letter M
+check "--from-letter reported" says 'resume: from letter m$'
+check "real batched deploy refused" flags_fail 999 --batched
+check "refusal changes nothing" test "$(state)" = "$BEFORE"
+check "bad letter rejected" flags_fail 999 --dry-run --from-letter mm
+check "missing letter rejected" flags_fail 999 --from-letter
+check "bad threshold rejected" flags_fail 999 --dry-run --batch-threshold x
+check "unknown flag rejected" flags_fail 999 --dryrun
+check "missing volume rejected" flags_fail --dry-run
+check "over threshold still deploys as single commits" run_flags 999 --batch-threshold 1
+check "and warns" says 'Warning: this volume is over the batch threshold'
+check "gh-pages pushed" has_file gh-pages _posts/2026-01-01-doe26a.md
 
 echo
 echo "  Results: ${PASS} passed, ${FAIL} failed"
