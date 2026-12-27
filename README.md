@@ -153,7 +153,8 @@ The checker validates:
 | Check | What it catches |
 |---|---|
 | `@Proceedings` entry | Missing required fields (`name`, `volume`, …); `volume` not in braces; if `published` is present it must be `YYYY-MM-DD` (missing `published` is OK at submission — set when publishing); `published = {}` is an error |
-| PDF locations | PDFs in subdirectories (e.g. `pdfs/`) instead of the repository root; permission/consent PDF directories (e.g. `v304permissions/`) are ignored |
+| PDF locations | PDFs in subdirectories (e.g. `pdfs/`) instead of the repository root; permission/consent directories (e.g. `vNNNpermissions/`) are ignored here and reported separately |
+| Permission forms | Warns about signed author forms, by folder or file name, because volume repositories are public |
 | Supplementary locations | Supp files in subdirectories (e.g. `supplementary_material/`) instead of root |
 | BibTeX key / PDF match | Keys without a matching PDF; orphaned PDFs with no BibTeX entry; hyphenated keys (e.g. `hernandez-garcia25`) are fully supported |
 | Author name formatting | Missing comma separator (`YanjunXu` → `Xu, Yanjun`); lowercase surname; reversed `Given, Surname` order |
@@ -232,7 +233,11 @@ Keys such as `hernandez-garcia25` are valid and fully supported by the checker a
 Keys such as `miñoza26` are dropped silently by the BibTeX parser if they reach generation. `check_volume.rb` and `create_volume.rb` both refuse them and list every offending key. Rename the citekey to ASCII in the source `.bib` (do not rely on unicode tidying, which would change the identifier).
 
 **Permission/consent PDF directories**
-Directories named `*permissions*` or `*permission*` (e.g. `v330permissions/`) are excluded from the PDF-location check. They are also removed during deployment and do not appear in either published branch.
+Signed author forms should not be committed to a volume repository, which is public.
+
+- `pmlint` warns when it finds them: top-level folders with `permission`, `consent` or `agreement` in the name or starting with `copyright`, and files ending in `Permission` (e.g. `doe26aPermission.pdf`).
+- `deploy_volume.sh` removes them from `main` before `gh-pages` is created, and from an existing `gh-pages`. Files still on disk are moved to `../vNNNpermissions/`. It stops without pushing that branch if any other tracked file, outside `assets/` and `_posts/`, looks like a form.
+- Neither changes the git history, so keep forms out of the repository from the start.
 
 ## Testing
 

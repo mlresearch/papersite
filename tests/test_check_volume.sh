@@ -386,6 +386,22 @@ OUT=$(run_checker 993 "$FIXTURES/sections_missing")
 assert_error "sections-missing: doe26a missing section" "$OUT" "[doe26a] missing section"
 assert_exit_fail "sections-missing exits non-zero" "$FIXTURES/sections_missing" 993
 
+# ---------------------------------------------------------------------------
+section "permission forms — reported as a warning"
+# ---------------------------------------------------------------------------
+FORMS_VOL="$(mktemp -d)"
+trap 'rm -rf "$FORMS_VOL"' EXIT
+cp -R "$FIXTURES/clean_volume/." "$FORMS_VOL/"
+OUT=$(run_checker 999 "$FORMS_VOL")
+assert_error "permission-forms: none in clean volume" "$OUT" "No permission forms"
+
+mkdir "$FORMS_VOL/v999permissions" "$FORMS_VOL/copyright"
+touch "$FORMS_VOL/v999permissions/doe26aPermission.pdf" "$FORMS_VOL/copyright/smith26a.pdf"
+OUT=$(run_checker 999 "$FORMS_VOL")
+assert_error "permission-forms: counts and locates forms" "$OUT" "2 permission form file(s) in copyright/, v999permissions/"
+assert_no_error "permission-forms: not treated as stranded papers" "$OUT" "move to root"
+assert_exit_pass "permission-forms: warning does not fail the check" "$FORMS_VOL" 999
+
 # =============================================================================
 # Summary
 # =============================================================================

@@ -11,6 +11,7 @@ pre-publication validation script for PMLR volumes, smoke tests for
 bash tests/test_check_volume.sh
 bash tests/test_create_volume_keys.sh
 bash tests/test_pmlint.sh
+bash tests/test_deploy_volume.sh      # permission forms never reach a pushed branch
 bash tests/test_check_posts.sh
 ruby tests/test_tex_hyphenator.rb   # TeX Liang join signal + wrap decisions
 # covers clean / bad YAML / extras / author mismatch / missing pdf /

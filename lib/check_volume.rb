@@ -70,6 +70,12 @@ class VolumeChecker
   REQUIRED_PROCEEDINGS_FIELDS = %w[name shortname year editor start end address volume]
   SUPP_PATTERN = /-supp\.(pdf|zip|tar\.gz)$/i
   PDF_PATTERN  = /\.pdf$/i
+
+  # Signed author agreements. Keep in step with PERMISSION_FORM_PATHS in
+  # bin/deploy_volume.sh, which removes these before publishing.
+  PERMISSION_DIR_PATTERN  = /permission|consent|agreement|\Acopyright/i
+  PERMISSION_FILE_PATTERN = /permissions?\.[^.]+\z/i
+
   PROPER_NAMES_PATH = File.expand_path('proper_names.yml', __dir__)
 
   # Venue / boilerplate all-caps — do not suggest adding these to the YAML.
@@ -114,6 +120,7 @@ class VolumeChecker
     check_section_fields(content)
     check_pdf_locations
     check_supp_locations
+    check_permission_forms
     check_pdf_bib_match(content)
     check_author_names(content)
     check_name_control_sequences(content)
@@ -310,7 +317,7 @@ class VolumeChecker
     subdirs_with_pdfs = []
     Dir.glob(File.join(@vol_dir, '*/')).each do |subdir|
       next if File.basename(subdir) == 'assets'
-      next if File.basename(subdir) =~ /permissions?$/i
+      next if File.basename(subdir) =~ PERMISSION_DIR_PATTERN
       pdfs = Dir.glob(File.join(subdir, '**', '*.pdf'))
                  .reject { |f| File.basename(f) =~ SUPP_PATTERN }
       subdirs_with_pdfs << [File.basename(subdir), pdfs.size] if pdfs.any?
@@ -322,6 +329,27 @@ class VolumeChecker
       subdirs_with_pdfs.each do |dir, count|
         error "  #{count} PDF(s) in subdirectory '#{dir}/' — move to root"
       end
+    end
+  end
+
+  # A warning, not an error: editors may have been asked to include the forms.
+  # The repository is public, so they should know before it is merged.
+  def check_permission_forms
+    section "Permission forms"
+
+    forms = Dir.glob('**/*', base: @vol_dir).select do |path|
+      next false unless File.file?(File.join(@vol_dir, path))
+      next false if path.start_with?('_posts/')
+      top, rest = path.split('/', 2)
+      (rest && top =~ PERMISSION_DIR_PATTERN) || File.basename(path) =~ PERMISSION_FILE_PATTERN
+    end
+
+    if forms.empty?
+      ok "  No permission forms in the volume directory"
+    else
+      where = forms.map { |f| f.include?('/') ? "#{f.split('/').first}/" : 'root' }.uniq.sort
+      warn_msg "  #{forms.size} permission form file(s) in #{where.join(', ')}. " \
+               "Volume repositories are public: signed forms should not be committed"
     end
   end
 
