@@ -366,6 +366,28 @@ set -e
 assert_eq "pmlint fails when PDFs present without .bib" "$rc" "1"
 rm -rf "$TMP"
 
+# --- proceedings-template has no volume number: skip, unless papers are added ---
+TMP=$(mktemp -d)
+mkdir -p "$TMP/proceedings-template" "$TMP/renamed" "$TMP/other"
+echo "# template" | tee "$TMP/proceedings-template/README.md" > "$TMP/renamed/README.md"
+set +e
+(cd "$TMP/proceedings-template" && env -u GITHUB_REPOSITORY "$PMLINT" --check) >"$TMP/dir.txt" 2>&1
+assert_eq "pmlint skips template repo (by directory)" "$?" "0"
+assert_eq "template skip message" "$(grep -c 'template repository, which has no volume number' "$TMP/dir.txt")" "1"
+(cd "$TMP/renamed" && GITHUB_REPOSITORY=mlresearch/proceedings-template "$PMLINT" --check) >/dev/null 2>&1
+assert_eq "pmlint skips template repo (by GITHUB_REPOSITORY)" "$?" "0"
+(cd "$TMP/renamed" && git init -q && git remote add origin https://github.com/mlresearch/proceedings-template.git \
+  && env -u GITHUB_REPOSITORY "$PMLINT" --check) >/dev/null 2>&1
+assert_eq "pmlint skips template repo (by git remote)" "$?" "0"
+(cd "$TMP/other" && env -u GITHUB_REPOSITORY "$PMLINT" --check) >/dev/null 2>&1
+assert_eq "pmlint still needs an id in other directories" "$?" "1"
+cp "$FIXTURES/clean_volume/proceedings.bib" "$TMP/proceedings-template/"
+(cd "$TMP/proceedings-template" && env -u GITHUB_REPOSITORY "$PMLINT" --check) >"$TMP/bib.txt" 2>&1
+assert_eq "pmlint fails when papers are added to the template" "$?" "1"
+assert_eq "template error points to volume repo" "$(grep -c 'your own volume repository' "$TMP/bib.txt")" "1"
+set -e
+rm -rf "$TMP"
+
 echo
 echo "Passed: $PASS  Failed: $FAIL"
 if [[ "$FAIL" -gt 0 ]]; then

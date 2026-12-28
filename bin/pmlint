@@ -166,7 +166,19 @@ infer_volume_id() {
   return 1
 }
 
+# mlresearch/proceedings-template is the starting point for volumes, so it has no
+# volume number of its own.
+TEMPLATE_REPO="proceedings-template"
+is_template_repo() {
+  local remote=""
+  [[ "$(basename "$(pwd)")" == "$TEMPLATE_REPO" ]] && return 0
+  [[ "${GITHUB_REPOSITORY:-}" == */"$TEMPLATE_REPO" ]] && return 0
+  remote="$(git remote get-url origin 2>/dev/null)" || return 1
+  [[ "$(basename "$remote" .git)" == "$TEMPLATE_REPO" ]]
+}
+
 VOLUME=""
+IS_TEMPLATE=0
 if [[ "$SCOPE" != "posts" ]]; then
   if [[ -n "$VOLUME_ARG" ]]; then
     if ! VOLUME="$(normalize_volume_id "$VOLUME_ARG")"; then
@@ -175,7 +187,12 @@ if [[ "$SCOPE" != "posts" ]]; then
       exit 1
     fi
   else
-    if ! VOLUME="$(infer_volume_id)"; then
+    if VOLUME="$(infer_volume_id)"; then
+      :
+    elif is_template_repo; then
+      VOLUME="$TEMPLATE_REPO"
+      IS_TEMPLATE=1
+    else
       echo "ERROR: Could not infer volume id from directory or git remote." >&2
       echo "       Run from a vNNN/rNNN repo, or pass the id explicitly." >&2
       usage >&2
@@ -462,7 +479,11 @@ EOF
   fi
 fi
 
-VOL_DIR="$(resolve_volume_dir "$VOLUME")"
+if [[ "$IS_TEMPLATE" -eq 1 ]]; then
+  VOL_DIR="$(pwd)"
+else
+  VOL_DIR="$(resolve_volume_dir "$VOLUME")"
+fi
 
 echo "pmlint mode=$MODE volume=$VOLUME"
 echo "  papersite: $ROOT"
@@ -526,6 +547,18 @@ volume_awaits_submission() {
   done
   return 0
 }
+
+if [[ "$IS_TEMPLATE" -eq 1 ]]; then
+  echo
+  if volume_awaits_submission "$VOL_DIR"; then
+    echo "pmlint: SKIPPED — this is the template repository, which has no volume number."
+    echo "         Intake lint runs in the vNNN/rNNN repository for each volume."
+    exit 0
+  fi
+  echo "ERROR: Found .bib or PDF files in the template repository." >&2
+  echo "       Submit proceedings to your own volume repository (vNNN/rNNN) instead." >&2
+  exit 1
+fi
 
 if [[ -z "$BIBFILE" ]] && volume_awaits_submission "$VOL_DIR"; then
   echo
