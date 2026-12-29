@@ -1,10 +1,10 @@
 ---
 id: "2026-12-25_carriage-returns-in-abstracts"
 title: "Carriage returns stranded in published abstracts by bibtex-ruby on CRLF .bib files"
-status: "Proposed"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-25"
-last_updated: "2026-12-25"
+last_updated: "2026-12-29"
 category: "bugs"
 related_cips: ["000D"]
 owner: "Neil Lawrence"
@@ -54,7 +54,7 @@ belong in `papersite`.
 - [x] `check_posts.rb` flags stray `\r` in post front matter strings and
       `tidy_posts.rb` (`pmlint posts --fix`) removes `\r` escapes safely
       (landed in `7fe9429`; `v189` cleaned in `66a1521`).
-- [ ] Remaining 23 published volumes carrying `\r` escapes (`v58, v60, v73,
+- [x] Remaining 23 published volumes carrying `\r` escapes (`v58, v60, v73,
       v83, v87, v95, v96, v98, v105, v118, v129, v138, v160, v172, v184,
       v203, v204, v223, v245, v260, v294, v295, v307`, noted in
       `2026-12-24_posts-text-artifacts-in-sectioned-volumes`) cleaned in a
@@ -86,3 +86,10 @@ with `bibtex-ruby`'s `gsub!(/\n\s*/, ' ')` on CRLF `.bib` inputs. Multi-paragrap
 entries in `v58`, `v60`, `v83`, `v98`, `v105`, and `v307` had `\r` cleaned
 during the `CIP-000D` pass; single-paragraph `\r` entries across the 23
 volumes remain ready for `pmlint posts --fix`.
+
+### 2026-12-29
+
+Closed. Parsing the front matter of every post on `origin/gh-pages` found no
+carriage returns in any of the 23 volumes. The same scan finds them in
+revisions from before the clean-up (43 posts in `v204`, 23 in `v138`, 14 in
+`v105`). The 25 published volumes without a local clone have none either.

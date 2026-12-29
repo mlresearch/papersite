@@ -2,7 +2,7 @@
 author: "Neil D. Lawrence"
 created: "2026-12-26"
 id: "000F"
-last_updated: "2026-12-26"
+last_updated: "2026-12-29"
 status: "In Progress"
 compressed: false
 related_requirements: ["0003", "0005"]
@@ -190,6 +190,7 @@ changes.
 - [x] `pmlint` gates for leftover abstract braces and uncomposed dotless-i
 - [x] Read-only fleet survey
 - [x] Reviewed fleet repair, Pages rebuilds, and live checks
+- [ ] Volumes missed by the survey because they had no local clone
 
 ### Fleet survey (read-only, 2026-12-26)
 
@@ -316,6 +317,18 @@ Live HTML and BibTeX no longer show the grouping braces. Named checks:
 A scan of all 115 repaired live abstracts found no remaining `{X}` grouping
 around a decoded letter. `v139/gorbunov21a` still shows `{–}`, which is a
 dash group and stays out of scope.
+
+### Volumes without local clones (read-only, 2026-12-29)
+
+The fleet survey covered local checkouts only. Running it on the 25
+published volumes without one flagged four posts in three volumes:
+
+- `v167/liu22a`: `H{ö}lder`
+- `v222/wu24b`: `Nystr{ö}m`
+- `v222/zhang24b`: `Fr{é}chet`, twice
+- `v237/menart24a`: `Kurdyka-{Ł}ojasiewicz` and `Polyak-{Ł}ojasiewicz`
+
+All four unwrap automatically. The fixes are prepared but not yet published.
 
 ## References
 
