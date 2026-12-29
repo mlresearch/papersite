@@ -1,12 +1,15 @@
 #!/bin/bash
 
 # =============================================================================
-# test_create_volume_keys.sh — create_volume.rb must fail on non-ASCII keys
+# test_create_volume_keys.sh — create_volume.rb must not drop papers
 # =============================================================================
 #
 # papersite#2: invalid citekeys were dropped silently during generation.
 # create_volume.rb must refuse the input and name every bad key *before*
 # unicode tidying (which would rewrite the identifiers).
+#
+# Malformed author fields used to be skipped with a warning and exit status 0.
+# create_volume.rb must name every such entry and write no posts.
 #
 # Usage:
 #   bash tests/test_create_volume_keys.sh
@@ -61,7 +64,7 @@ assert_exit_pass_check() {
 }
 
 echo "============================================================"
-echo "  create_volume.rb invalid-key tests"
+echo "  create_volume.rb dropped-paper tests"
 echo "============================================================"
 
 TMP=$(mktemp -d)
@@ -101,6 +104,33 @@ ruby -e "
 STATUS=$?
 set -e
 assert_exit_pass_check "clean_volume keys are ASCII" "$STATUS"
+
+echo
+echo "── author_commas — malformed author fields"
+
+AUTHORS="$TMP/authors"
+mkdir "$AUTHORS"
+cp "$FIXTURES/author_commas/proceedings.bib" "$AUTHORS/"
+set +e
+OUT=$(cd "$AUTHORS" && ruby "$CREATE" -v 895 -b proceedings.bib --skip-pdf-check --quiet 2>&1)
+STATUS=$?
+set -e
+assert_exit_fail "author_commas create_volume exits non-zero" "$STATUS"
+assert_error "author_commas counts entries" "$OUT" "Missing or malformed author field in 2 of 4 entries"
+assert_error "author_commas names perreault26" "$OUT" "'perreault26': Alternate Training Procedures"
+assert_error "author_commas names galvan-lopez26" "$OUT" "'galvan-lopez26': Soft Symbol Grounding"
+assert_exit_pass_check "author_commas wrote no posts" "$(ls "$AUTHORS/_posts" | wc -l)"
+
+echo
+echo "── author_commas — all papers generated once corrected"
+
+sed -i.bak -e 's/Vincent, Labib/Vincent and Labib/' -e 's/Nijesh , Belle/Nijesh and Belle/' "$AUTHORS/proceedings.bib"
+set +e
+OUT=$(cd "$AUTHORS" && ruby "$CREATE" -v 895 -b proceedings.bib --skip-pdf-check --quiet 2>&1)
+STATUS=$?
+set -e
+assert_exit_pass_check "corrected volume exits zero" "$STATUS"
+assert_error "corrected volume writes every post" "posts: $(ls "$AUTHORS/_posts" | wc -l | tr -d ' ')" "posts: 4"
 
 echo
 echo "============================================================"

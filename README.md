@@ -167,12 +167,14 @@ The checker validates:
 | Permission forms | Warns about signed author forms, by folder or file name, because volume repositories are public |
 | Supplementary locations | Supp files in subdirectories (e.g. `supplementary_material/`) instead of root |
 | BibTeX key / PDF match | Keys without a matching PDF; orphaned PDFs with no BibTeX entry; hyphenated keys (e.g. `hernandez-garcia25`) are fully supported |
-| Author name formatting | Missing comma separator (`YanjunXu` → `Xu, Yanjun`); lowercase surname; reversed `Given, Surname` order |
+| Author name formatting | Missing comma separator (`YanjunXu` → `Xu, Yanjun`); lowercase surname; reversed `Given, Surname` order; more than two commas in a name, or two that are not `von Last, Jr, First` or `Name,,`, which means ` and ` was left out between authors (`Perreault, Vincent, Labib, Richard`) |
+| PDF header volume and page count | Warns if the PMLR header on a PDF's first page names a different volume, or the number of pages disagrees with `pages`. Uses Poppler (`pdftotext`, `pdfinfo`) or Ghostscript (`gs`, included in most TeX distributions) if installed; otherwise skipped with a warning |
 | Name control sequences | Unbraced special-letter commands in `author`/`editor` such as `P\lo\'nska` or `Pae\ssens`: TeX reads `\lo` / `\ssens` as one unknown command, which would publish as `P\lońska`. The message suggests the braced form (`P{\l}o{\'n}ska`, `Pae{\ss}ens`). Special letters (`\l`, `\o`, `\ss`, `\aa`, `\dh`, `\i`, …), accents (`\c`, `\v`, `\H`, …) and `$…$` spans are accepted |
 | Double backslashes | `\\textit`, `\\Delta`, etc. that should be single backslash |
 | Escaped characters | `\$`, `\_` in abstracts/titles that should be unescaped; `\{` / `\}` only when the same field is over-escaped (e.g. `\\textit\{…\}`, `T^\{-1\}`) — literal braces such as `\{$a, b$\}` are valid and not flagged |
 | Double-braced pages | `pages = {{4-24}}` instead of `{4-24}` — renders page numbers with literal braces on the site |
 | Non-ASCII BibTeX keys | Keys like `miñoza26` that will fail during processing |
+| Unmapped Unicode | Every non-ASCII character with no entry in `unicode_replacements.yml`, listed together with its location; `create_volume.rb` would refuse the file |
 | PDF extraction ligatures | Unicode `ﬀ`/`ﬁ`/`ﬂ`/`ﬃ`/`ﬄ` (U+FB00–FB06) from PDF text extraction — replace with ASCII `ff`/`fi`/`fl`/`ffi`/`ffl` |
 | PDF line-wrap hyphens | ASCII `knowl- edge` / `state- of-the-art` from PDF line breaks — fix with `tidy_bibtex --fix-wrap-hyphens` or `pmlint --fix` |
 | Over-escaped `\textbackslash` | `\textbackslash{}log` instead of `\log` — fix with `tidy_bibtex --fix-textbackslash` or `pmlint --fix` |
@@ -243,7 +245,7 @@ If present, it must be `published = {YYYY-MM-DD}`. Empty `published = {}` is an 
 Commands such as `{\color{blue}{...}}` or `\textcolor` in abstracts cause BibTeX parse failures due to unbalanced braces. Strip all LaTeX colour/formatting commands from abstracts before submission — they are not rendered in the proceedings HTML anyway.
 
 **Unicode characters in abstracts and titles**
-Characters such as `É`, `–`, `'` (left single quote, U+2018) in abstracts or titles are replaced by their LaTeX equivalents during processing via `unicode_replacements.yml`. If `create_volume.rb` errors with "No substitution found for Unicode character X", add an entry to `unicode_replacements.yml` (papersite root):
+Characters such as `É`, `–`, `'` (left single quote, U+2018) in abstracts or titles are replaced by their LaTeX equivalents during processing via `unicode_replacements.yml`. `pmlint --check` and `create_volume.rb` list every character that has no mapping. Use the LaTeX command in the `.bib`, or add an entry to `unicode_replacements.yml` (papersite root):
 
 ```yaml
 X:
@@ -256,6 +258,9 @@ Keys such as `hernandez-garcia25` are valid and fully supported by the checker a
 
 **Non-ASCII BibTeX keys**
 Keys such as `miñoza26` are dropped silently by the BibTeX parser if they reach generation. `check_volume.rb` and `create_volume.rb` both refuse them and list every offending key. Rename the citekey to ASCII in the source `.bib` (do not rely on unicode tidying, which would change the identifier).
+
+**Commas between authors**
+Authors must be separated by ` and `. With a comma instead, the BibTeX parser returns no authors at all for the entry. `pmlint` reports the name, and `create_volume.rb` stops and lists every entry with a missing or malformed author field before it moves PDFs or writes posts.
 
 **Permission/consent PDF directories**
 Signed author forms should not be committed to a volume repository, which is public.
@@ -289,7 +294,7 @@ fixtures for file-location checks.
 ```bash
 cd ~/mlresearch/papersite
 bash tests/test_check_volume.sh           # check_volume.rb regression tests
-bash tests/test_create_volume_keys.sh     # create_volume.rb refuses non-ASCII keys
+bash tests/test_create_volume_keys.sh     # create_volume.rb refuses non-ASCII keys and malformed authors
 ```
 
 **Fixtures** (`tests/fixtures/`):
@@ -298,6 +303,8 @@ bash tests/test_create_volume_keys.sh     # create_volume.rb refuses non-ASCII k
 |---|---|---|
 | `v304_original/` | `git show 59fd75f:proceedings.bib` | Author errors, double backslashes, escaped chars, `volume` not in braces |
 | `v328_original/` | `git show 0545422:CPAL26.bib` | Non-ASCII BibTeX keys |
+| `author_commas/` | v357 author fields and synthetic entries | Comma in place of ` and `; valid suffix and mononym forms |
+| `unmapped_unicode/` | Synthetic | Characters missing from `unicode_replacements.yml` |
 | `pdfs_in_subdir/` | Synthetic | PDFs in `pdfs/` subdirectory |
 | `supps_in_subdir/` | Synthetic | Supplementary files in `supplementary_material/` |
 | `clean_volume/` | Synthetic | All checks pass; zero-exit regression |

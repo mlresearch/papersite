@@ -44,6 +44,8 @@ jobs:
           ruby test/test_wrap_hyphen_review.rb
           ruby test/test_restore_name_prefixes.rb
           ruby test/test_text_field_artifacts.rb
+          ruby test/test_bibtex_names.rb
+          ruby test/test_pdf_first_page.rb
 
       - name: Run pmlint smoke tests
         run: |
@@ -85,6 +87,7 @@ jobs:
         run: |
           ruby test/test_bibtex_keys.rb
           ruby test/test_tidy_bib_unicode.rb
+          ruby test/test_unicode_replacements.rb
           ruby tests/test_yaml_date_anchors.rb
 
       - name: Run abstract conversion and restoration tests
@@ -94,11 +97,17 @@ jobs:
           ruby test/test_restore_abstract_paragraphs.rb
           ruby test/test_restore_abstract_braces.rb
 
+      - name: Install Poppler
+        # Optional for pmlint: without it the PDF header checks are skipped.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+
       - name: Run check_volume regression tests
         run: |
           bash tests/test_check_volume.sh --verbose
 
-      - name: Run create_volume invalid-key tests
+      - name: Run create_volume dropped-paper tests
         run: |
           bash tests/test_create_volume_keys.sh --verbose
 

@@ -3,6 +3,7 @@
 require 'yaml'
 require 'unicode/name'
 require 'optparse'
+require_relative 'unicode_replacements'
 
 options = { accept_all: false, strict: false, verbose: false, quiet: false }
 OptionParser.new do |opts|
@@ -28,15 +29,7 @@ end
 
 input_file = ARGV[0]
 output_file = ARGV[1] || input_file.sub(/\.bib$/, '_clean.bib')
-UNICODE_REPLACEMENTS_FILE = File.expand_path('../../unicode_replacements.yml', __FILE__)
-
-def load_replacements
-  if File.exist?(UNICODE_REPLACEMENTS_FILE)
-    YAML.load_file(UNICODE_REPLACEMENTS_FILE) || {}
-  else
-    {}
-  end
-end
+UNICODE_REPLACEMENTS_FILE = UnicodeReplacements::PATH
 
 def sanitize_replacement(str)
   str.to_s.strip.gsub(/[
@@ -88,14 +81,9 @@ def get_replacement(char, replacements, options)
       end
     end
   else
-    if options[:accept_all] || options[:strict]
-      if options[:strict]
-        STDERR.puts "[ERROR] No substitution found for Unicode character '#{char}' (#{name}) in strict mode."
-        exit 2
-      else
-        STDERR.puts "[WARNING] No substitution found for Unicode character '#{char}' (#{name}). Skipping in accept-all mode."
-        return char # leave as is
-      end
+    if options[:accept_all]
+      STDERR.puts "[WARNING] No substitution found for Unicode character '#{char}' (#{name}). Skipping in accept-all mode."
+      return char # leave as is
     else
       loop do
         print "Unicode character '#{char}' (#{name}) detected. Please provide a replacement: "
@@ -146,7 +134,15 @@ if options[:verbose]
     puts "  '#{char}' (#{unicode_name(char) || 'UNKNOWN'})"
   end
 end
-replacements = load_replacements
+replacements = UnicodeReplacements.load
+if options[:strict]
+  # Name every missing character, so that they can all be mapped in one go.
+  missing = unicode_chars.reject { |char| replacements.key?(char) }
+  missing.each do |char|
+    STDERR.puts "[ERROR] No substitution found for Unicode character #{UnicodeReplacements.describe(char)} in strict mode."
+  end
+  exit 2 if missing.any?
+end
 replacement_map = {}
 unicode_chars.each do |char|
   replacement = get_replacement(char, replacements, options)

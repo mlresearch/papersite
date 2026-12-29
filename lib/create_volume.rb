@@ -153,7 +153,12 @@ MLResearch.write_volume_files(volume_info)
 directory_name = "_posts"
 Dir.mkdir(directory_name) unless File.exist?(directory_name)
 # TK should have a way of deciding whether papers are to be stored RAW or in the GH-pages
-MLResearch.extractpapers(bib_file, volume_no, volume_info, software_file, video_file, supp_file, supp_name, verbose && !quiet, quiet, skip_pdf_check)  
+begin
+  MLResearch.extractpapers(bib_file, volume_no, volume_info, software_file, video_file, supp_file, supp_name, verbose && !quiet, quiet, skip_pdf_check)
+rescue MLResearch::MalformedAuthorError => e
+  STDERR.puts e.message
+  exit 1
+end
 out = File.open('index.html', 'w')
 out.puts "---"
 out.puts "layout: home"

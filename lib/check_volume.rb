@@ -36,6 +36,12 @@
 #      P{\l}o{\'n}ska
 #  17. After detex_abstract, abstracts contain no leftover TeX grouping braces
 #      outside math (CIP-000F)
+#  18. At most two commas per author name, and two only as "von Last, Jr, First"
+#      or "Name,," — more means " and " was left out between authors
+#  19. Every non-ASCII character has an entry in unicode_replacements.yml, since
+#      create_volume.rb refuses the volume otherwise
+#  20. The PMLR header on each PDF names this volume, and the page count agrees
+#      with the pages field (warnings; needs Poppler or Ghostscript)
 #
 # Usage:
 #   ruby check_volume.rb -v VOLUME -d DIRECTORY [-b BIBFILE] [--add-proper-names]
@@ -47,6 +53,9 @@ require_relative 'bibtex_keys'
 require_relative 'pdf_wrap_hyphens'
 require_relative 'text_field_artifacts'
 require_relative 'abstract_grouping_braces'
+require_relative 'bibtex_names'
+require_relative 'unicode_replacements'
+require_relative 'pdf_first_page'
 
 # =============================================================================
 # Colours
@@ -122,6 +131,7 @@ class VolumeChecker
     check_supp_locations
     check_permission_forms
     check_pdf_bib_match(content)
+    check_pdf_first_pages(content)
     check_author_names(content)
     check_name_control_sequences(content)
     check_double_backslashes(content)
@@ -131,6 +141,7 @@ class VolumeChecker
     check_dq_fields_with_latex_umlauts(content)
     check_double_braced_pages(content)
     check_non_printable_characters(content)
+    check_unmapped_unicode(content)
     check_mojibake(content)
     check_abstract_grouping_braces(content)
     check_pdf_extraction_ligatures(content)
@@ -406,6 +417,90 @@ class VolumeChecker
     end
   end
 
+  # Warnings, not errors: the text layer of a PDF is not always reliable, and
+  # some papers have pages beyond the range given in the bib.
+  def check_pdf_first_pages(content)
+    section "PDF header volume and page count"
+
+    papers = content.scan(/@InProceedings\s*\{\s*([\w-]+)\s*,/i).flatten.uniq
+                    .to_h { |key| [key, File.join(@vol_dir, "#{key}.pdf")] }
+                    .select { |_key, path| File.file?(path) }
+    if papers.empty?
+      ok "  No paper PDFs to check"
+      return
+    end
+
+    tool = PdfFirstPage.extractor
+    unless tool
+      warn_msg "  Skipped: needs pdftotext and pdfinfo (Poppler) or gs (Ghostscript), and neither is installed"
+      return
+    end
+
+    pages = extract_inproceedings_pages(content)
+    infos = PdfFirstPage.read_all(papers.values, tool)
+    expected = bib_volume_number(content)
+    wrong_volume = Hash.new { |hash, key| hash[key] = [] }
+    also_other = []
+    no_header = []
+    unreadable = []
+    wrong_count = []
+
+    papers.each do |key, path|
+      info = infos[path]
+      if info.nil?
+        unreadable << key
+        next
+      end
+
+      volumes = PdfFirstPage.header_volumes(info.text)
+      if volumes.empty?
+        no_header << key
+      elsif expected && !volumes.include?(expected)
+        wrong_volume[volumes.join(', ')] << key
+      elsif expected && volumes.size > 1
+        also_other << key
+      end
+
+      count = PdfFirstPage.page_count(pages[key])
+      if count && count != info.pages
+        wrong_count << "  [#{key}] PDF has #{info.pages} page(s) but pages = {#{pages[key]}} is #{count}"
+      end
+    end
+
+    wrong_volume.each do |volumes, keys|
+      warn_msg "  #{keys.size} of #{papers.size} PDF(s) name volume #{volumes} in the PMLR header, " \
+               "not #{expected}: #{keys.join(', ')}"
+    end
+    wrong_count.each { |message| warn_msg message }
+    warn_msg "  Could not read #{unreadable.size} PDF(s): #{unreadable.join(', ')}" if unreadable.any?
+    if also_other.any?
+      puts "    #{also_other.size} PDF(s) name volume #{expected} but have another volume's header in the text too, " \
+           "probably hidden under a corrected one: #{also_other.join(', ')}"
+    end
+    puts "    No PMLR header found on #{no_header.size} PDF(s): #{no_header.join(', ')}" if no_header.any?
+
+    return if unreadable.any? || wrong_volume.any? || wrong_count.any?
+
+    ok "  Header volumes and page counts agree with the bib"
+  end
+
+  def extract_inproceedings_pages(content)
+    pages = {}
+    content.scan(/@InProceedings\s*\{\s*([\w-]+)\s*,/i) do
+      key = Regexp.last_match(1)
+      block = entry_body_from(content, Regexp.last_match.end(0))
+      pages[key] = block[/^\s*pages\s*=\s*[{"]*([^{}",]*)/i, 1].to_s.strip
+    end
+    pages
+  end
+
+  # Volume number from @Proceedings, or from the -v option if it has none.
+  def bib_volume_number(content)
+    block = content[/@Proceedings\s*\{[^,]+,(.*?)^\}/im, 1].to_s
+    number = block[/^\s*volume\s*=\s*[{"]*\s*[vr]?(\d+)/i, 1] || @volume.to_s[/\d+/]
+    number&.to_i
+  end
+
   def check_author_names(content)
     section "Author name formatting"
 
@@ -448,12 +543,14 @@ class VolumeChecker
       end
       author_val = slice[0...end_idx].gsub(/\s+/, ' ').strip
 
-      author_val.split(/\s+and\s+/i).each do |part|
-        part = part.strip
+      BibTeXNames.split_names(author_val).each do |part|
         next if part.empty?
         next if part =~ /\A\{[^{}]*(\{[^{}]*\}[^{}]*)?\}\z/  # organisation name wrapped in braces
 
-        if part !~ /,/
+        if (problem = BibTeXNames.comma_problem(part))
+          issues << "  [#{key}] #{problem}: '#{part}' — separate authors with ' and ' " \
+                    "(two commas are only valid as 'von Last, Jr, First' or 'Name,,')"
+        elsif part !~ /,/
           issues << "  [#{key}] No comma in name: '#{part}'"
         elsif part[0] =~ /[a-z]/
           # BibTeX "von Last, First" format: lowercase words at the start are
@@ -651,6 +748,35 @@ class VolumeChecker
       ok "  No \\textbackslash over-escaping found in abstracts/titles"
     else
       issues.uniq.each { |i| error i }
+    end
+  end
+
+  # create_volume.rb converts the whole .bib to ASCII and refuses it if any
+  # character has no mapping, so the whole file is checked here too.
+  def check_unmapped_unicode(content)
+    section "Unicode characters without a LaTeX mapping"
+
+    missing = UnicodeReplacements.unmapped(content)
+    if missing.empty?
+      ok "  All non-ASCII characters are in unicode_replacements.yml"
+      return
+    end
+
+    places = Hash.new { |hash, key| hash[key] = [] }
+    pattern = Regexp.union(missing)
+    current_key = nil
+    content.each_line.with_index(1) do |line, lineno|
+      if (m = line.match(/@\w+\s*\{\s*([\w-]+)\s*,/i))
+        current_key = m[1]
+      end
+      line.scan(pattern).uniq.each { |char| places[char] << "[#{current_key || '?'}] line #{lineno}" }
+    end
+
+    missing.each do |char|
+      where = places[char].first(3).join(', ')
+      where += " and #{places[char].size - 3} more line(s)" if places[char].size > 3
+      error "  #{UnicodeReplacements.describe(char)} has no entry in unicode_replacements.yml: #{where} " \
+            "— use the LaTeX command instead, or ask for a mapping to be added"
     end
   end
 

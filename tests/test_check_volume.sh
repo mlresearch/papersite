@@ -31,6 +31,9 @@
 #   fixtures/literal_braces/  — Synthetic: valid \{ \} literal braces; must pass
 #   fixtures/clean_volume/    — Synthetic: all checks should pass
 #                               (includes legitimate UTF-8 punctuation)
+#   fixtures/author_commas/   — Two real v357 author fields with a comma in place
+#                               of " and ", plus valid suffix / mononym forms
+#   fixtures/unmapped_unicode/ — Synthetic: characters with no LaTeX mapping
 #   fixtures/abstract_grouping_ok/ — Synthetic: accent commands convert without leftover braces
 # Usage:
 #   cd ~/mlresearch/papersite
@@ -264,7 +267,9 @@ assert_error "mojibake: flags Ã©" "$OUT" 'UTF-8 read as Latin-1 "Ã©" — pro
 assert_error "mojibake: flags Â + no-break space" "$OUT" 'probably U+00A0'
 assert_error "mojibake: flags U+FFFD" "$OUT" 'U+FFFD replacement character'
 assert_error "mojibake: attributes to adams10a" "$OUT" "[adams10a]"
-assert_no_error "mojibake: Portuguese SÃO / ÂNGELO not flagged" "$OUT" "[agovic10a]"
+# Only the mojibake messages: Ã and Â themselves have no LaTeX mapping yet, which
+# the unmapped-character check reports.
+assert_no_error "mojibake: Portuguese SÃO / ÂNGELO not flagged" "$(echo "$OUT" | grep 'Latin-1 "')" "[agovic10a]"
 assert_exit_fail "mojibake exits non-zero" "$FIXTURES/mojibake" 891
 
 # ---------------------------------------------------------------------------
@@ -401,6 +406,71 @@ OUT=$(run_checker 999 "$FORMS_VOL")
 assert_error "permission-forms: counts and locates forms" "$OUT" "2 permission form file(s) in copyright/, v999permissions/"
 assert_no_error "permission-forms: not treated as stranded papers" "$OUT" "move to root"
 assert_exit_pass "permission-forms: warning does not fail the check" "$FORMS_VOL" 999
+
+# ---------------------------------------------------------------------------
+section "author_commas — comma in place of ' and '"
+# ---------------------------------------------------------------------------
+OUT=$(run_checker 895 "$FIXTURES/author_commas")
+
+assert_error "author-commas: v357 perreault26" "$OUT" "[perreault26] 3 commas in one name: 'Perreault, Vincent, Labib, Richard'"
+assert_error "author-commas: space before comma" "$OUT" "[galvan-lopez26] 3 commas in one name: 'Upreti, Nijesh , Belle, Vaishak'"
+assert_error "author-commas: two commas without a suffix" "$OUT" "[twocommas26] 2 commas in one name: 'Hertz, Alain, Labib'"
+assert_no_error "author-commas: suffix, mononym and braced group pass" "$OUT" "[valid26]"
+assert_exit_fail "author-commas exits non-zero" "$FIXTURES/author_commas" 895
+
+# ---------------------------------------------------------------------------
+section "unmapped_unicode — every character the build would refuse"
+# ---------------------------------------------------------------------------
+OUT=$(run_checker 896 "$FIXTURES/unmapped_unicode")
+
+assert_error "unmapped: first character with its entry" "$OUT" "'ꙮ' (U+A66E"
+assert_error "unmapped: location" "$OUT" "[smith26a] line 19"
+assert_error "unmapped: second character in the same run" "$OUT" "'𐎀' (U+10380"
+assert_no_error "unmapped: mapped characters pass" "$OUT" "'é' (U+00E9"
+assert_exit_fail "unmapped exits non-zero" "$FIXTURES/unmapped_unicode" 896
+OUT=$(run_checker 999 "$FIXTURES/clean_volume")
+assert_no_error "unmapped: clean volume" "$OUT" "has no entry in unicode_replacements.yml"
+
+# ---------------------------------------------------------------------------
+section "PDF header volume and page count — reported as warnings"
+# ---------------------------------------------------------------------------
+PDF_VOL="$(mktemp -d)"
+trap 'rm -rf "$FORMS_VOL" "$PDF_VOL"' EXIT
+cp "$FIXTURES/clean_volume/proceedings.bib" "$PDF_VOL/"
+MAKE_PDF="$SCRIPT_DIR/make_pdf.rb"
+
+# The check must be skipped, not fail, when no extractor is installed.
+ruby "$MAKE_PDF" "$PDF_VOL/smith26a.pdf" 10 "Proceedings of Machine Learning Research vol 284:1-10, 2026"
+ruby "$MAKE_PDF" "$PDF_VOL/doe26a.pdf" 10 "Proceedings of Machine Learning Research vol 999:11-20, 2026"
+RUBY_BIN="$(ruby -e 'print RbConfig.ruby')"
+OUT=$(PATH=/nonexistent "$RUBY_BIN" "$CHECKER" -v 999 -d "$PDF_VOL" 2>&1 || true)
+assert_error "pdf: skipped with a warning without an extractor" "$OUT" "Skipped: needs pdftotext and pdfinfo (Poppler) or gs (Ghostscript)"
+assert_error "pdf: other checks still run without an extractor" "$OUT" "is ready for publication"
+
+if ! { command -v pdftotext && command -v pdfinfo || command -v gs; } >/dev/null; then
+  echo "  SKIPPED: the remaining PDF tests need Poppler or Ghostscript"
+else
+  OUT=$(run_checker 999 "$PDF_VOL")
+  assert_error "pdf: names the wrong volume" "$OUT" "1 of 2 PDF(s) name volume 284 in the PMLR header, not 999: smith26a"
+  assert_no_error "pdf: correct page counts pass" "$OUT" "page(s) but pages"
+  assert_exit_pass "pdf: warning does not fail the check" "$PDF_VOL" 999
+
+  # v357: corrected header stamped over the original, which stays in the text.
+  ruby "$MAKE_PDF" "$PDF_VOL/smith26a.pdf" 9 "Proceedings of Machine Learning Research vol 284:1-9, 2026" \
+    "Proceedings of Machine Learning Research vol 999:1-9, 2026"
+  OUT=$(run_checker 999 "$PDF_VOL")
+  assert_no_error "pdf: corrected header is not a warning" "$OUT" "in the PMLR header, not"
+  assert_error "pdf: hidden header is mentioned" "$OUT" "1 PDF(s) name volume 999 but have another volume's header"
+  assert_error "pdf: page count mismatch" "$OUT" "[smith26a] PDF has 9 page(s) but pages = {1--10} is 10"
+
+  ruby "$MAKE_PDF" "$PDF_VOL/smith26a.pdf" 10 "Proceedings of Machine Learning Research vol 999:1-10, 2026"
+  OUT=$(run_checker 999 "$PDF_VOL")
+  assert_error "pdf: matching PDFs pass" "$OUT" "Header volumes and page counts agree with the bib"
+
+  echo "not a PDF" > "$PDF_VOL/smith26a.pdf"
+  OUT=$(run_checker 999 "$PDF_VOL")
+  assert_error "pdf: unreadable PDF is reported" "$OUT" "Could not read 1 PDF(s): smith26a"
+fi
 
 # =============================================================================
 # Summary

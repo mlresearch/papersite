@@ -33,6 +33,8 @@ class String
 end
 
 module MLResearch
+  class MalformedAuthorError < StandardError; end
+
   def self.basedir
     # Get base of directory containing `papersite` repo by going three
     # steps up from where this file is located
@@ -374,6 +376,24 @@ module MLResearch
       return disambiguate_chars(div-1) + (mod+97).chr
     end
   end
+  # True when the parser found no usable first author, e.g. because a comma was
+  # used in place of " and " and bibtex-ruby returned an empty name list.
+  def self.malformed_author?(ha)
+    first = ha['author'].is_a?(Array) ? ha['author'][0] : nil
+    !first.is_a?(Hash) || first['family'].nil?
+  end
+
+  # Refuse the volume rather than leave papers out of it.
+  def self.assert_authors!(papers)
+    bad = papers.select { |ha| malformed_author?(ha) }
+    return if bad.empty?
+
+    listed = bad.map { |ha| "  '#{ha['id']}': #{ha['title']}" }.join("\n")
+    raise MalformedAuthorError,
+          "ERROR: Missing or malformed author field in #{bad.size} of #{papers.size} entries " \
+          "(check that authors are separated by ' and '):\n#{listed}"
+  end
+
   def self.extractpapers(bib_file, volume_no, volume_info, software_file=nil, video_file=nil, supp_file=nil, supp_name=nil, verbose=false, quiet=false, skip_pdf_check=false)
     # Extract paper info from bib file and put it into yaml files in _posts
     
@@ -416,11 +436,14 @@ module MLResearch
     # do work on files ending in .rb in the desired directory
     ids = []
     processed = 0
-    skipped = 0
-    bib['@inproceedings'].each do |obj|
+    papers = bib['@inproceedings'].map do |obj|
       obj.replace(bib.q('@string'))
       obj.join
-      ha = bibtohash(obj)
+      bibtohash(obj)
+    end
+    # Before any PDF is moved or post is written.
+    assert_authors!(papers)
+    papers.each do |ha|
       if volume_info.has_key?('firstpublished')
         ha['date'] = volume_info['firstpublished']
       else
@@ -457,11 +480,6 @@ module MLResearch
         stubdate = volume_info['firstpublished']
       else
         stubdate = volume_info['published']
-      end
-      if ha['author'].nil? || !ha['author'].is_a?(Array) || ha['author'][0].nil? || !ha['author'][0].is_a?(Hash) || ha['author'][0]['family'].nil?
-        warn "[WARNING] Skipping entry due to missing or malformed author field: #{ha['id'] || ha['title'] || ha.inspect}" unless quiet
-        skipped += 1
-        next
       end
       filestub = (ha['author'][0]['family'].downcase + stubdate.strftime('%y') + disambiguate_chars(count)).parameterize
       while ids.include? filestub
@@ -574,7 +592,7 @@ module MLResearch
       out.puts "---"
       processed += 1
     end  
-    puts "Processed #{processed} entries, skipped #{skipped} due to errors." unless quiet
+    puts "Processed #{processed} entries." unless quiet
   end
 
   def self.extractconfig()
