@@ -413,7 +413,7 @@
   replacement: "$\\equiv$"
   name: IDENTICAL TO
 "′":
-  replacement: "$'$"
+  replacement: "$^{\\prime}$"
   name: PRIME
 "∪":
   replacement: "$\\cup$"
