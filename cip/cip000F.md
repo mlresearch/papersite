@@ -325,8 +325,10 @@ published volumes without one flagged four posts in three volumes:
 
 - `v167/liu22a`: `H{ö}lder`
 - `v222/wu24b`: `Nystr{ö}m`
-- `v222/zhang24b`: to be reviewed; the reported snippet shows only math
-- `v237/menart24a`: `Kurdyka-{Ł}ojasiewicz`
+- `v222/zhang24b`: `Fr{é}chet`, twice
+- `v237/menart24a`: `Kurdyka-{Ł}ojasiewicz` and `Polyak-{Ł}ojasiewicz`
+
+All four unwrap automatically. The fixes are prepared but not yet published.
 
 ## References
 
