@@ -4,7 +4,7 @@ title: "Fleet campaign pmlint-posts-ci: config, pilot, bulk PRs"
 status: "In Progress"
 priority: "High"
 created: "2026-10-04"
-last_updated: "2026-10-04"
+last_updated: "2026-12-29"
 category: "infrastructure"
 related_cips: ["000A", "0009"]
 owner: "Neil Lawrence"
@@ -83,3 +83,20 @@ Proved on v18 (`mlresearch/v18#1`, Actions green), then opened the same
 combined data-fix + workflow PRs for the other 16 soak volumes (see
 progress / GH). Remaining fleet work: volumes that need workflow-only
 install (no data fix).
+
+### 2026-12-29
+
+Every published volume with a local clone has the workflow. 25 published
+volumes with no local clone do not, because `pmfleet --clones-dir` only sees
+clones: `v167`, `v195`, `v202`, `v205`, `v210`, `v219`, `v222`, `v225`,
+`v227`, `v231`, `v233`, `v234`, `v236`, `v237`, `v240`, `v251`, `v254`,
+`v262`, `v264`, `v265`, `v270`, `v272`, `v274`, `v275` and `v280`.
+
+`pmlint posts --check` passes on nine of them (`v219`, `v225`, `v234`,
+`v240`, `v251`, `v262`, `v264`, `v265`, `v280`) and fails on the other 16,
+which need data fixes too.
+
+`pmfleet` classifies the checked-out branch, so it reports published
+volumes whose clone is on `main` as `missing`. Check `origin/gh-pages`
+before opening PRs from its list. `v306` has a working but older copy of
+the workflow.
