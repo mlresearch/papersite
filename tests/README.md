@@ -113,6 +113,24 @@ not be flagged.
 |---|---|
 | Name control sequences | `[plonska26a]` `\lo` (suggests `{\l}o`), `[paessens26a]` `\ssens` (suggests `{\ss}ens`) |
 
+### `author_commas/` — Comma in place of ` and `
+
+`perreault26` and `galvan-lopez26` have the author fields submitted for v357;
+bibtex-ruby returns no authors for them, so both papers were dropped. Also used by
+`test_create_volume_keys.sh`. `valid26` holds the forms that must pass: a suffix
+(`Jr`, `III`), a mononym (`Mausam,,`) and a braced group containing commas.
+
+### `unmapped_unicode/` — Characters with no LaTeX mapping
+
+Uses two obscure characters that are unlikely to be added to
+`unicode_replacements.yml`. Both must be reported in one run.
+
+### PDF header and page count
+
+These tests build small PDFs with `make_pdf.rb` instead of using a fixture. They
+need Poppler or Ghostscript and are skipped, with a message, if neither is
+installed.
+
 ### `clean_volume/` — Synthetic passing fixture
 
 A well-formed two-paper bib with correct LaTeX (`$\delta$`, `\textit{...}`,
