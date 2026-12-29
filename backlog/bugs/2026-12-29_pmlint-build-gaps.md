@@ -48,6 +48,8 @@ of an earlier year, or a wrong page range, would go unnoticed.
 - [x] `pmlint --check` warns when a PDF's PMLR header names another volume or its
       page count disagrees with `pages`, and skips this with a warning when no
       extractor is installed
+- [x] `create_volume.rb` and `create_reissue.rb` stop when the Unicode conversion
+      fails, even if a `*_clean.bib` from an earlier run exists
 - [x] Regression tests in `test/` and `tests/`; README check table updated
 
 ## Implementation Notes
@@ -79,3 +81,6 @@ of an earlier year, or a wrong page range, would go unnoticed.
 Implemented with tests. Checked against the original v357 submission: both author
 fields and all eight characters are reported in one run, the build names both
 papers, and three page ranges are one page too long.
+
+Also fixed: a failed Unicode conversion was ignored when an old `*_clean.bib` was
+present, so the volume was built from the old file.

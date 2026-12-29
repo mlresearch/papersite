@@ -133,6 +133,22 @@ assert_exit_pass_check "corrected volume exits zero" "$STATUS"
 assert_error "corrected volume writes every post" "posts: $(ls "$AUTHORS/_posts" | wc -l | tr -d ' ')" "posts: 4"
 
 echo
+echo "── unmapped_unicode — cleaned bib left from an earlier run"
+
+STALE="$TMP/stale"
+mkdir "$STALE"
+cp "$FIXTURES/unmapped_unicode/proceedings.bib" "$STALE/"
+# A valid ASCII bib, which would build if it were used.
+cp "$AUTHORS/proceedings.bib" "$STALE/proceedings_clean.bib"
+set +e
+OUT=$(cd "$STALE" && ruby "$CREATE" -v 896 -b proceedings.bib --skip-pdf-check --quiet 2>&1)
+STATUS=$?
+set -e
+assert_exit_fail "stale cleaned bib: exits non-zero" "$STATUS"
+assert_error "stale cleaned bib: reports the failed conversion" "$OUT" "Could not convert proceedings.bib to ASCII"
+assert_exit_pass_check "stale cleaned bib: nothing generated" "$(find "$STALE" -name '_posts' -o -name '_config.yml' | wc -l)"
+
+echo
 echo "============================================================"
 echo "  Results: ${PASS} passed, ${FAIL} failed"
 echo "============================================================"

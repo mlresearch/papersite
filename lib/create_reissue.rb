@@ -85,9 +85,9 @@ tidy_cmd = "ruby #{File.expand_path('tidy_bib_unicode.rb', __dir__)} \"#{bib_fil
 tidy_cmd += " --verbose" if verbose && !quiet
 tidy_cmd += " --quiet" if quiet
 puts "Running: #{tidy_cmd}" if verbose && !quiet
-system(tidy_cmd)
-unless File.exist?(cleaned_bib_file)
-  STDERR.puts "[ERROR] Cleaned bib file was not created. Exiting."
+# Check the status, not only the file: one may be left from an earlier run.
+unless system(tidy_cmd) && File.exist?(cleaned_bib_file)
+  STDERR.puts "[ERROR] Could not convert #{bib_file} to ASCII. Exiting."
   exit 1
 end
 bib_file = cleaned_bib_file
