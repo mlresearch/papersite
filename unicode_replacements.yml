@@ -409,3 +409,27 @@
 Ω:
   replacement: "$\\Omega$"
   name: OHM SIGN
+"≡":
+  replacement: "$\\equiv$"
+  name: IDENTICAL TO
+"′":
+  replacement: "$'$"
+  name: PRIME
+"∪":
+  replacement: "$\\cup$"
+  name: UNION
+"⃝":
+  replacement: "$\\bigcirc$"
+  name: COMBINING ENCLOSING CIRCLE
+"□":
+  replacement: "$\\Box$"
+  name: WHITE SQUARE
+"♢":
+  replacement: "$\\Diamond$"
+  name: WHITE DIAMOND SUIT
+"⟨":
+  replacement: "$\\langle$"
+  name: MATHEMATICAL LEFT ANGLE BRACKET
+"⟩":
+  replacement: "$\\rangle$"
+  name: MATHEMATICAL RIGHT ANGLE BRACKET
