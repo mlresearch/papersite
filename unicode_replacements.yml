@@ -94,12 +94,6 @@
 ő:
   replacement: "\\H{o}"
   name: LATIN SMALL LETTER O WITH DOUBLE ACUTE
-̀:
-  replacement: "\\`"
-  name: COMBINING GRAVE ACCENT
-́:
-  replacement: "\\'"
-  name: COMBINING ACUTE ACCENT
 Γ:
   replacement: "$\\Gamma$"
   name: GREEK CAPITAL LETTER GAMMA
@@ -340,9 +334,6 @@
 "∧":
   replacement: "$\\wedge$"
   name: LOGICAL AND
-"̱":
-  replacement: ""
-  name: COMBINING MACRON BELOW
 "Ṟ":
   replacement: "R"
   name: LATIN CAPITAL LETTER R WITH LINE BELOW
@@ -418,9 +409,6 @@
 "∪":
   replacement: "$\\cup$"
   name: UNION
-"⃝":
-  replacement: "$\\bigcirc$"
-  name: COMBINING ENCLOSING CIRCLE
 "□":
   replacement: "$\\Box$"
   name: WHITE SQUARE

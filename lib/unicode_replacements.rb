@@ -15,16 +15,23 @@ module UnicodeReplacements
     YAML.load_file(path) || {}
   end
 
-  # Characters in +text+ with no entry in +replacements+, in order of appearance.
+  # Characters in +text+ that cannot be converted, in order of appearance: those
+  # with no entry in +replacements+, and combining marks whatever the entry.
   def unmapped(text, replacements = load)
-    text.scan(NON_ASCII_RE).uniq.reject { |char| replacements.key?(char) }
+    text.scan(NON_ASCII_RE).uniq.reject { |char| replacements.key?(char) && !combining?(char) }
+  end
+
+  # A combining mark modifies the character before it, but a replacement only
+  # sees the mark: "e" + U+0301 became "e\\'", accenting the next letter.
+  def combining?(char)
+    char.match?(/\p{M}/)
   end
 
   # "'≡' (U+2261 IDENTICAL TO)". The name needs the unicode-name gem, which
   # pmlint does not install for volume editors. Combining characters get a
   # dotted circle so that they do not attach to the quotation mark.
   def describe(char)
-    shown = char.match?(/\p{M}/) ? "\u25CC#{char}" : char
+    shown = combining?(char) ? "\u25CC#{char}" : char
     ["'#{shown}' (#{format('U+%04X', char.ord)}", name(char)].compact.join(' ') + ')'
   end
 

@@ -39,7 +39,8 @@
 #  18. At most two commas per author name, and two only as "von Last, Jr, First"
 #      or "Name,," — more means " and " was left out between authors
 #  19. Every non-ASCII character has an entry in unicode_replacements.yml, since
-#      create_volume.rb refuses the volume otherwise
+#      create_volume.rb refuses the volume otherwise. Combining marks are always
+#      errors, because a mapping cannot see the character they modify
 #  20. The PMLR header on each PDF names this volume, and the page count agrees
 #      with the pages field (warnings; needs Poppler or Ghostscript)
 #
@@ -775,8 +776,13 @@ class VolumeChecker
     missing.each do |char|
       where = places[char].first(3).join(', ')
       where += " and #{places[char].size - 3} more line(s)" if places[char].size > 3
-      error "  #{UnicodeReplacements.describe(char)} has no entry in unicode_replacements.yml: #{where} " \
-            "— use the LaTeX command instead, or ask for a mapping to be added"
+      if UnicodeReplacements.combining?(char)
+        error "  #{UnicodeReplacements.describe(char)} is a combining mark, which cannot be converted reliably: #{where} " \
+              "— use the single accented character (é, not e plus an accent) or the LaTeX command"
+      else
+        error "  #{UnicodeReplacements.describe(char)} has no entry in unicode_replacements.yml: #{where} " \
+              "— use the LaTeX command instead, or ask for a mapping to be added"
+      end
     end
   end
 

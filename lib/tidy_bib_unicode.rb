@@ -137,7 +137,7 @@ end
 replacements = UnicodeReplacements.load
 if options[:strict]
   # Name every missing character, so that they can all be mapped in one go.
-  missing = unicode_chars.reject { |char| replacements.key?(char) }
+  missing = UnicodeReplacements.unmapped(unicode_chars.join, replacements)
   missing.each do |char|
     STDERR.puts "[ERROR] No substitution found for Unicode character #{UnicodeReplacements.describe(char)} in strict mode."
   end

@@ -13,6 +13,11 @@ class TestUnicodeReplacements < Test::Unit::TestCase
     assert_equal %w[ꙮ 𐎀], UnicodeReplacements.unmapped('é ꙮ 𐎀 ꙮ', { 'é' => "\\'{e}" })
   end
 
+  def test_combining_marks_are_never_mapped
+    assert_equal ["\u0301"], UnicodeReplacements.unmapped("e\u0301", { "\u0301" => "\\'" })
+    assert_empty UnicodeReplacements.load.keys.grep(/\p{M}/)
+  end
+
   def test_strict_tidy_names_every_missing_character
     Dir.mktmpdir do |dir|
       output = File.join(dir, 'out.bib')
