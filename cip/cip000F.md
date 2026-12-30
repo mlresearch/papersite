@@ -3,7 +3,7 @@ author: "Neil D. Lawrence"
 created: "2026-12-26"
 id: "000F"
 last_updated: "2026-12-29"
-status: "In Progress"
+status: "Implemented"
 compressed: false
 related_requirements: ["0003", "0005"]
 related_cips: ["000C", "000E"]
@@ -27,7 +27,7 @@ title: "Remove leftover TeX grouping braces from published abstracts and stop th
 - [x] Proposed - Initial idea documented
 - [x] Accepted - Approved, ready to start work
 - [x] In Progress - Actively being implemented
-- [ ] Implemented - Work complete, awaiting verification
+- [x] Implemented - Work complete, awaiting verification
 - [ ] Closed - Verified and complete
 - [ ] Rejected - Will not be implemented (add reason, use superseded_by if replaced)
 - [ ] Deferred - Postponed (use blocked_by field to indicate blocker)
@@ -190,7 +190,7 @@ changes.
 - [x] `pmlint` gates for leftover abstract braces and uncomposed dotless-i
 - [x] Read-only fleet survey
 - [x] Reviewed fleet repair, Pages rebuilds, and live checks
-- [ ] Volumes missed by the survey because they had no local clone
+- [x] Volumes missed by the survey because they had no local clone
 
 ### Fleet survey (read-only, 2026-12-26)
 
@@ -328,7 +328,12 @@ published volumes without one flagged four posts in three volumes:
 - `v222/zhang24b`: `Fr{é}chet`, twice
 - `v237/menart24a`: `Kurdyka-{Ł}ojasiewicz` and `Polyak-{Ł}ojasiewicz`
 
-All four unwrap automatically. The fixes are prepared but not yet published.
+All four unwrap automatically. The fixes are merged
+([v167 #4](https://github.com/mlresearch/v167/pull/4),
+[v222 #2](https://github.com/mlresearch/v222/pull/2),
+[v237 #1](https://github.com/mlresearch/v237/pull/1)) and Pages has rebuilt
+each volume from the merge commit. The live HTML and BibTeX of all four posts
+show the names without braces.
 
 ## References
 
