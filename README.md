@@ -174,7 +174,7 @@ The checker validates:
 | Escaped characters | `\$`, `\_` in abstracts/titles that should be unescaped; `\{` / `\}` only when the same field is over-escaped (e.g. `\\textit\{…\}`, `T^\{-1\}`) — literal braces such as `\{$a, b$\}` are valid and not flagged |
 | Double-braced pages | `pages = {{4-24}}` instead of `{4-24}` — renders page numbers with literal braces on the site |
 | Non-ASCII BibTeX keys | Keys like `miñoza26` that will fail during processing |
-| Unmapped Unicode | Every non-ASCII character with no entry in `unicode_replacements.yml`, listed together with its location; `create_volume.rb` would refuse the file |
+| Unmapped Unicode | Every non-ASCII character with no entry in `unicode_replacements.yml`, listed together with its location; `create_volume.rb` would refuse the file. Combining marks (e.g. `e` + U+0301) are always refused, because a mapping cannot see the character they modify |
 | PDF extraction ligatures | Unicode `ﬀ`/`ﬁ`/`ﬂ`/`ﬃ`/`ﬄ` (U+FB00–FB06) from PDF text extraction — replace with ASCII `ff`/`fi`/`fl`/`ffi`/`ffl` |
 | PDF line-wrap hyphens | ASCII `knowl- edge` / `state- of-the-art` from PDF line breaks — fix with `tidy_bibtex --fix-wrap-hyphens` or `pmlint --fix` |
 | Over-escaped `\textbackslash` | `\textbackslash{}log` instead of `\log` — fix with `tidy_bibtex --fix-textbackslash` or `pmlint --fix` |
@@ -304,7 +304,7 @@ bash tests/test_create_volume_keys.sh     # create_volume.rb refuses non-ASCII k
 | `v304_original/` | `git show 59fd75f:proceedings.bib` | Author errors, double backslashes, escaped chars, `volume` not in braces |
 | `v328_original/` | `git show 0545422:CPAL26.bib` | Non-ASCII BibTeX keys |
 | `author_commas/` | v357 author fields and synthetic entries | Comma in place of ` and `; valid suffix and mononym forms |
-| `unmapped_unicode/` | Synthetic | Characters missing from `unicode_replacements.yml` |
+| `unmapped_unicode/` | Synthetic | Characters missing from `unicode_replacements.yml`, and combining marks |
 | `pdfs_in_subdir/` | Synthetic | PDFs in `pdfs/` subdirectory |
 | `supps_in_subdir/` | Synthetic | Supplementary files in `supplementary_material/` |
 | `clean_volume/` | Synthetic | All checks pass; zero-exit regression |

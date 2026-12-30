@@ -426,6 +426,9 @@ OUT=$(run_checker 896 "$FIXTURES/unmapped_unicode")
 assert_error "unmapped: first character with its entry" "$OUT" "'ꙮ' (U+A66E"
 assert_error "unmapped: location" "$OUT" "[smith26a] line 19"
 assert_error "unmapped: second character in the same run" "$OUT" "'𐎀' (U+10380"
+assert_error "unmapped: combining accent" "$OUT" "(U+0301"
+assert_error "unmapped: combining circle" "$OUT" "(U+20DD"
+assert_error "unmapped: combining mark advice" "$OUT" "is a combining mark, which cannot be converted reliably"
 assert_no_error "unmapped: mapped characters pass" "$OUT" "'é' (U+00E9"
 assert_exit_fail "unmapped exits non-zero" "$FIXTURES/unmapped_unicode" 896
 OUT=$(run_checker 999 "$FIXTURES/clean_volume")
