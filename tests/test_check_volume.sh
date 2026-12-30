@@ -60,9 +60,11 @@ run_checker() {
   ruby "$CHECKER" -v "$vol" -d "$dir" 2>&1 || true
 }
 
+# Match with a here-string, not `echo "$output" | grep -q`: grep -q exits at the
+# first match, echo can then die of SIGPIPE, and pipefail reports "no match".
 assert_error() {
   local test_name="$1" output="$2" pattern="$3"
-  if echo "$output" | grep -qF "$pattern"; then
+  if grep -qF "$pattern" <<<"$output"; then
     PASS=$((PASS + 1))
     if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: $test_name"; fi
   else
@@ -75,7 +77,7 @@ assert_error() {
 
 assert_no_error() {
   local test_name="$1" output="$2" pattern="$3"
-  if echo "$output" | grep -qF "$pattern"; then
+  if grep -qF "$pattern" <<<"$output"; then
     FAIL=$((FAIL + 1))
     ERRORS+=("FAIL [$test_name]: did NOT expect to find '${pattern}'")
     echo "  ✗ FAIL: $test_name"

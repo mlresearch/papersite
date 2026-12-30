@@ -53,8 +53,19 @@ add_forms() {
 commit_push() { git add -A; git commit -q -m "Submission"; git push -q origin HEAD; }
 deploy() { SKIP_CONFIRM=1 bash "$ROOT/bin/deploy_volume.sh" 999 > "$TMP/out.txt" 2>&1; }
 pushed() { git -C "$ORIGIN" -c core.quotepath=off ls-tree -r --name-only "$1"; }
-no_forms() { ! pushed "$1" | grep -v '^_posts/' | grep -qiE 'permission|consent|agreement|copyright'; }
-has_file() { pushed "$1" | grep -qxF "$2"; }
+# Capture the listing first: with `pushed | grep -q`, a match can kill the writer
+# with SIGPIPE, and pipefail would then make no_forms pass when a form is there.
+no_forms() {
+  local files
+  files="$(pushed "$1")" || return 1
+  files="$(grep -v '^_posts/' <<<"$files" || true)"
+  ! grep -qiE 'permission|consent|agreement|copyright' <<<"$files"
+}
+has_file() {
+  local files
+  files="$(pushed "$1")" || return 1
+  grep -qxF "$2" <<<"$files"
+}
 no_branch() { ! git -C "$ORIGIN" show-ref -q --verify "refs/heads/$1"; }
 deploy_ok() { deploy || { cat "$TMP/out.txt"; return 1; }; }
 deploy_stops() { ! deploy; }

@@ -147,7 +147,7 @@ else
   echo "  ✗ FAIL: stage rollup missing"
   if [[ -n "$VERBOSE" ]]; then cat /tmp/pmlint_bad_out.txt; fi
 fi
-if sed -n '/Issues:/,$p' /tmp/pmlint_bad_out.txt | grep -q "PDF(s) in subdirectory"; then
+if grep -q "PDF(s) in subdirectory" <<<"$(sed -n '/Issues:/,$p' /tmp/pmlint_bad_out.txt)"; then
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: summary Issues: lists PDF path error"; fi
 else

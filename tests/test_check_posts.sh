@@ -182,7 +182,7 @@ cp -R "$FIXTURES/posts_control_char" "$TMP/vol"
 set +e
 ruby "$CHECK" -d "$TMP/vol" >/tmp/check_posts_summary.txt 2>&1
 set -e
-if sed -n '/Issues:/,$p' /tmp/check_posts_summary.txt | grep -qi "non-printable"; then
+if grep -qi "non-printable" <<<"$(sed -n '/Issues:/,$p' /tmp/check_posts_summary.txt)"; then
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: summary Issues: lists non-printable"; fi
 else
@@ -191,7 +191,7 @@ else
   echo "  ✗ FAIL: summary Issues: missing non-printable"
   if [[ -n "$VERBOSE" ]]; then cat /tmp/check_posts_summary.txt; fi
 fi
-if sed -n '/Issues:/,$p' /tmp/check_posts_summary.txt | grep -q "_posts/"; then
+if grep -q "_posts/" <<<"$(sed -n '/Issues:/,$p' /tmp/check_posts_summary.txt)"; then
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: summary Issues: include post path"; fi
 else
