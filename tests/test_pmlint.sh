@@ -17,6 +17,9 @@ FIXTURES="$SCRIPT_DIR/fixtures"
 VERBOSE="${1:-}"
 export PMLINT_SKIP_UPDATE=1
 export PAPERSITE_ROOT="$ROOT"
+# Captured output goes in a directory per run, so copies can run at once.
+OUT_DIR="$(mktemp -d)"
+trap 'rm -rf "$OUT_DIR"' EXIT
 
 PASS=0
 FAIL=0
@@ -66,11 +69,11 @@ TMP=$(mktemp -d)
 cp -R "$FIXTURES/clean_volume" "$TMP/v999"
 BEFORE=$(checksum_tree "$TMP/v999")
 set +e
-(cd "$TMP/v999" && "$PMLINT" --check) >/tmp/pmlint_clean_out.txt 2>&1
+(cd "$TMP/v999" && "$PMLINT" --check) >"$OUT_DIR/pmlint_clean_out.txt" 2>&1
 rc=$?
 set -e
 assert_eq "pmlint --check clean exit (inferred v999)" "$rc" "0"
-if grep -q "volume=v999" /tmp/pmlint_clean_out.txt; then
+if grep -q "volume=v999" "$OUT_DIR/pmlint_clean_out.txt"; then
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: inferred volume=v999"; fi
 else
@@ -87,15 +90,15 @@ TMP=$(mktemp -d)
 GEMTMP=$(mktemp -d)
 cp -R "$FIXTURES/clean_volume" "$TMP/v999"
 set +e
-(cd "$TMP/v999" && GEM_HOME="$GEMTMP" GEM_PATH="$GEMTMP" "$PMLINT" --check) >/tmp/pmlint_nogems_out.txt 2>&1
+(cd "$TMP/v999" && GEM_HOME="$GEMTMP" GEM_PATH="$GEMTMP" "$PMLINT" --check) >"$OUT_DIR/pmlint_nogems_out.txt" 2>&1
 rc=$?
 set -e
 assert_eq "pmlint --check with Ruby-only gems exit" "$rc" "0"
-if grep -q "cannot load such file -- latex/decode" /tmp/pmlint_nogems_out.txt; then
+if grep -q "cannot load such file -- latex/decode" "$OUT_DIR/pmlint_nogems_out.txt"; then
   FAIL=$((FAIL + 1))
   ERRORS+=("FAIL [Ruby-only pmlint --check missed latex-decode]")
   echo "  ✗ FAIL: Ruby-only pmlint --check missed latex-decode"
-  if [[ -n "$VERBOSE" ]]; then cat /tmp/pmlint_nogems_out.txt; fi
+  if [[ -n "$VERBOSE" ]]; then cat "$OUT_DIR/pmlint_nogems_out.txt"; fi
 else
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: Ruby-only pmlint --check installs latex-decode"; fi
@@ -106,18 +109,18 @@ rm -rf "$TMP" "$GEMTMP"
 TMP=$(mktemp -d)
 cp -R "$FIXTURES/clean_volume" "$TMP/r0"
 set +e
-(cd "$TMP/r0" && "$PMLINT" --check) >/tmp/pmlint_r0_out.txt 2>&1
+(cd "$TMP/r0" && "$PMLINT" --check) >"$OUT_DIR/pmlint_r0_out.txt" 2>&1
 rc=$?
 set -e
 assert_eq "pmlint --check r0 exit" "$rc" "0"
-if grep -q "volume=r0" /tmp/pmlint_r0_out.txt; then
+if grep -q "volume=r0" "$OUT_DIR/pmlint_r0_out.txt"; then
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: inferred volume=r0"; fi
 else
   FAIL=$((FAIL + 1))
   ERRORS+=("FAIL [did not infer volume=r0]")
   echo "  ✗ FAIL: did not infer volume=r0"
-  if [[ -n "$VERBOSE" ]]; then cat /tmp/pmlint_r0_out.txt; fi
+  if [[ -n "$VERBOSE" ]]; then cat "$OUT_DIR/pmlint_r0_out.txt"; fi
 fi
 rm -rf "$TMP"
 
@@ -125,36 +128,36 @@ rm -rf "$TMP"
 TMP=$(mktemp -d)
 cp -R "$FIXTURES/pdfs_in_subdir" "$TMP/v998"
 set +e
-(cd "$TMP/v998" && "$PMLINT" --check) >/tmp/pmlint_bad_out.txt 2>&1
+(cd "$TMP/v998" && "$PMLINT" --check) >"$OUT_DIR/pmlint_bad_out.txt" 2>&1
 rc=$?
 set -e
 assert_eq "pmlint --check bad exit" "$rc" "1"
-if grep -q "How to fix" /tmp/pmlint_bad_out.txt && grep -q "install-pmlint" /tmp/pmlint_bad_out.txt; then
+if grep -q "How to fix" "$OUT_DIR/pmlint_bad_out.txt" && grep -q "install-pmlint" "$OUT_DIR/pmlint_bad_out.txt"; then
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: failure footer present"; fi
 else
   FAIL=$((FAIL + 1))
   ERRORS+=("FAIL [failure footer missing How to fix / install-pmlint]")
   echo "  ✗ FAIL: failure footer incomplete"
-  if [[ -n "$VERBOSE" ]]; then cat /tmp/pmlint_bad_out.txt; fi
+  if [[ -n "$VERBOSE" ]]; then cat "$OUT_DIR/pmlint_bad_out.txt"; fi
 fi
-if grep -q "pmlint stages:" /tmp/pmlint_bad_out.txt && grep -q "✗ check_volume" /tmp/pmlint_bad_out.txt; then
+if grep -q "pmlint stages:" "$OUT_DIR/pmlint_bad_out.txt" && grep -q "✗ check_volume" "$OUT_DIR/pmlint_bad_out.txt"; then
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: stage rollup present"; fi
 else
   FAIL=$((FAIL + 1))
   ERRORS+=("FAIL [stage rollup missing]")
   echo "  ✗ FAIL: stage rollup missing"
-  if [[ -n "$VERBOSE" ]]; then cat /tmp/pmlint_bad_out.txt; fi
+  if [[ -n "$VERBOSE" ]]; then cat "$OUT_DIR/pmlint_bad_out.txt"; fi
 fi
-if sed -n '/Issues:/,$p' /tmp/pmlint_bad_out.txt | grep -q "PDF(s) in subdirectory"; then
+if grep -q "PDF(s) in subdirectory" <<<"$(sed -n '/Issues:/,$p' "$OUT_DIR/pmlint_bad_out.txt")"; then
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: summary Issues: lists PDF path error"; fi
 else
   FAIL=$((FAIL + 1))
   ERRORS+=("FAIL [summary Issues: missing PDF subdirectory error]")
   echo "  ✗ FAIL: summary Issues: missing PDF subdirectory error"
-  if [[ -n "$VERBOSE" ]]; then cat /tmp/pmlint_bad_out.txt; fi
+  if [[ -n "$VERBOSE" ]]; then cat "$OUT_DIR/pmlint_bad_out.txt"; fi
 fi
 rm -rf "$TMP"
 
@@ -189,7 +192,7 @@ EOF
 # empty PDF placeholder
 : > "$TMP/v997/doe26a.pdf"
 set +e
-(cd "$TMP/v997" && "$PMLINT" --fix) >/tmp/pmlint_fix_out.txt 2>&1
+(cd "$TMP/v997" && "$PMLINT" --fix) >"$OUT_DIR/pmlint_fix_out.txt" 2>&1
 rc=$?
 set -e
 # After fix-percent, tidy should pass; check_volume may still pass with empty pdf
@@ -200,7 +203,7 @@ else
   FAIL=$((FAIL + 1))
   ERRORS+=("FAIL [--fix did not escape percents]")
   echo "  ✗ FAIL: --fix did not escape percents"
-  if [[ -n "$VERBOSE" ]]; then cat /tmp/pmlint_fix_out.txt; fi
+  if [[ -n "$VERBOSE" ]]; then cat "$OUT_DIR/pmlint_fix_out.txt"; fi
 fi
 rm -rf "$TMP"
 
@@ -233,7 +236,7 @@ cat > "$TMP/v995/proceedings.bib" <<'EOF'
 EOF
 : > "$TMP/v995/doe26a.pdf"
 set +e
-(cd "$TMP/v995" && "$PMLINT" --fix) >/tmp/pmlint_wrap_out.txt 2>&1
+(cd "$TMP/v995" && "$PMLINT" --fix) >"$OUT_DIR/pmlint_wrap_out.txt" 2>&1
 rc=$?
 set -e
 bib="$TMP/v995/proceedings.bib"
@@ -244,7 +247,7 @@ else
   FAIL=$((FAIL + 1))
   ERRORS+=("FAIL [--fix did not repair wrap hyphens]")
   echo "  ✗ FAIL: --fix did not repair wrap hyphens"
-  if [[ -n "$VERBOSE" ]]; then cat /tmp/pmlint_wrap_out.txt; echo '--- bib ---'; cat "$bib"; fi
+  if [[ -n "$VERBOSE" ]]; then cat "$OUT_DIR/pmlint_wrap_out.txt"; echo '--- bib ---'; cat "$bib"; fi
 fi
 rm -rf "$TMP"
 
@@ -277,7 +280,7 @@ cat > "$TMP/v994/proceedings.bib" <<'EOF'
 EOF
 : > "$TMP/v994/doe26a.pdf"
 set +e
-(cd "$TMP/v994" && "$PMLINT" --fix) >/tmp/pmlint_tbs_out.txt 2>&1
+(cd "$TMP/v994" && "$PMLINT" --fix) >"$OUT_DIR/pmlint_tbs_out.txt" 2>&1
 rc=$?
 set -e
 bib="$TMP/v994/proceedings.bib"
@@ -288,7 +291,7 @@ else
   FAIL=$((FAIL + 1))
   ERRORS+=("FAIL [--fix did not repair textbackslash]")
   echo "  ✗ FAIL: --fix did not repair textbackslash"
-  if [[ -n "$VERBOSE" ]]; then cat /tmp/pmlint_tbs_out.txt; echo '--- bib ---'; cat "$bib"; fi
+  if [[ -n "$VERBOSE" ]]; then cat "$OUT_DIR/pmlint_tbs_out.txt"; echo '--- bib ---'; cat "$bib"; fi
 fi
 rm -rf "$TMP"
 
@@ -310,25 +313,25 @@ cp -R "$FIXTURES/clean_volume" "$TMP/v996"
   git checkout -q main
 )
 set +e
-(cd "$TMP/v996" && "$PMLINT" --check) >/tmp/pmlint_skip_out.txt 2>&1
+(cd "$TMP/v996" && "$PMLINT" --check) >"$OUT_DIR/pmlint_skip_out.txt" 2>&1
 rc=$?
 set -e
 assert_eq "pmlint skips published volume" "$rc" "0"
-if grep -q "SKIPPED" /tmp/pmlint_skip_out.txt; then
+if grep -q "SKIPPED" "$OUT_DIR/pmlint_skip_out.txt"; then
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: skip message present"; fi
 else
   FAIL=$((FAIL + 1))
   ERRORS+=("FAIL [missing SKIPPED message]")
   echo "  ✗ FAIL: missing SKIPPED message"
-  if [[ -n "$VERBOSE" ]]; then cat /tmp/pmlint_skip_out.txt; fi
+  if [[ -n "$VERBOSE" ]]; then cat "$OUT_DIR/pmlint_skip_out.txt"; fi
 fi
 set +e
-(cd "$TMP/v996" && "$PMLINT" --check --force) >/tmp/pmlint_force_out.txt 2>&1
+(cd "$TMP/v996" && "$PMLINT" --check --force) >"$OUT_DIR/pmlint_force_out.txt" 2>&1
 rc=$?
 set -e
 assert_eq "pmlint --force still lints published volume" "$rc" "0"
-if grep -q "SKIPPED" /tmp/pmlint_force_out.txt; then
+if grep -q "SKIPPED" "$OUT_DIR/pmlint_force_out.txt"; then
   FAIL=$((FAIL + 1))
   ERRORS+=("FAIL [--force should not skip]")
   echo "  ✗ FAIL: --force should not skip"
@@ -344,23 +347,23 @@ mkdir -p "$TMP/v349/.github/workflows"
 echo "# empty template" > "$TMP/v349/README.md"
 cp "$ROOT/.github/workflows/pmlint-volume-example.yml" "$TMP/v349/.github/workflows/pmlint.yml"
 set +e
-(cd "$TMP/v349" && "$PMLINT" --check) >/tmp/pmlint_empty_out.txt 2>&1
+(cd "$TMP/v349" && "$PMLINT" --check) >"$OUT_DIR/pmlint_empty_out.txt" 2>&1
 rc=$?
 set -e
 assert_eq "pmlint skips empty awaiting-submission volume" "$rc" "0"
-if grep -q "awaiting submission" /tmp/pmlint_empty_out.txt; then
+if grep -q "awaiting submission" "$OUT_DIR/pmlint_empty_out.txt"; then
   PASS=$((PASS + 1))
   if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: empty-volume skip message"; fi
 else
   FAIL=$((FAIL + 1))
   ERRORS+=("FAIL [missing awaiting submission message]")
   echo "  ✗ FAIL: missing awaiting submission message"
-  if [[ -n "$VERBOSE" ]]; then cat /tmp/pmlint_empty_out.txt; fi
+  if [[ -n "$VERBOSE" ]]; then cat "$OUT_DIR/pmlint_empty_out.txt"; fi
 fi
 # PDF without .bib should still fail
 echo "%PDF-1.4" > "$TMP/v349/orphan.pdf"
 set +e
-(cd "$TMP/v349" && "$PMLINT" --check) >/tmp/pmlint_orphan_out.txt 2>&1
+(cd "$TMP/v349" && "$PMLINT" --check) >"$OUT_DIR/pmlint_orphan_out.txt" 2>&1
 rc=$?
 set -e
 assert_eq "pmlint fails when PDFs present without .bib" "$rc" "1"

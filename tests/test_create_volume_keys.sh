@@ -26,9 +26,11 @@ PASS=0
 FAIL=0
 ERRORS=()
 
+# Match with a here-string, not `echo "$output" | grep -q`: grep -q exits at the
+# first match, echo can then die of SIGPIPE, and pipefail reports "no match".
 assert_error() {
   local test_name="$1" output="$2" pattern="$3"
-  if echo "$output" | grep -qF "$pattern"; then
+  if grep -qF "$pattern" <<<"$output"; then
     PASS=$((PASS + 1))
     if [[ -n "$VERBOSE" ]]; then echo "  ✓ PASS: $test_name"; fi
   else
