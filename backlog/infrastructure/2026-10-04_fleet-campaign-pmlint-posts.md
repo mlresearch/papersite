@@ -1,10 +1,10 @@
 ---
 id: "2026-10-04_fleet-campaign-pmlint-posts"
 title: "Fleet campaign pmlint-posts-ci: config, pilot, bulk PRs"
-status: "In Progress"
+status: "Completed"
 priority: "High"
 created: "2026-10-04"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 category: "infrastructure"
 related_cips: ["000A", "0009"]
 owner: "Neil Lawrence"
@@ -42,7 +42,7 @@ Finishes the fleet half of REQ-0005 / CIP-0009 soak follow-on.
 
 - [x] Campaign YAML committed and loadable by `pmfleet`
 - [x] Pilot PRs opened and validated (workflow runs on `_posts` changes)
-- [ ] Bulk apply completed or remaining gaps explicitly skip/custom
+- [x] Bulk apply completed or remaining gaps explicitly skip/custom
 - [x] No force-push; custom repos left alone unless strategy documented
 
 ## Implementation Notes
@@ -100,3 +100,16 @@ which need data fixes too.
 volumes whose clone is on `main` as `missing`. Check `origin/gh-pages`
 before opening PRs from its list. `v306` has a working but older copy of
 the workflow.
+
+### 2026-12-30
+
+The 25 volumes without local clones are done, one merged PR each. Fifteen
+also needed corrections, to 56 posts in total. `pmlint posts --check` passes
+on all 25, and the corrected text is on the live pages.
+
+Checked on GitHub rather than from local clones: all 357 volumes with
+`_posts` on `gh-pages` have the workflow. The other 13 volume repos have no
+published posts yet, and `deploy_volume.sh` installs it when they do.
+
+331 volumes have one of two older copies of the workflow, without the
+read-only `permissions` block added in #25. The check itself is the same.
