@@ -61,6 +61,9 @@ PR templates (do not conflate):
 | Unpublished / birth | Initial Submission | `proceedings-template` and `papersite/templates/pull_request_template_intake.md` |
 | Published | Paper Edit | `papersite/templates/pull_request_template.md` |
 
+The README for unpublished volumes is `templates/volume_readme_intake.md`, with the
+same content as `README.md` in `proceedings-template`. Change both together.
+
 `bin/update_pr_template.sh` picks by whether `gh-pages` exists. Never push Paper Edit onto unpublished volumes.
 
 Keep these files under `templates/`. GitHub applies a `pull_request_template.md`

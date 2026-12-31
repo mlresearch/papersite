@@ -1,0 +1,25 @@
+id: intake-instructions
+title: "Update the submission instructions on unpublished volumes: 20MB file size limit and private permission forms"
+related_cips: ["000A"]
+related_requirements: []
+source:
+  # Same content as README.md in proceedings-template
+  - papersite: templates/volume_readme_intake.md
+    dest: README.md
+  - papersite: templates/pull_request_template_intake.md
+    dest: .github/pull_request_template.md
+target_branch: default
+classify:
+  # One marker for each change in each file
+  match_markers:
+    - "Each paper PDF and each supplementary file must be no larger than 20MB"
+    - "Do not add the signed forms to this repository"
+    - "No paper or supplementary file is larger than 20MB"
+    - "Not included in this pull request or our fork, which are public"
+  require_unpublished: true
+pilot:
+  published: 0
+  unpublished: 2
+pr:
+  branch: chore/fleet-intake-instructions
+  title: "Update submission instructions: 20MB file size limit and private permission forms"

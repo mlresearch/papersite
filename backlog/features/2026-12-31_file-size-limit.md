@@ -1,7 +1,7 @@
 ---
 id: "2026-12-31_file-size-limit"
 title: "Set a 20MB limit on paper and supplementary files"
-status: "In Progress"
+status: "Completed"
 priority: "Medium"
 created: "2026-12-31"
 last_updated: "2026-12-31"
@@ -43,9 +43,9 @@ repository larger. The limit has to be known before submission.
 
 - [x] `pmlint --check` lists paper and supplementary files over 20MB
 - [x] Regression tests cover the check
-- [ ] The limit is in `spec.html` (`mlresearch.github.io`)
-- [ ] The limit is in the README and PR template of `proceedings-template`
-- [ ] Merged to `main`
+- [x] The limit is in `spec.html` (`mlresearch.github.io`)
+- [x] The limit is in the README and PR template of `proceedings-template`
+- [x] Merged to `main`
 - [x] An error for volumes published on or after 2027-01-01, a warning before
 
 ## Implementation Notes
@@ -67,3 +67,6 @@ repository larger. The limit has to be known before submission.
 ### 2026-12-31
 
 Task created. Check, tests and documentation drafted.
+
+Merged in PR #41, with matching changes to the specification and
+`proceedings-template`. Status → Completed.
