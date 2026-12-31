@@ -410,6 +410,56 @@ assert_no_error "permission-forms: not treated as stranded papers" "$OUT" "move 
 assert_exit_pass "permission-forms: warning does not fail the check" "$FORMS_VOL" 999
 
 # ---------------------------------------------------------------------------
+section "file sizes — over 20MB: warning before 2027, then an error"
+# ---------------------------------------------------------------------------
+SIZE_VOL="$(mktemp -d)"
+trap 'rm -rf "$FORMS_VOL" "$SIZE_VOL"' EXIT
+cp -R "$FIXTURES/clean_volume/." "$SIZE_VOL/"
+# Sparse files: the size is set without writing the data.
+make_sized() { ruby -e 'File.open(ARGV[0], "wb") { |f| f.truncate(ARGV[1].to_i) }' "$1" "$2"; }
+
+make_sized "$SIZE_VOL/limit26a-supp.pdf" $((20 * 1024 * 1024))
+OUT=$(run_checker 999 "$SIZE_VOL")
+assert_error "file-sizes: exactly 20MB is allowed" "$OUT" "No paper or supplementary file is over 20MB"
+
+make_sized "$SIZE_VOL/over26a-supp.pdf" $((20 * 1024 * 1024 + 1))
+make_sized "$SIZE_VOL/large26a.pdf" $((30 * 1024 * 1024))
+make_sized "$SIZE_VOL/large26a-supp.zip" $((25 * 1024 * 1024))
+make_sized "$SIZE_VOL/notes.txt" $((40 * 1024 * 1024))
+OUT=$(run_checker 999 "$SIZE_VOL")
+assert_error "file-sizes: counts papers and supplementary files" "$OUT" "3 file(s) over the 20MB limit"
+assert_error "file-sizes: names the paper and its size" "$OUT" "large26a.pdf (30.0MB)"
+assert_error "file-sizes: includes zipped supplementary files" "$OUT" "large26a-supp.zip (25.0MB)"
+assert_error "file-sizes: just over the limit is rounded up" "$OUT" "over26a-supp.pdf (20.1MB)"
+assert_no_error "file-sizes: other files are ignored" "$OUT" "notes.txt"
+assert_exit_pass "file-sizes: warning does not fail the check" "$SIZE_VOL" 999
+
+set_published() { ruby -e 'f, d = ARGV; s = File.read(f); File.write(f, s.sub(/(\bpublished\s*=\s*)\{[^}]*\}/) { "#{$1}{#{d}}" })' "$SIZE_VOL"/*.bib "$1"; }
+set_published 2026-12-31
+assert_exit_pass "file-sizes: published 2026-12-31 gets a warning" "$SIZE_VOL" 999
+set_published 2027-01-01
+OUT=$(run_checker 999 "$SIZE_VOL")
+assert_error "file-sizes: error lists the files" "$OUT" "large26a.pdf (30.0MB)"
+assert_exit_fail "file-sizes: published 2027-01-01 gets an error" "$SIZE_VOL" 999
+
+# Without published, today's date decides. Fake it, so the result is the same
+# whenever the tests are run.
+ruby -e 'f = ARGV[0]; File.write(f, File.read(f).sub(/^\s*published\s*=.*\n/, ""))' "$SIZE_VOL"/*.bib
+TODAY_STUB="$FORMS_VOL/fake_today.rb"
+cat > "$TODAY_STUB" <<'RUBY'
+require 'date'
+def Date.today; Date.iso8601(ENV.fetch('FAKE_TODAY')); end
+RUBY
+export RUBYOPT="-r$TODAY_STUB"
+export FAKE_TODAY=2026-12-31
+assert_exit_pass "file-sizes: no published date, checked 2026-12-31, gets a warning" "$SIZE_VOL" 999
+FAKE_TODAY=2027-01-01
+assert_exit_fail "file-sizes: no published date, checked 2027-01-01, gets an error" "$SIZE_VOL" 999
+unset RUBYOPT FAKE_TODAY
+rm "$SIZE_VOL"/over26a-supp.pdf "$SIZE_VOL"/large26a*
+assert_exit_pass "file-sizes: files within the limit pass from 2027" "$SIZE_VOL" 999
+
+# ---------------------------------------------------------------------------
 section "author_commas — comma in place of ' and '"
 # ---------------------------------------------------------------------------
 OUT=$(run_checker 895 "$FIXTURES/author_commas")
