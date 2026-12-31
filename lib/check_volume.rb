@@ -47,6 +47,7 @@
 # Usage:
 #   ruby check_volume.rb -v VOLUME -d DIRECTORY [-b BIBFILE] [--add-proper-names]
 
+require 'date'
 require 'optparse'
 require 'set'
 require 'yaml'
@@ -80,6 +81,14 @@ class VolumeChecker
   REQUIRED_PROCEEDINGS_FIELDS = %w[name shortname year editor start end address volume]
   SUPP_PATTERN = /-supp\.(pdf|zip|tar\.gz)$/i
   PDF_PATTERN  = /\.pdf$/i
+
+  # Limit for each paper or supplementary file. Keep in step with spec.html in
+  # mlresearch.github.io and the README in proceedings-template.
+  MAX_FILE_MB = 20
+  BYTES_PER_MB = 1024 * 1024
+  # Volumes published before this date get a warning, not an error: their
+  # editors were not told about the limit.
+  FILE_SIZE_LIMIT_FROM = '2027-01-01'
 
   # Signed author agreements. Keep in step with PERMISSION_FORM_PATHS in
   # bin/deploy_volume.sh, which removes these before publishing.
@@ -130,6 +139,7 @@ class VolumeChecker
     check_section_fields(content)
     check_pdf_locations
     check_supp_locations
+    check_file_sizes(content)
     check_permission_forms
     check_pdf_bib_match(content)
     check_pdf_first_pages(content)
@@ -388,6 +398,36 @@ class VolumeChecker
       subdirs_with_supps.each do |dir, count|
         error "  #{count} supplementary file(s) in subdirectory '#{dir}/' — move to root"
       end
+    end
+  end
+
+  # An error from FILE_SIZE_LIMIT_FROM and a warning before that, going by the
+  # published date, or by today's date if published is not set.
+  def check_file_sizes(content)
+    section "File sizes"
+
+    sizes = Dir.children(@vol_dir)
+               .select { |f| f =~ PDF_PATTERN || f =~ /-supp\./i }
+               .map { |f| [f, File.join(@vol_dir, f)] }
+               .select { |_, path| File.file?(path) }
+               .map { |f, path| [f, File.size(path)] }
+    large = sizes.select { |_, bytes| bytes > MAX_FILE_MB * BYTES_PER_MB }
+                 .sort_by { |f, bytes| [-bytes, f] }
+
+    if large.empty?
+      ok "  No paper or supplementary file is over #{MAX_FILE_MB}MB"
+    else
+      block = content[/@Proceedings\s*\{[^,]+,(.*?)^\}/im, 1].to_s
+      published = braced_field_value(block, 'published').to_s[/\A\d{4}-\d{2}-\d{2}\z/]
+      message = "  #{large.size} file(s) over the #{MAX_FILE_MB}MB limit. " \
+                "Ask the authors for smaller versions"
+      if (published || Date.today.iso8601) < FILE_SIZE_LIMIT_FROM
+        warn_msg "#{message} (an error for volumes published from #{FILE_SIZE_LIMIT_FROM})"
+      else
+        error message
+      end
+      # Round up, so that a file just over the limit is not shown as 20.0MB.
+      large.each { |f, bytes| puts "      #{f} (#{(bytes.to_f / BYTES_PER_MB).ceil(1)}MB)" }
     end
   end
 

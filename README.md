@@ -166,6 +166,7 @@ The checker validates:
 | PDF locations | PDFs in subdirectories (e.g. `pdfs/`) instead of the repository root; permission/consent directories (e.g. `vNNNpermissions/`) are ignored here and reported separately |
 | Permission forms | Warns about signed author forms, by folder or file name, because volume repositories are public |
 | Supplementary locations | Supp files in subdirectories (e.g. `supplementary_material/`) instead of root |
+| File sizes | Any paper or supplementary file over 20MB, largest first. An error for volumes published on or after 2027-01-01, a warning for earlier ones; goes by `published`, or today's date if it is not set |
 | BibTeX key / PDF match | Keys without a matching PDF; orphaned PDFs with no BibTeX entry; hyphenated keys (e.g. `hernandez-garcia25`) are fully supported |
 | Author name formatting | Missing comma separator (`YanjunXu` → `Xu, Yanjun`); lowercase surname; reversed `Given, Surname` order; more than two commas in a name, or two that are not `von Last, Jr, First` or `Name,,`, which means ` and ` was left out between authors (`Perreault, Vincent, Labib, Richard`) |
 | PDF header volume and page count | Warns if the PMLR header on a PDF's first page names a different volume, or the number of pages disagrees with `pages`. Uses Poppler (`pdftotext`, `pdfinfo`) or Ghostscript (`gs`, included in most TeX distributions) if installed; otherwise skipped with a warning |
